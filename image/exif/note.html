@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="description" content="EXIF查看与清除使用说明：读取JPEG照片的相机型号、拍摄时间、曝光参数和GPS位置，并可无损移除元数据后下载，浏览器本地处理">
+    <meta name="keywords" content="EXIF查看, EXIF清除, 图片元数据, 照片GPS位置, 相机参数, 删除EXIF教程">
+    <meta name="author" content="Helpoke">
+    <link rel="icon" href="/common/img/helpoke.webp" type="image/x-icon">
+    <script src="/common/js/theme-init.js?v=2c38121178"></script>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="index, follow">
+    <title>EXIF 查看与清除 - 使用说明与常见问题 | Helpoke 助点站</title>
+    <meta property="og:title" content="EXIF 查看与清除 - 使用说明与常见问题 | Helpoke 助点站">
+    <meta property="og:description" content="EXIF查看与清除使用说明：读取JPEG照片的相机型号、拍摄时间、曝光参数和GPS位置，并可无损移除元数据后下载，浏览器本地处理">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://helpoke.com/image/exif/note.html">
+    <meta property="og:site_name" content="Helpoke">
+    <meta property="og:locale" content="zh_CN">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta property="og:image" content="https://helpoke.com/common/img/helpoke.webp">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="EXIF 查看与清除 - 使用说明与常见问题 | Helpoke 助点站">
+    <meta name="twitter:description" content="EXIF查看与清除使用说明：读取JPEG照片的相机型号、拍摄时间、曝光参数和GPS位置，并可无损移除元数据后下载，浏览器本地处理">
+    <meta name="twitter:image" content="https://helpoke.com/common/img/helpoke.webp">
+    <link rel="canonical" href="https://helpoke.com/image/exif/note.html">
+    <link rel="alternate" hreflang="zh" href="https://helpoke.com/image/exif/note.html">
+    <link rel="alternate" hreflang="x-default" href="https://helpoke.com/image/exif/note.html">
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": "EXIF 里通常包含哪些信息？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "常见信息包括相机品牌与型号、镜头型号、拍摄时间、曝光时间、光圈、ISO、焦距、闪光灯状态、图像方向，以及设备记录的 GPS 经纬度、海拔和定位时间。部分软件还会写入图像描述、作者和版权字段。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "清除 EXIF 会损失画质吗？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "不会。本工具不是重新渲染或重新压缩图片，而是从 JPEG 字节流中移除 APP1（EXIF/XMP）和 APP13（IPTC）元数据段，再原样保留图像数据段。因此像素内容不变，画质与原始文件一致，只是文件体积会略微减小。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "为什么有的照片读不到 EXIF？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "社交平台、聊天软件和截图工具在转发或处理图片时会移除元数据；部分相机默认不写入位置信息；也有图片本身就不是 JPEG，而是 PNG、WebP 等格式。没有 EXIF 时工具会给出提示，页面仍可正常使用。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "支持 PNG、HEIC 或 RAW 吗？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "目前主要支持 JPEG/JPG。PNG 的元数据结构不同，HEIC 和 RAW 需要专门的解析器，均不在当前支持范围内。可以先用系统工具或格式转换工具转成 JPEG 后再查看和清除。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "清除元数据后 GPS 位置就完全删除了吗？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "工具会移除 JPEG 中的 EXIF、XMP 和 IPTC 元数据段，其中包含 GPS 信息。但图片画面本身如果拍到了地标、门牌或可识别环境，仍可能暴露位置。分享前请同时检查画面内容。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "照片会被上传到服务器吗？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "不会。文件通过 FileReader 读入浏览器内存，EXIF 解析和元数据移除都在本地完成，不会发起上传请求。关闭或刷新页面后，内存中的文件数据会被释放。"
+                }
+            }
+        ]
+    }
+    </script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.8;
+            min-height: 100vh;
+        }
+
+        .note-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(90deg, #059669 0%, #047857 100%);
+            color: white;
+            padding: 50px 30px;
+            text-align: center;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .back-link {
+            display: inline-block;
+            padding: 8px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            text-decoration: none;
+            border-radius: 20px;
+            transition: background 0.3s;
+            margin: 0 10px;
+        }
+
+        .back-link:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .info-section {
+            background: var(--bg-card);
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: var(--box-shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .info-section h2 {
+            color: #059669;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid #059669;
+            font-size: 1.5rem;
+        }
+
+        .info-section h3 {
+            color: var(--primary-color);
+            margin: 25px 0 15px;
+            font-size: 1.2rem;
+        }
+
+        .info-section p {
+            font-size: 1.05rem;
+            margin-bottom: 15px;
+            text-indent: 2em;
+        }
+
+        .info-section ul,
+        .info-section ol {
+            padding-left: 30px;
+            margin-bottom: 15px;
+        }
+
+        .info-section li {
+            margin-bottom: 10px;
+            font-size: 1.02rem;
+        }
+
+        .feature-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .feature-tag {
+            background: var(--bg-tertiary);
+            color: #059669;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.95rem;
+        }
+
+        .related-tools {
+            background: var(--bg-card);
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 30px;
+            border: 1px solid var(--border-color);
+        }
+
+        .related-tools h2 {
+            color: #059669;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid #059669;
+            font-size: 1.5rem;
+        }
+
+        .tool-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .tool-link {
+            display: inline-block;
+            padding: 12px 25px;
+            background: linear-gradient(90deg, #059669 0%, #047857 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 4px 15px rgba(5, 150, 105, 0.4);
+        }
+
+        .tool-link:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(5, 150, 105, 0.6);
+        }
+
+        .warning-box {
+            background: var(--bg-tertiary);
+            border-left: 4px solid var(--warning-color);
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+            border-top: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .warning-box p {
+            margin-bottom: 0 !important;
+            text-indent: 0 !important;
+        }
+
+        @media (max-width: 768px) {
+            .content-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .info-section,
+            .related-tools {
+                padding: 20px;
+            }
+        }
+    </style>
+
+    <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
+    <link rel="stylesheet" href="/common/css/note.css?v=3e7f4a22ac">
+    <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=ce6f72d6b4">
+    <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
+    <script src="/common/js/note.js?v=9643b8b343" defer></script>
+    <script src="/common/js/layout.js?v=181de34ac6" defer></script>
+</head>
+
+<body>
+    <div class="note-container">
+        <header>
+            <h1>EXIF 查看与清除</h1>
+            <p class="subtitle">看清照片里的元数据，再把不该分享的信息去掉</p>
+            <a href="/" class="back-link"><i class="fas fa-home"></i> 返回首页</a>
+            <a href="index.html" class="back-link"><i class="fas fa-tools"></i> 使用工具</a>
+        </header>
+
+        <div class="content-wrapper">
+            <div class="info-section">
+                <h2>关于 EXIF</h2>
+                <p>EXIF（Exchangeable Image File Format）是数码相机和手机写入 JPEG 照片的一组元数据。它记录拍摄设备、镜头、拍摄时间、曝光参数、白平衡、闪光灯状态、图像方向，以及设备在拍摄时获得的 GPS 位置。对摄影爱好者和资料整理者来说，这些信息很有价值；对普通分享者来说，它们也可能在不经意间透露拍摄地点和设备。
+                </p>
+                <p>本工具读取 JPEG 中的 APP1 段，解析 TIFF 头和 IFD 结构，把相机、曝光、时间和 GPS 标签转换成可读文本。清除功能则直接从字节流中移除 APP1（EXIF/XMP）和 APP13（IPTC）段，再原样保留其余数据段，不重新编码图像。
+                </p>
+                <p>所有解析和移除都在浏览器本地完成，照片不会上传到服务器。页面关闭后，内存中的文件数据会释放。处理身份证、票据、家庭照片等含个人信息的图片时，建议在可信设备上使用，分享前同时检查画面内容。
+                </p>
+
+                <h2>使用指南</h2>
+                <h3>第一步：上传照片</h3>
+                <p>点击上传区域选择一张 JPG/JPEG 照片，或直接把照片拖进虚线框。工具会读取文件并显示预览、文件名、体积和像素尺寸。</p>
+
+                <h3>第二步：查看元数据</h3>
+                <p>页面会按“文件信息、拍摄信息、曝光参数、位置信息、其他”分组显示可读字段。没有的字段会自动隐藏；如果照片包含 GPS 位置，页面顶部会出现红色提示。</p>
+
+                <h3>第三步：清除并下载</h3>
+                <p>点击“下载已清除元数据的图片”，工具会生成一份移除 EXIF、XMP 和 IPTC 的新文件，文件名带 <code>_noexif</code> 后缀。原始照片不会被修改。</p>
+            </div>
+
+            <div class="info-section">
+                <h2>常见字段说明</h2>
+                <p><strong>相机品牌 / 型号：</strong>拍摄设备的厂商和型号，例如 Apple iPhone 15、Canon EOS R6。</p>
+                <p><strong>镜头：</strong>部分相机会写入镜头型号，手机照片通常只记录等效焦距。</p>
+                <p><strong>拍摄时间：</strong>相机记录的原始拍摄时间，可能与文件修改时间不同。</p>
+                <p><strong>曝光时间：</strong>快门打开的时间，如 1/250 s；时间越长，越容易拍出运动模糊。</p>
+                <p><strong>光圈：</strong>以 f/ 数值表示，数值越小光圈越大，背景虚化越明显。</p>
+                <p><strong>ISO：</strong>感光度，越高越适合暗光，但噪点也越明显。</p>
+                <p><strong>焦距：</strong>镜头焦距，影响视角和透视关系。</p>
+                <p><strong>方向：</strong>相机记录的旋转信息，部分软件会依据它自动转正照片。</p>
+                <p><strong>GPS：</strong>拍摄地点的经纬度、海拔和时间，是分享前最值得注意的隐私字段。</p>
+
+                <h2>清除元数据会影响什么</h2>
+                <ul>
+                    <li><strong>画质不变：</strong>不重新压缩图像，像素数据原样保留。</li>
+                    <li><strong>文件略小：</strong>元数据段被移除，文件体积通常只减少几 KB 到几百 KB。</li>
+                    <li><strong>方向可能变化：</strong>部分查看器依赖 EXIF 方向字段，清除后请确认照片是否仍然正向显示。</li>
+                    <li><strong>版权信息丢失：</strong>作者、版权、描述等字段也会一并移除。</li>
+                </ul>
+
+                <div class="warning-box">
+                    <p><strong>隐私提醒：</strong></p>
+                    <ul>
+                        <li>社交平台和聊天软件通常会移除元数据，但原图发送、邮件附件和网盘分享可能保留。</li>
+                        <li>GPS 只记录拍摄位置，画面中的地标、门牌和反光也可能暴露地点。</li>
+                        <li>清除元数据不能移除画面里的敏感信息，必要时先对画面打码或裁剪。</li>
+                        <li>处理后请妥善保管原始文件，避免误删无法恢复的拍摄信息。</li>
+                    </ul>
+                </div>
+
+                <h2>FAQ 常见问题</h2>
+
+                <h3>Q1：EXIF 里通常包含哪些信息？</h3>
+                <p>常见信息包括相机品牌与型号、镜头型号、拍摄时间、曝光时间、光圈、ISO、焦距、闪光灯状态、图像方向，以及设备记录的 GPS 经纬度、海拔和定位时间。部分软件还会写入图像描述、作者和版权字段。</p>
+
+                <h3>Q2：清除 EXIF 会损失画质吗？</h3>
+                <p>不会。本工具不是重新渲染或重新压缩图片，而是从 JPEG 字节流中移除 APP1（EXIF/XMP）和 APP13（IPTC）元数据段，再原样保留图像数据段。因此像素内容不变，画质与原始文件一致，只是文件体积会略微减小。</p>
+
+                <h3>Q3：为什么有的照片读不到 EXIF？</h3>
+                <p>社交平台、聊天软件和截图工具在转发或处理图片时会移除元数据；部分相机默认不写入位置信息；也有图片本身就不是 JPEG，而是 PNG、WebP 等格式。没有 EXIF 时工具会给出提示，页面仍可正常使用。</p>
+
+                <h3>Q4：支持 PNG、HEIC 或 RAW 吗？</h3>
+                <p>目前主要支持 JPEG/JPG。PNG 的元数据结构不同，HEIC 和 RAW 需要专门的解析器，均不在当前支持范围内。可以先用系统工具或格式转换工具转成 JPEG 后再查看和清除。</p>
+
+                <h3>Q5：清除元数据后 GPS 位置就完全删除了吗？</h3>
+                <p>工具会移除 JPEG 中的 EXIF、XMP 和 IPTC 元数据段，其中包含 GPS 信息。但图片画面本身如果拍到了地标、门牌或可识别环境，仍可能暴露位置。分享前请同时检查画面内容。</p>
+
+                <h3>Q6：照片会被上传到服务器吗？</h3>
+                <p>不会。文件通过 FileReader 读入浏览器内存，EXIF 解析和元数据移除都在本地完成，不会发起上传请求。关闭或刷新页面后，内存中的文件数据会被释放。</p>
+            </div>
+        </div>
+
+        <div id="note-footer-container" data-tool-url="index.html" data-btn-color="#059669"></div>
+
+        <div class="related-tools">
+            <h2>相关工具</h2>
+            <div class="tool-links">
+                <a href="../compressor/index.html" class="tool-link">图片批量压缩</a>
+                <a href="../resizer/index.html" class="tool-link">图像缩放</a>
+                <a href="../cropping/index.html" class="tool-link">图片尺寸裁剪</a>
+                <a href="../../docu/image-to-pdf/index.html" class="tool-link">图片转 PDF</a>
+            </div>
+        </div>
+
+        <div id="footer-container">
+            <footer class="footer">
+                <p>&copy; 2026 Helpoke 助点站. 保留所有权利.</p>
+                <p>
+                    <a href="/privacy/" title="隐私政策"><i class="fas fa-lock"></i> 隐私政策</a> |
+                    <a href="/terms/" title="服务条款"><i class="fas fa-file-contract"></i> 服务条款</a> |
+                    <a href="/about/" title="关于我们"><i class="fas fa-user"></i> 关于我们</a> |
+                    <a href="/contact/" title="联系我们"><i class="fas fa-envelope"></i> 联系我们</a>
+                </p>
+            </footer>
+        </div>
+    </div>
+</body>
+
+</html>

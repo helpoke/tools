@@ -1,0 +1,292 @@
+/* EXIF 查看与清除工具样式 */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+}
+
+.container {
+    padding: 36px 0;
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 30px;
+    color: var(--text-primary);
+    font-size: 28px;
+    font-weight: 600;
+}
+
+/* 上传 */
+.upload-area {
+    display: block;
+    border: 2px dashed var(--border-color);
+    border-radius: 14px;
+    padding: 46px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: var(--bg-card);
+    margin-bottom: 24px;
+}
+
+.upload-area:hover,
+.upload-area.drag-over {
+    border-color: var(--accent-color);
+    background: rgba(99, 102, 241, 0.08);
+}
+
+.upload-area .upload-icon {
+    display: block;
+    font-size: 42px;
+    margin-bottom: 10px;
+}
+
+.upload-area .upload-text {
+    display: block;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.upload-area .upload-hint {
+    display: block;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 8px;
+}
+
+/* 预览与操作 */
+.preview-section {
+    display: grid;
+    grid-template-columns: minmax(220px, 340px) 1fr;
+    gap: 24px;
+    align-items: start;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 22px;
+}
+
+.preview-col {
+    text-align: center;
+}
+
+.preview {
+    max-width: 100%;
+    max-height: 360px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-primary);
+}
+
+.summary-col {
+    min-width: 0;
+}
+
+.file-name {
+    font-size: 18px;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+    word-break: break-all;
+}
+
+.file-meta {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+}
+
+.gps-warning {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    font-size: 13px;
+    margin-bottom: 16px;
+}
+
+.gps-warning i {
+    margin-top: 3px;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.btn-primary,
+.btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 12px 22px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: none;
+}
+
+.btn-primary {
+    background: var(--accent-color);
+    color: #fff;
+}
+
+.btn-primary:hover {
+    filter: brightness(1.08);
+}
+
+.btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-secondary {
+    background: transparent;
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+}
+
+.btn-secondary:hover {
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+}
+
+.clean-hint {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.6;
+}
+
+/* 元数据卡片 */
+.meta-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 18px;
+    margin-bottom: 10px;
+}
+
+.exif-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 20px 22px;
+}
+
+.exif-card h3 {
+    font-size: 16px;
+    color: var(--text-primary);
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.exif-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.exif-table tr + tr td {
+    border-top: 1px solid var(--border-color);
+}
+
+.exif-table td {
+    padding: 9px 0;
+    font-size: 14px;
+    vertical-align: top;
+    word-break: break-word;
+}
+
+.exif-table td.label {
+    width: 38%;
+    color: var(--text-muted);
+    padding-right: 12px;
+}
+
+.exif-table td.value {
+    color: var(--text-primary);
+}
+
+.exif-note {
+    font-size: 14px;
+    color: var(--text-secondary);
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 18px 20px;
+}
+
+.empty-state {
+    text-align: center;
+    font-size: 14px;
+    color: var(--text-muted);
+    padding: 26px 16px;
+}
+
+/* 说明 */
+.info-section {
+    max-width: 900px;
+    margin: 0 auto 30px;
+}
+
+.info-details {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 26px;
+}
+
+.info-details header h3 {
+    font-size: 20px;
+    color: var(--text-primary);
+    margin-bottom: 14px;
+}
+
+.info-content p {
+    font-size: 15px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+/* 深色模式 */
+html.dark-mode .gps-warning {
+    background: rgba(220, 38, 38, 0.12);
+    border-color: rgba(220, 38, 38, 0.35);
+    color: #fca5a5;
+}
+
+@media (max-width: 720px) {
+    .container {
+        padding: 24px 0;
+    }
+
+    .preview-section {
+        grid-template-columns: 1fr;
+    }
+
+    .preview {
+        max-height: 260px;
+    }
+
+    .actions .btn-primary,
+    .actions .btn-secondary {
+        width: 100%;
+    }
+}

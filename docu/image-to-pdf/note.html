@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="description" content="图片转PDF使用说明：多张JPG、PNG、WebP图片按顺序合成PDF，支持页面尺寸、方向、边距与质量设置，浏览器本地处理">
+    <meta name="keywords" content="图片转PDF, JPG转PDF, PNG转PDF, 多图合成PDF, 图片合并PDF教程">
+    <meta name="author" content="Helpoke">
+    <link rel="icon" href="/common/img/helpoke.webp" type="image/x-icon">
+    <script src="/common/js/theme-init.js?v=2c38121178"></script>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="index, follow">
+    <title>图片转PDF工具 - 使用说明与常见问题 | Helpoke 助点站</title>
+    <meta property="og:title" content="图片转PDF工具 - 使用说明与常见问题 | Helpoke 助点站">
+    <meta property="og:description" content="图片转PDF使用说明：多张JPG、PNG、WebP图片按顺序合成PDF，支持页面尺寸、方向、边距与质量设置，浏览器本地处理">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://helpoke.com/docu/image-to-pdf/note.html">
+    <meta property="og:site_name" content="Helpoke">
+    <meta property="og:locale" content="zh_CN">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta property="og:image" content="https://helpoke.com/common/img/helpoke.webp">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="图片转PDF工具 - 使用说明与常见问题 | Helpoke 助点站">
+    <meta name="twitter:description" content="图片转PDF使用说明：多张JPG、PNG、WebP图片按顺序合成PDF，支持页面尺寸、方向、边距与质量设置，浏览器本地处理">
+    <meta name="twitter:image" content="https://helpoke.com/common/img/helpoke.webp">
+    <link rel="canonical" href="https://helpoke.com/docu/image-to-pdf/note.html">
+    <link rel="alternate" hreflang="zh" href="https://helpoke.com/docu/image-to-pdf/note.html">
+    <link rel="alternate" hreflang="x-default" href="https://helpoke.com/docu/image-to-pdf/note.html">
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": "图片转 PDF 后清晰度会下降吗？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "图片会先转换为 JPEG 再嵌入 PDF，因此会经过一次有损压缩。质量滑块越高，压缩痕迹越少、文件越大。对于文字截图，建议把质量设为 90% 以上；对于照片，80% 左右通常已经足够。原图不会被修改，下载的 PDF 是单独生成的文件。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "为什么合成后的 PDF 文件很大？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "PDF 体积主要取决于图片像素总量和压缩质量。高分辨率照片、数量多、质量设为 100% 都会让文件变大。可以在生成前把质量调低一些，或先用图片压缩工具缩小单张图片的尺寸，再合成 PDF。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "页面尺寸应该选 A4 还是自适应图片？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "需要打印时选 A4、Letter 或 A5，图片会按原比例完整放入纸张并居中，不会被拉伸。只用于手机或电脑阅读、或者图片是长截图等特殊比例时，选择“自适应图片”，每一页的纸张比例会跟随图片，避免大片留白。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "透明背景的 PNG 合成后背景变黑了吗？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "不会。工具会在转换前先为画布填充白色背景，再把图片绘制上去，因此透明区域会变成白色，而不是黑色。JPEG 本身不支持透明，白色是打印和阅读时最稳妥的底色。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "支持 HEIC、TIFF 或 PDF 输入吗？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "目前主要支持 JPG、PNG、WebP、BMP 这些浏览器可以直接解码的图片格式。HEIC、TIFF 以及 PDF 文件不在当前支持范围内，请先用系统自带工具或格式转换工具转成 JPG 或 PNG 后再使用。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "生成的 PDF 会上传到服务器吗？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "不会。图片读取、缩放、压缩和 PDF 生成都在浏览器本地完成，文件不会通过网络上传。关闭或刷新页面后，页面中暂存的图片数据会从内存释放。处理包含个人信息的图片时，仍建议在可信设备上使用。"
+                }
+            }
+        ]
+    }
+    </script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.8;
+            min-height: 100vh;
+        }
+
+        .note-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(90deg, #DC2626 0%, #B91C1C 100%);
+            color: white;
+            padding: 50px 30px;
+            text-align: center;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .back-link {
+            display: inline-block;
+            padding: 8px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            text-decoration: none;
+            border-radius: 20px;
+            transition: background 0.3s;
+            margin: 0 10px;
+        }
+
+        .back-link:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .info-section {
+            background: var(--bg-card);
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: var(--box-shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .info-section h2 {
+            color: #DC2626;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid #DC2626;
+            font-size: 1.5rem;
+        }
+
+        .info-section h3 {
+            color: var(--primary-color);
+            margin: 25px 0 15px;
+            font-size: 1.2rem;
+        }
+
+        .info-section p {
+            font-size: 1.05rem;
+            margin-bottom: 15px;
+            text-indent: 2em;
+        }
+
+        .info-section ul,
+        .info-section ol {
+            padding-left: 30px;
+            margin-bottom: 15px;
+        }
+
+        .info-section li {
+            margin-bottom: 10px;
+            font-size: 1.02rem;
+        }
+
+        .feature-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .feature-tag {
+            background: var(--bg-tertiary);
+            color: #DC2626;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.95rem;
+        }
+
+        .related-tools {
+            background: var(--bg-card);
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 30px;
+            border: 1px solid var(--border-color);
+        }
+
+        .related-tools h2 {
+            color: #DC2626;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid #DC2626;
+            font-size: 1.5rem;
+        }
+
+        .tool-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .tool-link {
+            display: inline-block;
+            padding: 12px 25px;
+            background: linear-gradient(90deg, #DC2626 0%, #B91C1C 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 4px 15px rgba(220, 38, 38, 0.4);
+        }
+
+        .tool-link:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(220, 38, 38, 0.6);
+        }
+
+        .warning-box {
+            background: var(--bg-tertiary);
+            border-left: 4px solid var(--warning-color);
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+            border-top: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .warning-box p {
+            margin-bottom: 0 !important;
+            text-indent: 0 !important;
+        }
+
+        @media (max-width: 768px) {
+            .content-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .info-section,
+            .related-tools {
+                padding: 20px;
+            }
+        }
+    </style>
+
+    <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
+    <link rel="stylesheet" href="/common/css/note.css?v=3e7f4a22ac">
+    <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=ce6f72d6b4">
+    <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
+    <script src="/common/js/note.js?v=9643b8b343" defer></script>
+    <script src="/common/js/layout.js?v=181de34ac6" defer></script>
+</head>
+
+<body>
+    <div class="note-container">
+        <header>
+            <h1>图片转 PDF 工具</h1>
+            <p class="subtitle">多张图片按顺序合成一个 PDF，本地处理，不上传图片</p>
+            <a href="/" class="back-link"><i class="fas fa-home"></i> 返回首页</a>
+            <a href="index.html" class="back-link"><i class="fas fa-tools"></i> 使用工具</a>
+        </header>
+
+        <div class="content-wrapper">
+            <div class="info-section">
+                <h2>关于图片转 PDF</h2>
+                <p>图片转 PDF 工具用于把多张图片整理成一份连续的 PDF 文档。手机拍摄的合同、票据、证件、课堂笔记，电脑里的截图和设计稿，都可以按需要的顺序合成一份便于阅读、打印和归档的文件。相比逐张发送图片，PDF 能固定页面顺序，也更容易被邮件、打印和文档系统统一处理。
+                </p>
+                <p>工具使用 jsPDF 在浏览器中生成 PDF。每张图片会先绘制到画布上，统一转成 JPEG，再按设定的纸张尺寸、方向和边距放到 PDF 页面中。图片保持原始宽高比，不会被拉伸；如果原图是 PNG 透明背景，会先填充白色再嵌入，避免出现黑色底。
+                </p>
+                <p>所有处理都在本地浏览器完成。图片不会上传到服务器，页面也不会把原始文件写入持久化存储。关闭或刷新页面后，暂存在内存中的图片会随页面释放。
+                </p>
+
+                <h2>使用指南</h2>
+                <h3>第一步：添加图片</h3>
+                <p>点击上传区域选择一张或多张图片，也可以直接把图片拖进虚线框。支持 JPG、PNG、WebP、BMP，单张最大 50MB。添加后可以继续追加，列表会按添加顺序排列。</p>
+
+                <h3>第二步：调整顺序</h3>
+                <p>每个图片右侧有上移、下移和移除按钮。PDF 的页面顺序与列表从上到下的顺序一致，生成前请确认顺序是否正确。</p>
+
+                <h3>第三步：设置页面</h3>
+                <p>页面尺寸可选 A4、Letter、A5 或自适应图片；方向可选自动、纵向、横向；页边距可选 0、10、20、30 毫米。图片质量滑块控制 JPEG 压缩程度，质量越高越清晰，文件也越大。</p>
+
+                <h3>第四步：生成并下载</h3>
+                <p>点击“生成 PDF”，进度条会显示处理进度。完成后会显示页数和文件大小，点击“下载 PDF”保存文件。文件名带有时间戳，方便区分多次生成的结果。</p>
+            </div>
+
+            <div class="info-section">
+                <h2>页面尺寸怎么选</h2>
+                <p><strong>A4：</strong>最通用的打印纸张，适合合同、报告、证件复印件等大多数场景。</p>
+                <p><strong>Letter：</strong>北美常用的纸张规格，需要发给使用 Letter 纸张的机构时选择。</p>
+                <p><strong>A5：</strong>尺寸约为 A4 的一半，适合小册子、便携手册和书籍内页。</p>
+                <p><strong>自适应图片：</strong>每页纸张比例与图片一致，适合长截图、流程图、海报等不规则比例素材，能减少大片留白。</p>
+
+                <h2>方向与边距</h2>
+                <p>方向选择“自动”时，横图会放进横向页面，竖图会放进纵向页面。强制选择纵向或横向时，所有页面使用同一方向，图片仍会按比例完整放入，不会被拉伸。页边距用于在图片四周留白，打印装订时建议至少留 10 毫米，避免内容被裁切。</p>
+
+                <h2>质量与体积</h2>
+                <p>PDF 中的图片使用 JPEG 压缩。文字和截图对压缩更敏感，建议质量设为 90% 或更高；普通照片设为 80% 左右通常已足够。如果最终文件仍然偏大，可以先用图片压缩工具降低单张图片的像素尺寸，再合成 PDF。</p>
+
+                <div class="warning-box">
+                    <p><strong>注意事项：</strong></p>
+                    <ul>
+                        <li>合成后的 PDF 是图片型 PDF，其中的文字不能被选中或搜索。</li>
+                        <li>图片会经过一次 JPEG 压缩，原图不会被修改，建议保留原文件。</li>
+                        <li>HEIC、TIFF、PDF 等格式暂不支持，请先转换为 JPG 或 PNG。</li>
+                        <li>图片数量较多时生成会占用一定内存，建议分批处理超大任务。</li>
+                        <li>处理含个人信息的图片时，请使用可信设备，并在完成后及时清理下载文件。</li>
+                    </ul>
+                </div>
+
+                <h2>FAQ 常见问题</h2>
+
+                <h3>Q1：图片转 PDF 后清晰度会下降吗？</h3>
+                <p>图片会先转换为 JPEG 再嵌入 PDF，因此会经过一次有损压缩。质量滑块越高，压缩痕迹越少、文件越大。对于文字截图，建议把质量设为 90% 以上；对于照片，80% 左右通常已经足够。原图不会被修改，下载的 PDF 是单独生成的文件。</p>
+
+                <h3>Q2：为什么合成后的 PDF 文件很大？</h3>
+                <p>PDF 体积主要取决于图片像素总量和压缩质量。高分辨率照片、数量多、质量设为 100% 都会让文件变大。可以在生成前把质量调低一些，或先用图片压缩工具缩小单张图片的尺寸，再合成 PDF。</p>
+
+                <h3>Q3：页面尺寸应该选 A4 还是自适应图片？</h3>
+                <p>需要打印时选 A4、Letter 或 A5，图片会按原比例完整放入纸张并居中，不会被拉伸。只用于手机或电脑阅读，或者图片是长截图等特殊比例时，选择“自适应图片”，每一页的纸张比例会跟随图片，避免大片留白。</p>
+
+                <h3>Q4：透明背景的 PNG 合成后背景变黑了吗？</h3>
+                <p>不会。工具会在转换前先为画布填充白色背景，再把图片绘制上去，因此透明区域会变成白色，而不是黑色。JPEG 本身不支持透明，白色是打印和阅读时最稳妥的底色。</p>
+
+                <h3>Q5：支持 HEIC、TIFF 或 PDF 输入吗？</h3>
+                <p>目前主要支持 JPG、PNG、WebP、BMP 这些浏览器可以直接解码的图片格式。HEIC、TIFF 以及 PDF 文件不在当前支持范围内，请先用系统自带工具或格式转换工具转成 JPG 或 PNG 后再使用。</p>
+
+                <h3>Q6：生成的 PDF 会上传到服务器吗？</h3>
+                <p>不会。图片读取、缩放、压缩和 PDF 生成都在浏览器本地完成，文件不会通过网络上传。关闭或刷新页面后，页面中暂存的图片数据会从内存释放。处理包含个人信息的图片时，仍建议在可信设备上使用。</p>
+            </div>
+        </div>
+
+        <div id="note-footer-container" data-tool-url="index.html" data-btn-color="#DC2626"></div>
+
+        <div class="related-tools">
+            <h2>相关工具</h2>
+            <div class="tool-links">
+                <a href="../merge/index.html" class="tool-link">PDF 合并拆分</a>
+                <a href="../compress/index.html" class="tool-link">PDF 大小压缩</a>
+                <a href="../../image/compressor/index.html" class="tool-link">图片批量压缩</a>
+                <a href="../../image/resizer/index.html" class="tool-link">图像缩放</a>
+            </div>
+        </div>
+
+        <div id="footer-container">
+            <footer class="footer">
+                <p>&copy; 2026 Helpoke 助点站. 保留所有权利.</p>
+                <p>
+                    <a href="/privacy/" title="隐私政策"><i class="fas fa-lock"></i> 隐私政策</a> |
+                    <a href="/terms/" title="服务条款"><i class="fas fa-file-contract"></i> 服务条款</a> |
+                    <a href="/about/" title="关于我们"><i class="fas fa-user"></i> 关于我们</a> |
+                    <a href="/contact/" title="联系我们"><i class="fas fa-envelope"></i> 联系我们</a>
+                </p>
+            </footer>
+        </div>
+    </div>
+</body>
+
+</html>

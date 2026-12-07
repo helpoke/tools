@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; 
+    script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://*.googlesyndication.com https://*.doubleclick.net https://*.googleadservices.com https://*.adtrafficquality.google https://*.cloudflareinsights.com https://*.google.com; 
+    style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://*.googlesyndication.com; 
+    font-src 'self' https://cdnjs.cloudflare.com data:; 
+    img-src 'self' data: blob: https:; 
+    media-src 'self' blob:; 
+    worker-src 'self' blob:; 
+    connect-src 'self' https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.googleadservices.com https://*.adtrafficquality.google https://cloudflareinsights.com https://*.cloudflareinsights.com; 
+    frame-src 'self' https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google https://*.googlesyndication.com https://googleads.g.doubleclick.net;">
+    <meta name="robots" content="index, follow">
+    <meta name="description" content="免费在线 EXIF 查看与清除工具，读取 JPEG 图片的相机型号、拍摄时间、曝光参数与 GPS 位置，并可无损移除 EXIF 元数据后下载，浏览器本地处理">
+    <meta name="keywords" content="EXIF查看, EXIF清除, 图片元数据, 照片GPS位置, 相机参数查看, 删除EXIF, 图片隐私, JPEG元数据">
+    <title>EXIF 查看与清除 - 照片元数据查看工具</title>
+    <meta property="og:title" content="EXIF 查看与清除 - 照片元数据查看工具">
+    <meta property="og:description" content="免费在线 EXIF 查看与清除工具，读取 JPEG 图片的相机型号、拍摄时间、曝光参数与 GPS 位置，并可无损移除 EXIF 元数据后下载，浏览器本地处理">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://helpoke.com/image/exif/">
+    <meta property="og:site_name" content="Helpoke">
+    <meta property="og:locale" content="zh_CN">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta property="og:image" content="https://helpoke.com/common/img/helpoke.webp">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="EXIF 查看与清除 - 照片元数据查看工具">
+    <meta name="twitter:description" content="免费在线 EXIF 查看与清除工具，读取 JPEG 图片的相机型号、拍摄时间、曝光参数与 GPS 位置，并可无损移除 EXIF 元数据后下载，浏览器本地处理">
+    <meta name="twitter:image" content="https://helpoke.com/common/img/helpoke.webp">
+    <link rel="canonical" href="https://helpoke.com/image/exif/">
+    <link rel="alternate" hreflang="zh" href="https://helpoke.com/image/exif/">
+    <link rel="alternate" hreflang="x-default" href="https://helpoke.com/image/exif/">
+
+    <link rel="icon" href="/common/img/helpoke.webp" type="image/x-icon">
+    <script src="/common/js/theme-init.js?v=2c38121178"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
+
+    <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
+    <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
+    <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=ce6f72d6b4">
+    <link rel="stylesheet" href="style.css?v=9655745f91">
+
+    <script src="/common/js/ads.js?v=dfd522d58c" async></script>
+    <script src="/common/js/i18n/i18n.js?v=b42b7d305f" defer></script>
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "EXIF 查看与清除工具",
+        "description": "查看 JPEG 图片的 EXIF 元数据，包括相机型号、拍摄时间、曝光参数和 GPS 位置，并可无损移除 EXIF 后下载。View and strip EXIF metadata from JPEG images in your browser.",
+        "url": "https://helpoke.com/image/exif/",
+        "applicationCategory": "https://schema.org/ImageProcessing",
+        "inLanguage": ["zh-CN", "en-US"],
+        "featureList": [
+            "查看相机品牌、型号与镜头信息",
+            "读取拍摄时间与曝光参数",
+            "显示 GPS 经纬度与海拔",
+            "无损移除 EXIF/XMP 元数据",
+            "纯前端处理，图片不上传服务器"
+        ],
+        "operatingSystem": "Web",
+        "author": {
+            "@type": "Organization",
+            "name": "Helpoke",
+            "url": "https://helpoke.com/"
+        },
+        "offers": {
+            "@type": "Offer",
+            "price": 0,
+            "priceCurrency": "CNY",
+            "availability": "https://schema.org/InStock"
+        }
+    }
+    </script>
+</head>
+
+<body>
+    <div id="nav-container"></div>
+
+    <main class="main">
+        <section class="page-hero">
+            <h1 data-i18n="image.exif.title">EXIF 查看与清除</h1>
+            <a href="note.html" class="doc-link" data-i18n="common.buttons.viewDoc"><i class="fas fa-book"></i>
+                查看详细使用文档与 FAQ</a>
+            <a href="javascript:void(0)" id="back-home-link" data-i18n-title="common.buttons.backHomeTitle"
+                data-i18n="common.buttons.backHome"><i class="fas fa-home"></i> 返回首页</a>
+            <p data-i18n="image.exif.intro">读取 JPEG 照片中的 EXIF 元数据，查看相机型号、拍摄时间、曝光参数和 GPS 位置，并可无损移除元数据后下载</p>
+            <p class="description" data-i18n="common.privacyNote">
+                *（<b><em>所有处理完全在您本地浏览器中完成，本站绝不收集、不存储、不传播、不上传您的任何数据文件</em></b>）</p>
+        </section>
+
+        <div class="container">
+            <label for="exifFile" class="upload-area" id="uploadArea">
+                <input type="file" id="exifFile" accept="image/jpeg,image/jpg" style="display:none;">
+                <span class="upload-icon">📸</span>
+                <span class="upload-text" data-i18n="image.exif.uploadText">点击上传或拖拽 JPEG 照片到此处</span>
+                <span class="upload-hint" data-i18n="image.exif.uploadHint">目前支持 JPG / JPEG，照片不会上传</span>
+            </label>
+
+            <section class="preview-section" id="previewSection" style="display:none;">
+                <div class="preview-col">
+                    <img id="preview" class="preview" alt="" data-i18n="image.exif.previewAlt">
+                </div>
+                <div class="summary-col">
+                    <h2 class="file-name" id="fileName"></h2>
+                    <p class="file-meta" id="fileMeta"></p>
+                    <div class="gps-warning" id="gpsWarning" style="display:none;">
+                        <i class="fas fa-location-dot"></i>
+                        <span data-i18n="image.exif.gpsWarning">这张照片包含 GPS 位置信息，分享前建议清除元数据。</span>
+                    </div>
+                    <div class="actions">
+                        <button type="button" class="btn-primary" id="cleanBtn">
+                            <i class="fas fa-shield-halved"></i>
+                            <span id="cleanBtnText" data-i18n="image.exif.cleanBtn">下载已清除元数据的图片</span>
+                        </button>
+                        <button type="button" class="btn-secondary" id="resetBtn" data-i18n="image.exif.resetBtn">重新选择</button>
+                    </div>
+                    <p class="clean-hint" data-i18n="image.exif.cleanHint">清除时会移除 EXIF、XMP 与 IPTC 元数据，不重新压缩图像，原始像素保持不变。</p>
+                </div>
+            </section>
+
+            <p class="empty-state" id="emptyState" data-i18n="image.exif.emptyState">上传一张照片后，这里会显示相机、时间、曝光和位置等元数据。</p>
+
+            <div class="meta-container" id="metaContainer"></div>
+        </div>
+
+        <div class="info-section">
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="image.exif.infoIntro">EXIF：照片里看不见的另一层信息</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="image.exif.infoP1">EXIF 是数码相机和手机在拍摄时写入 JPEG 的一组元数据，记录相机品牌、型号、镜头、拍摄时间、曝光时间、光圈、ISO、焦距，以及设备当时的 GPS 位置。它方便整理照片，也可能在你分享原图时暴露拍摄地点和设备信息。</p>
+                    <p data-i18n="image.exif.infoP2">本工具直接解析 JPEG 的 APP1 段：读取 TIFF 头、IFD0、Exif 子 IFD 和 GPS 子 IFD 中的标签，再按字段类型转换成可读文本。解析在浏览器本地完成，不会上传照片。</p>
+                    <p data-i18n="image.exif.infoP3">清除元数据的做法不是重新压缩图片，而是从 JPEG 字节流中剔除 APP1（EXIF/XMP）和 APP13（IPTC）段，再把其余段原样拼合。因此图像数据和画质保持不变，只是相机、时间和位置等信息不再随文件传播。</p>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="image.exif.fieldGuideTitle">常见 EXIF 字段说明</h3>
+                </header>
+                <div class="info-content">
+                    <ul>
+                        <li data-i18n="image.exif.fieldGuide1"><strong>相机品牌 / 型号：</strong>记录拍摄设备的厂商和型号，例如 Apple iPhone 15、Canon EOS R6。</li>
+                        <li data-i18n="image.exif.fieldGuide2"><strong>镜头：</strong>部分相机会写入镜头型号；手机照片通常只记录等效焦距。</li>
+                        <li data-i18n="image.exif.fieldGuide3"><strong>拍摄时间：</strong>相机记录的原始拍摄时间，可能与文件修改时间不同。</li>
+                        <li data-i18n="image.exif.fieldGuide4"><strong>曝光参数：</strong>曝光时间、光圈、ISO 和焦距，反映拍摄时的光线条件和镜头设置。</li>
+                        <li data-i18n="image.exif.fieldGuide5"><strong>方向：</strong>相机记录的旋转信息，部分软件依赖它自动转正照片。</li>
+                        <li data-i18n="image.exif.fieldGuide6"><strong>GPS 位置：</strong>拍摄地点的经纬度、海拔和时间，是分享前最值得注意的隐私字段。</li>
+                        <li data-i18n="image.exif.fieldGuide7"><strong>作者与版权：</strong>部分软件会写入图像描述、作者和版权信息，清除时会一并移除。</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="image.exif.cleanWhenTitle">什么时候需要清除 EXIF</h3>
+                </header>
+                <div class="info-content">
+                    <ul>
+                        <li data-i18n="image.exif.cleanWhen1"><strong>社交平台发原图：</strong>平台通常会移除元数据，但“原图发送”、邮件附件和网盘分享可能保留拍摄地点。</li>
+                        <li data-i18n="image.exif.cleanWhen2"><strong>二手交易与租房：</strong>随手拍的照片可能暴露住址、楼层和周边环境，发布前建议清除位置信息。</li>
+                        <li data-i18n="image.exif.cleanWhen3"><strong>证件与工作文件：</strong>身份证、工牌、合同等图片应尽量减少附带信息，降低被关联和追踪的风险。</li>
+                        <li data-i18n="image.exif.cleanWhen4"><strong>公开作品集：</strong>摄影师分享作品时，可以保留拍摄参数，也可以清除设备与位置信息，按需要选择。</li>
+                        <li data-i18n="image.exif.cleanWhen5"><strong>转交他人文件：</strong>把照片交给客户、同事或上传系统前，先确认是否有不该随文件传播的元数据。</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="image.exif.faqTitle">常见问题</h3>
+                </header>
+                <div class="info-content">
+                    <h4 data-i18n="image.exif.faq1q">Q1：为什么有的照片读不到 EXIF？</h4>
+                    <p data-i18n="image.exif.faq1a">社交平台、聊天软件和截图工具在转发或处理图片时会移除元数据；部分相机默认不写入位置信息；图片也可能不是 JPEG 格式。</p>
+                    <h4 data-i18n="image.exif.faq2q">Q2：清除 EXIF 会损失画质吗？</h4>
+                    <p data-i18n="image.exif.faq2a">不会。工具只移除元数据段，不重新压缩图像，像素数据保持不变，文件体积可能略微减小。</p>
+                    <h4 data-i18n="image.exif.faq3q">Q3：清除后照片方向会变吗？</h4>
+                    <p data-i18n="image.exif.faq3a">可能。部分查看器依赖 EXIF 方向字段，清除后请确认照片是否仍然正向显示；如有需要，可以先用图片编辑工具转正再清除。</p>
+                    <h4 data-i18n="image.exif.faq4q">Q4：支持 PNG、HEIC 或 RAW 吗？</h4>
+                    <p data-i18n="image.exif.faq4a">目前主要支持 JPEG/JPG。PNG、HEIC、RAW 需要不同的解析方式，暂不支持。</p>
+                    <h4 data-i18n="image.exif.faq5q">Q5：清除 GPS 后就完全不会暴露位置了吗？</h4>
+                    <p data-i18n="image.exif.faq5a">元数据中的 GPS 会被移除，但画面里的地标、门牌、反光和文字仍可能暴露位置，分享前请同时检查画面内容。</p>
+                    <h4 data-i18n="image.exif.faq6q">Q6：照片会上传到服务器吗？</h4>
+                    <p data-i18n="image.exif.faq6a">不会。解析和清除都在浏览器本地完成，不会通过网络上传。</p>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="image.exif.notesTitle">注意事项与相关工具</h3>
+                </header>
+                <div class="info-content">
+                    <ul>
+                        <li data-i18n="image.exif.note1"><strong>只处理 JPEG：</strong>其他格式请先转换为 JPG。</li>
+                        <li data-i18n="image.exif.note2"><strong>保留原始文件：</strong>清除后的文件另存为 _noexif，原图不会被修改。</li>
+                        <li data-i18n="image.exif.note3"><strong>方向检查：</strong>清除后确认照片方向，必要时先转正再处理。</li>
+                        <li data-i18n="image.exif.note4"><strong>隐私：</strong>元数据只是隐私的一部分，画面内容同样需要检查。</li>
+                    </ul>
+                    <h4 data-i18n="image.exif.relatedTitle">相关工具</h4>
+                    <ul class="related-tools">
+                        <li><a href="/image/compressor/" data-i18n="image.exif.related1">图片批量压缩</a></li>
+                        <li><a href="/image/resizer/" data-i18n="image.exif.related2">图像缩放</a></li>
+                        <li><a href="/docu/image-to-pdf/" data-i18n="image.exif.related3">图片转 PDF</a></li>
+                    </ul>
+                </div>
+            </article>
+        </div>
+
+        <div id="footer-container">
+            <footer class="footer">
+                <p data-i18n="footer.copyright">&copy; 2026 Helpoke 助点站. 保留所有权利.</p>
+                <p>
+                    <a href="/privacy/" data-i18n-title="footer.privacy" data-i18n="footer.privacy"><i
+                            class="fas fa-lock"></i> 隐私政策</a> |
+                    <a href="/terms/" data-i18n-title="footer.terms" data-i18n="footer.terms"><i
+                            class="fas fa-file-contract"></i> 服务条款</a> |
+                    <a href="/about/" data-i18n-title="footer.about" data-i18n="footer.about"><i class="fas fa-user"></i>
+                        关于我们</a> |
+                    <a href="/contact/" data-i18n-title="footer.contact" data-i18n="footer.contact"><i
+                            class="fas fa-envelope"></i> 联系我们</a>
+                </p>
+            </footer>
+        </div>
+    </main>
+
+    <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
+    <script src="/common/js/tools-data.js?v=307b0da58c" defer></script>
+    <script src="/common/js/nav.js?v=d215d68f34" defer></script>
+    <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
+    <script src="script.js?v=140cce8d0f" defer></script>
+</body>
+
+</html>
