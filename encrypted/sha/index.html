@@ -3,16 +3,16 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="description" content="SHA在线加密工具, SHA256哈希生成, SHA512哈希生成, 支持批量加密, 离线工具保护数据安全。本地处理保护隐私。">
+    <meta name="description" content="SHA-256/SHA-512 文本哈希工具，支持逐行批量、大小写输出、摘要比对和文本文件读取，所有计算在浏览器本地完成。">
     <meta name="keywords" content="SHA256, SHA512, SHA加密, SHA哈希, 在线SHA, 批量加密, 免费SHA工具">
     <meta name="author" content="余一叶知秋尽">
     <link rel="icon" href="/common/img/helpoke.webp" type="image/x-icon">
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -49,7 +49,7 @@
     <script src="/common/js/i18n/i18n.js?v=b42b7d305f" defer></script>
     <style>
         @import '/common/css/style.css?v=eba2470d7b';
-        @import '/common/css/utils.css?v=9a85e39f1f';
+        @import '/common/css/utils.css?v=31945d77ee';
         @import '/common/css/i18n.css?v=11aac644e3';
     </style>
     <style>
@@ -548,7 +548,7 @@
                 查看详细使用文档与 FAQ</a>
             <a href="javascript:void(0)" id="back-home-link" data-i18n-title="common.buttons.backHomeTitle"
                 data-i18n="common.buttons.backHome"><i class="fas fa-home"></i> 返回首页</a>
-            <p data-i18n="encrypted.sha.intro">SHA哈希工具，支持计算SHA-256、SHA-512哈希值，支持批量模式和哈希值校验，可从文件加载文本</p>
+            <p data-i18n="encrypted.sha.intro">SHA-256/SHA-512 文本哈希工具，支持逐行批量、大小写输出、哈希比对和文本文件载入；原始文件字节校验请使用文件哈希工具</p>
             <p class="description" data-i18n="common.privacyNote">
                 *（<b><em>所有处理完全在您本地浏览器中完成，本站绝不收集、不存储、不传播、不上传您的任何数据文件</em></b>）</p>
         </section>
@@ -652,7 +652,7 @@
         <div class="info-section">
             <article class="info-details">
                 <header>
-                    <h3 data-i18n="encrypted.sha.infoIntro">SHA 哈希家族：从 SHA-1 到 SHA-512 的安全哈希计算</h3>
+                    <h3 data-i18n="encrypted.sha.infoIntro">SHA-256 / SHA-512 文本哈希与校验</h3>
                 </header>
                 <div class="info-content">
                     <h4 data-i18n="encrypted.sha.problemsTitle">SHA 算法家族概览</h4>
@@ -660,8 +660,7 @@
                         <li data-i18n="encrypted.sha.problem1">SHA（Secure Hash
                             Algorithm）是美国国家安全局（NSA）设计的一系列哈希函数。SHA-1 输出 160 位哈希（已不安全），SHA-2 家族包含 SHA-256（256 位）和
                             SHA-512（512 位）——目前仍被认为是安全的。SHA-3 是 2015 年发布的最新标准，基于完全不同的 Keccak 算法。</li>
-                        <li data-i18n="encrypted.sha.problem2">本工具支持 SHA-1、SHA-256、SHA-384、SHA-512
-                            四种算法——覆盖从旧系统兼容到最高安全需求的全部场景。支持文本和文件两种输入模式，支持大写/小写输出，支持批量计算。</li>
+                        <li data-i18n="encrypted.sha.problem2">本工具当前只支持 SHA-256 和 SHA-512，支持文本、逐行批量、大小写输出及哈希比对。文件按钮会按文本读取并填入输入框，不是任意文件原始字节的流式哈希。</li>
                         <li data-i18n="encrypted.sha.problem3">
                             还提供哈希校验功能——输入文本和预期哈希值，工具自动计算并对比。如果哈希不匹配，显示实际计算结果——方便排查编码格式差异。</li>
                     </ul>
@@ -677,17 +676,12 @@
                     </ul>
                     <h4 data-i18n="encrypted.sha.featuresTitle">核心功能</h4>
                     <ul>
-                        <li data-i18n="encrypted.sha.featureOnline">
-                            <strong>多算法支持：</strong>SHA-1、SHA-256、SHA-384、SHA-512 一键切换——不同算法的输出同时显示，方便对比。
-                        </li>
-                        <li data-i18n="encrypted.sha.featurePreview">
-                            <strong>文本和文件：</strong>文本模式直接输入计算；文件模式上传文件计算——大文件使用流式处理避免内存溢出。
-                        </li>
+                        <li data-i18n="encrypted.sha.featureOnline"><strong>两种算法：</strong>在 SHA-256 与 SHA-512 之间切换，结果分别为 64 和 128 个十六进制字符；没有 SHA-1、SHA-384 或 SHA-3。</li>
+                        <li data-i18n="encrypted.sha.featurePreview"><strong>文本与批量：</strong>单段文本整体计算；批量模式按换行拆分并跳过空行。文件通过 readAsText 读取为文本，不支持二进制分块或大文件流式摘要。</li>
                         <li data-i18n="encrypted.sha.featureExport">
                             <strong>哈希校验：</strong>输入预期哈希值，工具自动对比——匹配显示绿色，不匹配显示红色和实际值。
                         </li>
-                        <li data-i18n="encrypted.sha.featureSecurity"><strong>纯前端计算：</strong>基于 Web Crypto API
-                            实现——利用浏览器原生加密能力，性能接近系统级工具。</li>
+                        <li data-i18n="encrypted.sha.featureSecurity"><strong>本地 CryptoJS 计算：</strong>哈希在浏览器中完成，文本不会上传；实现使用 CryptoJS，而不是 Web Crypto API。</li>
                     </ul>
                 </div>
             </article>
@@ -699,8 +693,7 @@
                 <div class="info-content">
                     <h4 data-i18n="encrypted.sha.usageEncryptTitle">加密模式</h4>
                     <ul>
-                        <li data-i18n="encrypted.sha.usageEncryptAlgo"><strong>选择算法：</strong>从下拉菜单选择
-                            SHA-1/256/384/512——不同场景选择不同算法。</li>
+                        <li data-i18n="encrypted.sha.usageEncryptAlgo"><strong>选择算法：</strong>只能选择 SHA-256 或 SHA-512；校验页会同时计算这两种摘要。</li>
                         <li data-i18n="encrypted.sha.usageEncryptFormat">
                             <strong>大小写：</strong>选择大写或小写输出——哈希值不区分大小写，但某些系统要求特定格式。
                         </li>
@@ -710,9 +703,7 @@
                         <li data-i18n="encrypted.sha.usageEncryptInput"><strong>输入文本：</strong>输入需要计算哈希的文本。</li>
                         <li data-i18n="encrypted.sha.usageEncryptClick"><strong>点击计算：</strong>点击"加密"按钮，哈希值立即显示。
                         </li>
-                        <li data-i18n="encrypted.sha.usageEncryptLoad">
-                            <strong>加载文件：</strong>点击"加载文件"按钮上传文件——文件内容自动计算哈希。
-                        </li>
+                        <li data-i18n="encrypted.sha.usageEncryptLoad"><strong>加载文本文件：</strong>文件以文本方式读取并填入原文框，然后参与哈希。若要校验任意二进制文件的原始字节，请改用“文件哈希”工具。</li>
                         <li data-i18n="encrypted.sha.usageEncryptCopy"><strong>复制结果：</strong>点击"复制"按钮将哈希值复制到剪贴板。
                         </li>
                     </ul>
@@ -725,9 +716,7 @@
                         <li data-i18n="encrypted.sha.usageVerifyResult">
                             <strong>查看结果：</strong>匹配显示"验证通过"，不匹配显示"不匹配"和实际哈希值。
                         </li>
-                        <li data-i18n="encrypted.sha.usageVerifyCurrent">
-                            <strong>算法一致：</strong>校验时使用与加密相同的算法——SHA-256 的哈希必须与 SHA-256 对比。
-                        </li>
+                        <li data-i18n="encrypted.sha.usageVerifyCurrent"><strong>两种摘要同时计算：</strong>校验页无需先选算法，会显示 SHA-256 和 SHA-512；预期值与其中任一结果匹配即提示对应算法通过。</li>
                     </ul>
                     <h4 data-i18n="encrypted.sha.usageBasicTitle">SHA 技术背景</h4>
                     <ul>
@@ -735,9 +724,7 @@
                             SHA-256（SHA-256d）作为工作量证明。TLS/SSL 证书使用 SHA-256 签名。Git 使用 SHA-1（正在迁移到 SHA-256）。</li>
                         <li data-i18n="encrypted.sha.usageBasicSHA512"><strong>SHA-512 优势：</strong>在 64
                             位处理器上，SHA-512 的吞吐量可能高于 SHA-256——因为内部使用 64 位运算，一次处理更多数据。</li>
-                        <li data-i18n="encrypted.sha.usageBasicOneway">
-                            <strong>单向性：</strong>哈希函数是单向的——从哈希值无法反推原始输入。这是密码存储的安全基础。
-                        </li>
+                        <li data-i18n="encrypted.sha.usageBasicOneway"><strong>单向性：</strong>哈希不使用密钥，也不能解密还原。它适合完整性比对，但不能单独证明文件来源，也不适合直接作为密码存储方案。</li>
                         <li data-i18n="encrypted.sha.usageBasicFixed">
                             <strong>固定输出：</strong>无论输入多长，输出长度固定——SHA-256 始终输出 64 个十六进制字符。
                         </li>
@@ -780,13 +767,83 @@
                     <ul>
                         <li data-i18n="encrypted.sha.noteFaq1"><strong>Q: SHA-256 和 SHA-2 有什么区别？</strong>A:
                             SHA-2 是算法家族（包含 SHA-256、SHA-384、SHA-512），SHA-256 是其中最常用的成员。</li>
-                        <li data-i18n="encrypted.sha.noteFaq2"><strong>Q: SHA-256 会被破解吗？</strong>A:
-                            目前没有已知的碰撞攻击。以当前计算能力，暴力破解 SHA-256 需要 2¹²⁸ 次运算——宇宙寿命内不可能完成。</li>
+                        <li data-i18n="encrypted.sha.noteFaq2"><strong>Q: SHA-256 会被破解吗？</strong>A: 目前没有已知的实际碰撞攻击，但“无法破解”不能简单等同于所有输入都无法反推。弱密码等低熵原文仍可能被字典猜测；哈希也不能证明数据来源。</li>
                         <li data-i18n="encrypted.sha.noteFaq3"><strong>Q: 同一文本的 SHA-256 每次一样吗？</strong>A:
                             是的——哈希函数是确定性的，相同输入始终产生相同输出。</li>
                         <li data-i18n="encrypted.sha.noteFaq4"><strong>Q: 不同算法能对比吗？</strong>A: 不能——SHA-256 和
                             SHA-512 的输出长度不同，算法不同，哈希值没有可比性。</li>
                     </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="encrypted.sha.guide.scenarioTitle">适用场景：计算 UTF-8 文本的 SHA-256/SHA-512 并比对哈希</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="encrypted.sha.guide.scenarioIntro">本页使用 CryptoJS 对文本计算 SHA-256 或 SHA-512，支持逐行批量、大小写输出和哈希比对。文件按钮通过 FileReader.readAsText() 把文件当作文本载入，不是任意二进制文件的流式哈希；需要校验 PDF、图片、安装包等原始字节时，请使用专门的文件哈希工具。</p>
+                    <h4 data-i18n="encrypted.sha.guide.tableTitle">输入、输出与校验规则</h4>
+                    <table class="info-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="encrypted.sha.guide.thScene">项目</th>
+                                <th data-i18n="encrypted.sha.guide.thEffect">实际行为</th>
+                                <th data-i18n="encrypted.sha.guide.thTip">注意事项</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td data-i18n="encrypted.sha.guide.row1Scene">算法</td>
+                            <td data-i18n="encrypted.sha.guide.row1Effect">仅 SHA-256 和 SHA-512；没有 SHA-1、SHA-384 或 SHA-3</td>
+                            <td data-i18n="encrypted.sha.guide.row1Tip">SHA-256 为 64 个十六进制字符，SHA-512 为 128 个</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="encrypted.sha.guide.row2Scene">文本编码</td>
+                            <td data-i18n="encrypted.sha.guide.row2Effect">CryptoJS 将输入字符串按 UTF-8 处理</td>
+                            <td data-i18n="encrypted.sha.guide.row2Tip">换行、首尾空格和不可见字符都会改变结果；Windows CRLF 与 LF 可能不同</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="encrypted.sha.guide.row3Scene">批量模式</td>
+                            <td data-i18n="encrypted.sha.guide.row3Effect">按 \n 拆行，过滤长度为 0 的行，逐行独立计算</td>
+                            <td data-i18n="encrypted.sha.guide.row3Tip">不会去除空格或 CR；空行不计算，含空格的行仍作为完整输入</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="encrypted.sha.guide.row4Scene">文件加载</td>
+                            <td data-i18n="encrypted.sha.guide.row4Effect">读取为文本并填入输入框，再按当前模式计算</td>
+                            <td data-i18n="encrypted.sha.guide.row4Tip">不是 readAsArrayBuffer，也不是大文件分块；非 UTF-8 文件可能出现解码替换</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="encrypted.sha.guide.row5Scene">校验</td>
+                            <td data-i18n="encrypted.sha.guide.row5Effect">同时计算当前原文的 SHA-256 和 SHA-512，与输入值小写比较</td>
+                            <td data-i18n="encrypted.sha.guide.row5Tip">匹配任一算法即提示相应成功；只比较十六进制字符串，不识别 Base64 或文件摘要</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="encrypted.sha.guide.tipsTitle">避免哈希不一致的建议</h4>
+                    <ul>
+                        <li data-i18n="encrypted.sha.guide.tip1"><strong>固定字节口径：</strong>确认原文编码、换行和末尾换行一致；从网页、Excel 或文件复制文本时，不可见字符最容易造成差异。</li>
+                        <li data-i18n="encrypted.sha.guide.tip2"><strong>文件校验用原始字节：</strong>若需要与 sha256sum 或下载页公布的文件摘要比较，应使用文件哈希工具直接读取二进制，不要先经过文本解码。</li>
+                        <li data-i18n="encrypted.sha.guide.tip3"><strong>密码不要只做 SHA-256：</strong>普通哈希没有慢哈希和独立盐的防暴力破解能力；密码存储应使用 Argon2、bcrypt、scrypt 或 PBKDF2 等合适方案。</li>
+                    </ul>
+                    <h4 data-i18n="encrypted.sha.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="encrypted.sha.guide.mistake1"><strong>以为支持 SHA-1/SHA-384/SHA-3：</strong>界面和代码只有 SHA-256、SHA-512；旧正文中的四算法列表不适用于当前版本。</li>
+                        <li data-i18n="encrypted.sha.guide.mistake2"><strong>把“哈希”称为可逆加密：</strong>哈希是单向摘要，不是加密，也不能从摘要还原原文；相同文本总得到相同摘要。</li>
+                        <li data-i18n="encrypted.sha.guide.mistake3"><strong>以为校验需要先选算法：</strong>校验页同时计算两种摘要，因此粘贴另一种长度的合法十六进制哈希也可能匹配；但它不验证哈希来源或文件真实性。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="encrypted.sha.guide.relatedTitle">相关工具</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="encrypted.sha.guide.relatedIntro">需要文件字节摘要、带密钥认证或密码派生时：</p>
+                    <ul class="related-tools">
+                        <li><a href="/encrypted/file-hash/" data-i18n="encrypted.sha.guide.rel1">任意文件哈希</a></li>
+                        <li><a href="/encrypted/hmac/" data-i18n="encrypted.sha.guide.rel2">HMAC 消息认证</a></li>
+                        <li><a href="/encrypted/pbkdf2/" data-i18n="encrypted.sha.guide.rel3">密码密钥派生</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="encrypted.sha.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
                 </div>
             </article>
         </div>
@@ -812,7 +869,7 @@
 
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script>
         function switchTab(tab) {

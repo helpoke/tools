@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="description" content="视频免费添加水印, 视频本地添加水印, 隐私视频添加水印, 视频本地加水印">
+    <meta name="description" content="视频加水印工具，支持文字、图片 Logo、马赛克和模糊遮挡，可拖动定位、设置显示时段与滚动效果，浏览器本地录制处理">
     <meta name="keywords"
         content="视频免费打码, 视频本地加水印, 隐私视频加水印, 隐私视频打码, 无损加水印, 免费加水印， 视频打码遮挡, 视频马赛克遮挡, 视频模糊处理, 视频文字水印, 视频图片水印, 视频滚动水印">
     <meta name="author" content="余一叶知秋尽">
@@ -11,9 +11,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -45,7 +45,7 @@
 
     <link rel="stylesheet" href="styles.css?v=26ead51042">
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=ce6f72d6b4">
     <script src="/common/js/i18n/i18n.js?v=b42b7d305f" defer></script>
@@ -96,7 +96,7 @@
                 查看详细使用文档与 FAQ</a>
             <a href="javascript:void(0)" id="back-home-link" data-i18n-title="common.buttons.backHomeTitle"
                 data-i18n="common.buttons.backHome"><i class="fas fa-home"></i> 返回首页</a>
-            <p data-i18n="video.watermarks-add.intro">视频加水印工具，支持为视频添加文字水印和图片水印，自定义水印位置、大小、透明度、字体、颜色等参数</p>
+            <p data-i18n="video.watermarks-add.intro">视频加水印工具，支持文字、图片 Logo、马赛克和模糊遮挡，可拖动定位、设置显示时段与滚动效果，浏览器本地录制处理</p>
             <p class="description" data-i18n="common.privacyNote">
                 *（<b><em>所有处理完全在您本地浏览器中完成，本站绝不收集、不存储、不传播、不上传您的任何数据文件</em></b>）</p>
         </section>
@@ -357,37 +357,21 @@
                         <li data-i18n="video.watermarks-add.problem1">
                             视频水印比图片水印复杂得多——不仅要考虑位置、透明度，还要处理时间维度（全程显示还是只在某个时间段）。本工具提供四种水印模式：文字水印（品牌名称、版权声明）、图片水印（Logo
                             叠加）、马赛克（区域遮挡）、模糊（隐私保护）。每种模式都支持精确的时间范围控制。</li>
-                        <li data-i18n="video.watermarks-add.problem2">文字水印支持自定义内容、字体大小、颜色、位置（九宫格 + 平铺 +
-                            自由拖拽）、透明度和滚动效果（固定/水平滚动/垂直滚动）。图片水印支持上传 PNG Logo，设置大小、位置和透明度。马赛克和模糊模式支持拖拽选区，对视频中的特定区域进行遮挡。
-                        </li>
-                        <li data-i18n="video.watermarks-add.problem3">所有水印效果基于 FFmpeg 的 drawtext/overlay/boxblur
-                            滤镜实现——在编码过程中逐帧渲染水印。处理后的视频保持原始分辨率和帧率，水印与视频画面完美融合。所有处理在浏览器本地完成。</li>
+                        <li data-i18n="video.watermarks-add.problem2">文字、图片、马赛克和模糊四种模式均可添加多个区域：总数最多 5 个，每种类型最多 2 个。文字支持预设位置、拖动、透明度和滚动；图片支持 Logo；每个区域可设置独立显示时段。</li>
+                        <li data-i18n="video.watermarks-add.problem3">预览通过 Canvas 实时绘制，最终处理则从头播放视频，把绘制后的画面交给 MediaRecorder 录制，并加入原视频音频轨。它不是 FFmpeg drawtext/overlay 导出，也不会按水印时间裁剪视频。</li>
                     </ul>
                     <h4 data-i18n="video.watermarks-add.formatTitle">四种水印模式详解</h4>
                     <ul>
-                        <li data-i18n="video.watermarks-add.formatMp4"><strong>文字水印：</strong>使用 FFmpeg 的 drawtext
-                            滤镜在视频帧上渲染文字。支持自定义文字内容、字体大小（12-120px）、颜色（HEX 值）、透明度（0.1-1.0）。九宫格定位覆盖所有常见位置，平铺模式实现全画面防盗水印。
-                        </li>
-                        <li data-i18n="video.watermarks-add.formatAvi"><strong>图片水印（Logo）：</strong>上传 PNG
-                            图片（建议透明底），使用 FFmpeg 的 overlay 滤镜叠加到视频上。支持设置 Logo 大小（相对于视频宽度的百分比）、位置和透明度。适合品牌标识、频道 Logo
-                            等场景。</li>
-                        <li data-i18n="video.watermarks-add.formatMov">
-                            <strong>马赛克/模糊：</strong>在视频画面上拖拽选区，对选定区域应用马赛克或高斯模糊效果。适合遮挡车牌号、手机号、人脸等隐私信息。可以设置时间范围——只在某个时间段内应用遮挡效果。
-                        </li>
+                        <li data-i18n="video.watermarks-add.formatMp4"><strong>文字水印：</strong>大小为 10~100，可设置颜色和 0.1~1 的透明度。固定模式可拖动；水平/垂直滚动速度为 10~200。当前“平铺”选项隐藏，不能视为已支持平铺。</li>
+                        <li data-i18n="video.watermarks-add.formatAvi"><strong>图片水印：</strong>支持上传本地图片，大小为 5~25%，透明度为 0.1~1。图片按自身宽高比绘制，过大时限制在视频范围内；推荐使用透明背景 PNG。</li>
+                        <li data-i18n="video.watermarks-add.formatMov"><strong>马赛克与模糊：</strong>遮挡块大小或模糊半径为 5~100，区域边长为 20~500；模糊还提供 20~100 的透明度。它们用于遮挡隐私或标识，不是修复或去水印。</li>
                     </ul>
                     <h4 data-i18n="video.watermarks-add.featuresTitle">水印的高级控制</h4>
                     <ul>
-                        <li data-i18n="video.watermarks-add.featureOnline">
-                            <strong>滚动效果：</strong>文字水印支持三种滚动模式——固定（静止在指定位置）、水平滚动（从右到左循环滚动，类似电视字幕）、垂直滚动（从下到上循环滚动，类似电影字幕）。滚动速度可调。
-                        </li>
-                        <li data-i18n="video.watermarks-add.featurePreview">
-                            <strong>时间范围：</strong>水印不必全程显示——可以设置开始时间和结束时间。比如只在视频前 10 秒显示 Logo，或只在中间某段遮挡敏感信息。
-                        </li>
-                        <li data-i18n="video.watermarks-add.featureExport"><strong>多水印叠加：</strong>支持同时添加多个水印——比如左上角
-                            Logo + 右下角版权声明 + 中间平铺防盗水印。每个水印独立设置参数。</li>
-                        <li data-i18n="video.watermarks-add.featureSecurity">
-                            <strong>实时预览：</strong>添加水印后可以在页面上播放预览视频效果——确认水印位置、大小、透明度都满意后再执行处理。
-                        </li>
+                        <li data-i18n="video.watermarks-add.featureOnline"><strong>时间范围：</strong>开始和结束时间以秒为单位，只控制当前水印的显示区间。不同水印可以分别设置；视频本身不会被截断，处理仍覆盖完整时长。</li>
+                        <li data-i18n="video.watermarks-add.featurePreview"><strong>预览与拖动：</strong>视频上的矩形区域可拖动和缩放；选择“其他（拖动）”或固定文字后可调整位置。预览效果与最终录制都使用 Canvas 绘制。</li>
+                        <li data-i18n="video.watermarks-add.featureExport"><strong>多水印限制：</strong>总共最多 5 个区域，每种类型最多 2 个。可叠加文字、图片、马赛克和模糊；“移除所有水印”会清空当前列表。</li>
+                        <li data-i18n="video.watermarks-add.featureSecurity"><strong>本地处理：</strong>视频和图片不会上传到服务器，但实时录制需要浏览器支持 Canvas、captureStream 和 MediaRecorder。输出优先 MP4，不支持时可能为 WebM。</li>
                     </ul>
                 </div>
             </article>
@@ -404,8 +388,7 @@
                         <li data-i18n="video.watermarks-add.usageSupportFormats">
                             <strong>格式支持：</strong>所有浏览器可播放的视频格式。上传后自动加载视频信息。
                         </li>
-                        <li data-i18n="video.watermarks-add.usageFileSize"><strong>文件大小：</strong>建议不超过
-                            500MB。超大视频处理时间较长。</li>
+                        <li data-i18n="video.watermarks-add.usageFileSize"><strong>文件大小：</strong>单个视频最大 300MB。录制过程还需要足够内存和磁盘/临时空间，超长或高分辨率视频可能导致浏览器卡顿。</li>
                         <li data-i18n="video.watermarks-add.usagePreview"><strong>视频预览：</strong>上传后可以播放预览，确认视频内容。
                         </li>
                     </ul>
@@ -425,10 +408,8 @@
                         <li data-i18n="video.watermarks-add.usageTextInput">
                             <strong>文字内容：</strong>输入要显示的文字——品牌名称、版权声明、网址等。
                         </li>
-                        <li data-i18n="video.watermarks-add.usageTextSize"><strong>字体大小：</strong>12-120px。建议视频宽度
-                            1080p 时使用 24-48px。</li>
-                        <li data-i18n="video.watermarks-add.usagePosition"><strong>位置选择：</strong>九宫格定位（9 个预设位置）+
-                            平铺模式 + 自由拖拽。</li>
+                        <li data-i18n="video.watermarks-add.usageTextSize"><strong>文字大小：</strong>滑块范围为 10~100，默认 24；实际绘制还会根据视频尺寸进行缩放，并非固定 12~120px。</li>
+                        <li data-i18n="video.watermarks-add.usagePosition"><strong>位置选择：</strong>文字提供左上、右上、左下、右下、居中等预设位置，也可选择拖动后在预览中定位；“平铺”当前不可用。</li>
                         <li data-i18n="video.watermarks-add.usageOpacity"><strong>透明度：</strong>0.1-1.0。0.3-0.5
                             推荐——可见但不抢眼。</li>
                         <li data-i18n="video.watermarks-add.usageScroll"><strong>滚动效果：</strong>固定/水平滚动/垂直滚动。滚动速度可调。
@@ -440,8 +421,7 @@
                             透明底格式。JPG 也可以但会有不透明背景。</li>
                         <li data-i18n="video.watermarks-add.usageImageSize"><strong>Logo
                                 大小：</strong>相对于视频宽度的百分比（10%-50%）。1080p 视频建议 15%-20%。</li>
-                        <li data-i18n="video.watermarks-add.usageImagePosition"><strong>Logo
-                                位置：</strong>九宫格定位。通常放在角落位置——不遮挡主要内容。</li>
+                        <li data-i18n="video.watermarks-add.usageImagePosition"><strong>Logo 位置：</strong>图片提供左上、右上、左下、右下、居中和自定义等选项；选择自定义后可在预览中拖动。</li>
                         <li data-i18n="video.watermarks-add.usageImageOpacity"><strong>Logo
                                 透明度：</strong>0.1-1.0。Logo 通常比文字水印更不透明（0.5-0.8）。</li>
                     </ul>
@@ -458,8 +438,7 @@
                     </ul>
                     <h4 data-i18n="video.watermarks-add.usageProcessTitle">执行处理</h4>
                     <ul>
-                        <li data-i18n="video.watermarks-add.usageProcessClick"><strong>点击"应用水印"：</strong>FFmpeg
-                            引擎开始逐帧渲染水印效果。</li>
+                        <li data-i18n="video.watermarks-add.usageProcessClick"><strong>开始处理：</strong>点击处理按钮后，工具从头播放视频并用 Canvas 绘制水印，再由 MediaRecorder 录制结果；不是调用 FFmpeg 逐帧渲染。</li>
                         <li data-i18n="video.watermarks-add.usageProcessProgress">
                             <strong>进度显示：</strong>实时显示处理进度和预估剩余时间。
                         </li>
@@ -471,9 +450,7 @@
                         <li data-i18n="video.watermarks-add.usageDownloadPreview">
                             <strong>预览效果：</strong>处理完成后播放预览，确认水印效果满意。
                         </li>
-                        <li data-i18n="video.watermarks-add.usageDownloadOneClick">
-                            <strong>下载文件：</strong>点击下载按钮保存处理后的视频。输出为 MP4 格式。
-                        </li>
+                        <li data-i18n="video.watermarks-add.usageDownloadOneClick"><strong>下载文件：</strong>完成后点击下载。优先输出 MP4；如果当前浏览器不支持相应 MP4 录制能力，则可能得到 WebM。</li>
                         <li data-i18n="video.watermarks-add.usageDownloadRemove">
                             <strong>移除水印：</strong>点击"移除所有"按钮清除已添加的水印，重新设置。
                         </li>
@@ -488,9 +465,7 @@
                         </li>
                         <li data-i18n="video.watermarks-add.sceneBrand"><strong>品牌标识：</strong>在视频角落添加品牌
                             Logo——建立品牌认知度，类似电视台的台标。</li>
-                        <li data-i18n="video.watermarks-add.sceneContent">
-                            <strong>防盗水印：</strong>全画面平铺半透明文字——覆盖整个画面，裁剪掉任何部分都会留下痕迹。
-                        </li>
+                        <li data-i18n="video.watermarks-add.sceneContent"><strong>版权与防盗标识：</strong>可放置署名、Logo 或半透明文字。当前没有可用的全画面平铺模式；需要覆盖多个位置时，可在数量限制内分别添加区域。</li>
                     </ul>
                 </div>
             </article>
@@ -501,8 +476,7 @@
                 <div class="info-content">
                     <h4 data-i18n="video.watermarks-add.notesSecurityTitle">数据安全</h4>
                     <ul>
-                        <li data-i18n="video.watermarks-add.noteSecurity1"><strong>本地处理：</strong>基于 FFmpeg
-                            WASM，视频数据完全在浏览器中处理。</li>
+                        <li data-i18n="video.watermarks-add.noteSecurity1"><strong>本地处理：</strong>视频解码、Canvas 绘制和 MediaRecorder 录制均在浏览器中完成，不上传视频或图片；它不依赖 FFmpeg WASM。</li>
                         <li data-i18n="video.watermarks-add.noteSecurity2">
                             <strong>内存管理：</strong>处理完成后自动释放内存。建议处理时关闭不必要的标签页。
                         </li>
@@ -513,16 +487,13 @@
                     <ul>
                         <li data-i18n="video.watermarks-add.notePerf1"><strong>处理时间：</strong>约 1-2x
                             视频时长。文字水印处理较快，马赛克/模糊处理较慢。</li>
-                        <li data-i18n="video.watermarks-add.notePerf2">
-                            <strong>多水印影响：</strong>添加多个水印时处理时间增加——每个水印都需要逐帧渲染。
-                        </li>
+                        <li data-i18n="video.watermarks-add.notePerf2"><strong>多水印影响：</strong>每个区域都要在播放过程中绘制，水印越多，Canvas 负担越大。实时录制通常需要接近视频时长的处理时间。</li>
                         <li data-i18n="video.watermarks-add.notePerf3"><strong>CPU 占用：</strong>水印渲染是 CPU
                             密集型任务，处理时占用较高。</li>
                     </ul>
                     <h4 data-i18n="video.watermarks-add.notesFormatTitle">输出格式</h4>
                     <ul>
-                        <li data-i18n="video.watermarks-add.noteFormat1"><strong>统一 MP4：</strong>输出为 MP4（H.264 +
-                            AAC），确保最大兼容性。</li>
+                        <li data-i18n="video.watermarks-add.noteFormat1"><strong>输出格式：</strong>浏览器支持时使用 MP4；否则回退到 WebM。最终内容经过实时录制和重新编码，并非统一的 H.264 + AAC 无损导出。</li>
                         <li data-i18n="video.watermarks-add.noteFormat2">
                             <strong>画质保持：</strong>使用与原始视频相近的编码参数，画质损失极小。
                         </li>
@@ -531,11 +502,8 @@
                     </ul>
                     <h4 data-i18n="video.watermarks-add.notesEffectTitle">水印效果说明</h4>
                     <ul>
-                        <li data-i18n="video.watermarks-add.noteEffect1"><strong>文字水印渲染：</strong>使用 FFmpeg
-                            内置字体渲染引擎——支持英文和数字，中文支持取决于浏览器环境。</li>
-                        <li data-i18n="video.watermarks-add.noteEffect2">
-                            <strong>平铺水印密度：</strong>平铺水印的数量取决于文字大小和间距设置——文字越大、间距越小，平铺数量越多。
-                        </li>
+                        <li data-i18n="video.watermarks-add.noteEffect1"><strong>文字渲染：</strong>文字由浏览器 Canvas fillText 绘制，字体和中文支持取决于系统可用字体；不存在 FFmpeg 内置字体导致的同类限制。</li>
+                        <li data-i18n="video.watermarks-add.noteEffect2"><strong>关于平铺：</strong>当前“平铺”选项处于隐藏状态，没有可配置的平铺间距或密度。需要多个标记时，请分别添加并定位，但总数不能超过 5 个。</li>
                         <li data-i18n="video.watermarks-add.noteEffect3">
                             <strong>滚动水印性能：</strong>滚动水印需要逐帧计算位置——处理时间略高于固定水印。
                         </li>
@@ -557,8 +525,7 @@
                     </ul>
                     <h4 data-i18n="video.watermarks-add.notesFaqTitle">常见问题</h4>
                     <ul>
-                        <li data-i18n="video.watermarks-add.noteFaq1"><strong>Q: 文字水印显示为方块？</strong>A: 中文字符可能不被
-                            FFmpeg 内置字体支持。尝试使用英文或数字内容。</li>
+                        <li data-i18n="video.watermarks-add.noteFaq1"><strong>Q: 文字显示为方块或字体不符合预期？</strong>A: 这通常与系统字体和 Canvas 字体栈有关。可改用常见中文字体对应的系统环境，或把文字制作成透明 PNG 图片水印。</li>
                         <li data-i18n="video.watermarks-add.noteFaq2"><strong>Q: 水印遮挡了重要内容？</strong>A:
                             调整水印位置到角落，或降低透明度。也可以使用自由拖拽精确放置。</li>
                         <li data-i18n="video.watermarks-add.noteFaq3"><strong>Q: 能只在视频某个时间段显示水印吗？</strong>A:
@@ -566,6 +533,77 @@
                         <li data-i18n="video.watermarks-add.noteFaq4"><strong>Q: 马赛克效果能去除吗？</strong>A:
                             处理后的视频无法去除马赛克——马赛克永久修改了像素信息。如需调整请重新处理。</li>
                     </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="video.watermarks-add.guide.scenarioTitle">适用场景：给视频叠加文字、Logo，或遮挡局部画面</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="video.watermarks-add.guide.scenarioIntro">本页提供文字、图片、马赛克和模糊四种覆盖方式，可在预览中拖动、缩放，并设置每个水印的显示时段。它通过 Canvas 实时绘制并用 MediaRecorder 录制结果，处理时会从头播放整段视频，而不是调用 FFmpeg 无损叠加。</p>
+                    <h4 data-i18n="video.watermarks-add.guide.tableTitle">数量、参数与输出速查</h4>
+                    <table class="info-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="video.watermarks-add.guide.thScene">项目</th>
+                                <th data-i18n="video.watermarks-add.guide.thEffect">实际行为</th>
+                                <th data-i18n="video.watermarks-add.guide.thTip">使用建议</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                    <tr>
+                        <td data-i18n="video.watermarks-add.guide.row1Scene">视频与水印数量</td>
+                        <td data-i18n="video.watermarks-add.guide.row1Effect">单个视频最大 300MB；总共最多 5 个水印，每种类型最多 2 个</td>
+                        <td data-i18n="video.watermarks-add.guide.row1Tip">复杂视频建议先剪短；水印越多，预览和录制时的绘制负担越大</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="video.watermarks-add.guide.row2Scene">文字水印</td>
+                        <td data-i18n="video.watermarks-add.guide.row2Effect">大小 10~100、颜色、透明度 0.1~1；支持固定、水平/垂直滚动</td>
+                        <td data-i18n="video.watermarks-add.guide.row2Tip">只有“固定”模式可直接拖动定位；滚动速度为 10~200，平铺选项未启用</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="video.watermarks-add.guide.row3Scene">图片水印</td>
+                        <td data-i18n="video.watermarks-add.guide.row3Effect">上传本地图片，大小 5~25%，透明度 0.1~1</td>
+                        <td data-i18n="video.watermarks-add.guide.row3Tip">透明 PNG 最适合做 Logo；图片会保持自身宽高比，过大时限制在视频范围内</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="video.watermarks-add.guide.row4Scene">马赛克 / 模糊</td>
+                        <td data-i18n="video.watermarks-add.guide.row4Effect">遮挡块或模糊半径 5~100，区域边长 20~500；模糊另有 20~100 透明度</td>
+                        <td data-i18n="video.watermarks-add.guide.row4Tip">选区应紧贴目标；马赛克和模糊是遮挡，不能还原被遮住的内容</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="video.watermarks-add.guide.row5Scene">时间与输出</td>
+                        <td data-i18n="video.watermarks-add.guide.row5Effect">每个区域可设置开始/结束秒数；输出 MP4，浏览器不支持时回退 WebM</td>
+                        <td data-i18n="video.watermarks-add.guide.row5Tip">处理覆盖完整视频时长，不会按水印时间裁剪视频；原声轨道会加入录制流</td>
+                    </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="video.watermarks-add.guide.tipsTitle">减少返工的操作建议</h4>
+                    <ul>
+                        <li data-i18n="video.watermarks-add.guide.tip1"><strong>先添加并调整一个区域：</strong>选择类型后点击确认添加，再在预览中拖动或缩放；右侧参数修改后注意更新当前区域。</li>
+                        <li data-i18n="video.watermarks-add.guide.tip2"><strong>按平台检查最终格式：</strong>优先使用支持 MediaRecorder 输出 MP4 的浏览器；若得到 WebM，可再用视频转换工具转成 MP4。</li>
+                        <li data-i18n="video.watermarks-add.guide.tip3"><strong>录制期间不要关闭页面：</strong>工具会实时播放并录制整段视频，耗时接近视频时长并受设备性能影响；处理完成前不要切换标签页或拖动进度。</li>
+                    </ul>
+                    <h4 data-i18n="video.watermarks-add.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="video.watermarks-add.guide.mistake1"><strong>以为支持九宫格全部位置和平铺：</strong>文字提供常用预设位置和拖动，图片位置选项更少；“平铺”选项目前隐藏且未形成可用的多块平铺流程。</li>
+                        <li data-i18n="video.watermarks-add.guide.mistake2"><strong>以为开始/结束时间会截取视频：</strong>它们只控制该水印在哪些秒数出现，输出仍是完整视频；多个水印可分别设置时段。</li>
+                        <li data-i18n="video.watermarks-add.guide.mistake3"><strong>以为是 FFmpeg 原画质导出：</strong>最终视频经过实时录制和重新编码，可能产生画质、帧率或音画同步变化，重要素材请保留原件。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="video.watermarks-add.guide.relatedTitle">相关工具与教程</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="video.watermarks-add.guide.relatedIntro">如果需要去掉遮挡、整帧模糊或压缩成品：</p>
+                    <ul class="related-tools">
+                        <li><a href="/video/watermarks-remove/" data-i18n="video.watermarks-add.guide.rel1">视频区域遮挡</a></li>
+                        <li><a href="/video/edit/" data-i18n="video.watermarks-add.guide.rel2">视频编辑</a></li>
+                        <li><a href="/video/compress/" data-i18n="video.watermarks-add.guide.rel3">视频压缩</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="video.watermarks-add.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
                 </div>
             </article>
         </div>
@@ -596,7 +634,7 @@
 
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <!-- 引入视频处理脚本 -->
     <script src="script.js?v=0fc01c7b7b" defer></script>

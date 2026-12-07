@@ -3,16 +3,16 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="description" content="批量图像免费添加水印, 批量图像本地添加水印, 隐私批量图像添加水印,批量图像本地加水印, 图像添加文字水印, 图像添加图片水印">
+    <meta name="description" content="图片加水印工具，支持文字水印和图片 Logo，可调整位置、大小、颜色、透明度，支持四角、居中、平铺和手动拖动，批量处理并打包下载，本地处理保护隐私">
     <meta name="keywords" content="图像批量加水印, 批量图像本地加水印, 隐私批量图像加水印, 无损加水印, 免费图片添加水印, 批量图像添加水印, 图像添加文字水印, 图像添加图片水印">
     <meta name="author" content="余一叶知秋尽">
     <link rel="icon" href="/common/img/helpoke.webp" type="image/x-icon">
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -44,7 +44,7 @@
 
     <link rel="stylesheet" href="style.css?v=a8b7d40353">
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=ce6f72d6b4">
     <script src="/common/js/i18n/i18n.js?v=b42b7d305f" defer></script>
@@ -97,7 +97,7 @@
                 FAQ</a>
             <a href="javascript:void(0)" id="back-home-link" data-i18n-title="common.buttons.backHomeTitle"
                 data-i18n="common.buttons.backHome"><i class="fas fa-home"></i> 返回首页</a>
-            <p data-i18n="image.watermark-add.intro">图片加水印工具，支持为图片添加文字水印和图片水印，自定义位置、大小、透明度、字体、旋转角度等参数</p>
+            <p data-i18n="image.watermark-add.intro">图片加水印工具，支持文字水印和图片 Logo，可调整位置、大小、颜色、透明度，支持四角、居中、平铺和手动拖动，批量处理并打包下载，本地处理保护隐私</p>
             <p class="description" data-i18n="common.privacyNote">
                 *（<b><em>所有处理完全在您本地浏览器中完成，本站绝不收集、不存储、不传播、不上传您的任何数据文件</em></b>）</p>
         </section>
@@ -231,39 +231,24 @@
                         <li data-i18n="image.watermark-add.problem1">
                             摄影师发布作品到社交媒体需要防止盗图、电商卖家需要统一产品图品牌标识、自媒体运营需要在教程截图上标注来源——这些场景都需要给图片添加水印。但水印的添加方式直接影响效果：太显眼破坏画面美感，太隐蔽起不到保护作用，位置不对遮挡关键内容。
                         </li>
-                        <li data-i18n="image.watermark-add.problem2">
-                            本工具提供文字水印和图片水印两种模式。文字水印支持自定义字体大小、颜色、透明度、旋转角度；图片水印（Logo）支持 PNG
-                            透明图叠加。可以精确控制水印位置（九宫格定位或自由拖拽）和平铺模式（单点或全图平铺）。</li>
+                        <li data-i18n="image.watermark-add.problem2">本工具提供文字水印和图片水印两种模式。文字支持内容、颜色、大小和透明度；图片水印可使用 PNG Logo。位置包括四角、居中、平铺和手动拖动；平铺使用固定倾斜角度，单点水印没有自定义旋转。</li>
                         <li data-i18n="image.watermark-add.problem3">
                             批量添加水印支持——上传多张图片，设置好水印参数后一键全部添加并打包下载。所有处理在浏览器中完成，图片不上传到服务器。基于 Canvas 的 globalAlpha 和
                             drawImage/fillText 实现像素级合成。</li>
                     </ul>
                     <h4 data-i18n="image.watermark-add.formatTitle">水印的两种模式</h4>
                     <ul>
-                        <li data-i18n="image.watermark-add.formatJpg"><strong>文字水印：</strong>使用 Canvas fillText
-                            在图片上渲染文字。支持自定义文字内容、字体大小（12-120px）、颜色（任意 HEX）、透明度（0.1-1.0）、旋转角度（-180 到 180
-                            度）。文字水印的优势是灵活——随时修改内容，不需要准备额外的图片文件。</li>
+                        <li data-i18n="image.watermark-add.formatJpg"><strong>文字水印：</strong>使用 Canvas fillText 绘制，最多 30 个字符，颜色可选，透明度 10%~100%，大小滑块为 10~100 的基础值并会按原图分辨率换算。没有 -180°~180° 的旋转设置；平铺文字固定约 -30° 倾斜。</li>
                         <li data-i18n="image.watermark-add.formatPng"><strong>图片水印（Logo）：</strong>上传一张 PNG
                             图片（建议带透明通道）作为水印，叠加到目标图片上。图片水印的优势是视觉表现力强——可以包含品牌 Logo、复杂图形、签名等文字无法表达的元素。</li>
-                        <li data-i18n="image.watermark-add.formatWebp">
-                            <strong>WebP：</strong>支持完整水印功能，加水印后文件体积更小，适合网站和社交媒体。
-                        </li>
+                        <li data-i18n="image.watermark-add.formatWebp"><strong>输出格式：</strong>PNG 输入保持 PNG，WebP 输入以质量 1.0 输出 WebP；JPG、JPEG、GIF、BMP 等其他格式统一转为 JPG，质量约 0.88。GIF 也只按当前静态帧处理。</li>
                     </ul>
                     <h4 data-i18n="image.watermark-add.featuresTitle">水印参数详解</h4>
                     <ul>
-                        <li data-i18n="image.watermark-add.featureOnline">
-                            <strong>透明度控制：</strong>水印的透明度决定了它对原图的遮挡程度。0.3-0.5 是推荐范围——足够清晰可见但不喧宾夺主。文字水印建议
-                            0.4-0.6，图片水印建议 0.3-0.5（因为图片水印通常面积更大）。
-                        </li>
-                        <li data-i18n="image.watermark-add.featurePreview"><strong>九宫格定位：</strong>9
-                            个预设位置（左上、中上、右上、左中、正中、右中、左下、中下、右下）覆盖所有常见需求。点击位置按钮立即应用——比手动拖拽更精确。</li>
-                        <li data-i18n="image.watermark-add.featureExport">
-                            <strong>自由拖拽：</strong>除了九宫格预设，还可以直接用鼠标拖拽水印到任意位置。拖拽时实时预览水印位置。适合需要避开特定区域的场景（如人脸、关键内容）。
-                        </li>
-                        <li data-i18n="image.watermark-add.featureSecurity">
-                            <strong>边距设置：</strong>水印与图片边缘的距离（0-100px）。边距为 0 时水印紧贴边缘，边距 20-30px
-                            是最常用的设置——让水印与边缘保持适当呼吸空间。
-                        </li>
+                        <li data-i18n="image.watermark-add.featureOnline"><strong>透明度控制：</strong>滑块范围为 10%~100%，默认 30%。较低透明度更含蓄但可能不够醒目，较高透明度更明显却容易遮挡画面；建议先用 20%~40% 预览。</li>
+                        <li data-i18n="image.watermark-add.featurePreview"><strong>五个预设位置：</strong>左上、右上、左下、右下和居中覆盖常见署名位置。另有平铺和手动定位；选择位置后预览会重新绘制，并不存在九宫格的中上、左中、右中、中下四个额外位置。</li>
+                        <li data-i18n="image.watermark-add.featureExport"><strong>手动拖动：</strong>选择“手动定位”后可在预览中拖动单个水印，位置会按图片尺寸归一化保存，切换图片或重新选择后仍可调整。平铺模式不能单独拖动某一个水印。</li>
+                        <li data-i18n="image.watermark-add.featureSecurity"><strong>自动安全边距：</strong>四角和居中位置由代码计算边距，避免水印贴边或超出画布；没有 0~100px 的边距设置。水印大小也会按图片对角线和宽高比自动换算并限制最大值。</li>
                     </ul>
                 </div>
             </article>
@@ -296,8 +281,7 @@
                     <ul>
                         <li data-i18n="image.watermark-add.usageTextText"><strong>水印文字：</strong>输入水印文字，最多30个字符。</li>
                         <li data-i18n="image.watermark-add.usageTextColor"><strong>文字颜色：</strong>选择水印文字的颜色。</li>
-                        <li data-i18n="image.watermark-add.usageTextSize"><strong>水印大小：</strong>调整水印文字的大小（10-100px）。
-                        </li>
+                        <li data-i18n="image.watermark-add.usageTextSize"><strong>水印大小：</strong>可调 10~100 的基础值，默认 20；实际绘制字号还会按原图尺寸和宽高比换算，并非所有图片都固定为该像素值。</li>
                         <li data-i18n="image.watermark-add.usageTextOpacity">
                             <strong>水印透明度：</strong>调整水印的透明度（10%-100%）。
                         </li>
@@ -306,9 +290,7 @@
                     <ul>
                         <li data-i18n="image.watermark-add.usageImageUpload"><strong>上传水印图片：</strong>点击上传按钮选择水印图片。
                         </li>
-                        <li data-i18n="image.watermark-add.usageImageSize">
-                            <strong>水印大小：</strong>调整水印图片的大小（10-100px）。
-                        </li>
+                        <li data-i18n="image.watermark-add.usageImageSize"><strong>水印大小：</strong>同样使用 10~100 的基础值并按原图分辨率换算；图片水印会按相同宽高绘制，非正方形图片可能被拉伸。</li>
                         <li data-i18n="image.watermark-add.usageImageOpacity">
                             <strong>水印透明度：</strong>调整水印的透明度（10%-100%）。
                         </li>
@@ -358,9 +340,7 @@
                     </ul>
                     <h4 data-i18n="image.watermark-add.notesSettingsTitle">水印参数建议</h4>
                     <ul>
-                        <li data-i18n="image.watermark-add.noteSettings1">水印透明度建议设置在 20-40% 之间：低于 20%
-                            时水印太淡，容易被截图工具去除或视而不见，失去版权保护意义；高于 40% 时水印过于醒目，严重影响图片的观赏体验和商业价值。30% 左右是"看得见但不干扰"的最佳平衡点。
-                        </li>
+                        <li data-i18n="image.watermark-add.noteSettings1">水印透明度可在 10%~100% 之间调整，建议先试 20%~40%：太低可能难以辨认，太高则会遮挡主体。最终应根据背景复杂度、水印面积和发布平台调整，而不是固定追求某个数值。</li>
                         <li data-i18n="image.watermark-add.noteSettings2">文字水印内容建议简洁明了，最多 30 个字符。推荐格式：品牌名 +
                             年份（如"Helpoke © 2026"）、作者名 + 版权声明（如"张三摄影 | 版权所有"）。过长的文字在小尺寸图片上会难以辨认，且水印区域过大反而影响图片使用价值。
                         </li>
@@ -387,12 +367,83 @@
                         <li data-i18n="image.watermark-add.noteFaq2">
                             <strong>文字水印颜色与背景融合：</strong>选择与图片背景色差较大的颜色，或降低透明度。
                         </li>
-                        <li data-i18n="image.watermark-add.noteFaq3"><strong>图片水印变形：</strong>水印图片会保持原始比例缩放，不会强制拉伸。
-                        </li>
+                        <li data-i18n="image.watermark-add.noteFaq3"><strong>图片水印变形：</strong>当前实现会把水印绘制为相同的宽度和高度，因此非正方形 Logo 可能被拉伸。建议先将 Logo 裁成正方形，或在图片四周添加透明留白后再上传。</li>
                         <li data-i18n="image.watermark-add.noteFaq4">
                             <strong>批量下载失败：</strong>检查浏览器是否允许该网站下载多个文件，或尝试减少批量数量。
                         </li>
                     </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="image.watermark-add.guide.scenarioTitle">适用场景：给图片添加文字或 Logo 水印</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="image.watermark-add.guide.scenarioIntro">支持最多 20 张图片批量添加文字或图片水印。文字可改内容、颜色、大小和透明度；图片水印适合透明 PNG Logo。位置包括四角、居中、平铺和手动拖动，没有单独的旋转或边距输入。</p>
+                    <h4 data-i18n="image.watermark-add.guide.tableTitle">位置、尺寸与输出速查</h4>
+                    <table class="info-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="image.watermark-add.guide.thScene">需求</th>
+                                <th data-i18n="image.watermark-add.guide.thEffect">支持情况</th>
+                                <th data-i18n="image.watermark-add.guide.thTip">实际行为</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                    <tr>
+                        <td data-i18n="image.watermark-add.guide.row1Scene">署名、品牌文字</td>
+                        <td data-i18n="image.watermark-add.guide.row1Effect">适合</td>
+                        <td data-i18n="image.watermark-add.guide.row1Tip">文字最多 30 个字符，颜色可选，透明度 10%~100%，大小为 10~100 的基础值并随图片分辨率缩放</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="image.watermark-add.guide.row2Scene">Logo、图片水印</td>
+                        <td data-i18n="image.watermark-add.guide.row2Effect">适合，建议正方形 PNG</td>
+                        <td data-i18n="image.watermark-add.guide.row2Tip">图片按统一宽高绘制，可能被拉伸为正方形；使用透明背景的正方形 Logo 效果最稳</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="image.watermark-add.guide.row3Scene">全图平铺防盗</td>
+                        <td data-i18n="image.watermark-add.guide.row3Effect">支持</td>
+                        <td data-i18n="image.watermark-add.guide.row3Tip">平铺固定约 -30° 倾斜并交错排列，密度 1~10，数值越大间距越大；不能自定义旋转角度</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="image.watermark-add.guide.row4Scene">避开人脸或关键区域</td>
+                        <td data-i18n="image.watermark-add.guide.row4Effect">支持手动定位</td>
+                        <td data-i18n="image.watermark-add.guide.row4Tip">选择“手动定位”后可在预览中拖动；该模式只绘制单个水印，不平铺</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="image.watermark-add.guide.row5Scene">自定义边距、旋转</td>
+                        <td data-i18n="image.watermark-add.guide.row5Effect">不提供</td>
+                        <td data-i18n="image.watermark-add.guide.row5Tip">四角位置使用随画布尺寸计算的自动安全边距；单点文字和图片没有旋转设置，只有平铺使用固定角度</td>
+                    </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="image.watermark-add.guide.tipsTitle">水印更自然的设置建议</h4>
+                    <ul>
+                        <li data-i18n="image.watermark-add.guide.tip1"><strong>先在单张预览中确认：</strong>默认透明度 30%、大小基础值 20；批量处理前检查文字是否清晰、Logo 是否变形。</li>
+                        <li data-i18n="image.watermark-add.guide.tip2"><strong>按用途选择位置：</strong>署名可放右下角，版权声明可放居中或平铺；需要避开主体时切换手动定位并拖动。</li>
+                        <li data-i18n="image.watermark-add.guide.tip3"><strong>注意输出格式：</strong>PNG 输入仍输出 PNG，WebP 输入仍输出 WebP；JPG、GIF、BMP 等其他格式会转为 JPG，质量约 0.88。</li>
+                    </ul>
+                    <h4 data-i18n="image.watermark-add.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="image.watermark-add.guide.mistake1"><strong>以为字号就是最终像素：</strong>10~100 是基础值，工具会按图片对角线和宽高比换算，并限制最大尺寸，因此不同分辨率图片上的实际像素字号不同。</li>
+                        <li data-i18n="image.watermark-add.guide.mistake2"><strong>以为图片水印保持原比例：</strong>当前绘制使用相同的宽和高，非正方形 Logo 会被拉伸；请先裁成正方形或留出透明边距。</li>
+                        <li data-i18n="image.watermark-add.guide.mistake3"><strong>以为所有位置都能自由旋转：</strong>只有平铺水印使用固定倾斜角，四角、居中和手动模式均不旋转，也没有边距滑块。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="image.watermark-add.guide.relatedTitle">相关工具与教程</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="image.watermark-add.guide.relatedIntro">加水印前后，常需要编辑、压缩或转换图片：</p>
+                    <ul class="related-tools">
+                        <li><a href="/image/edit/" data-i18n="image.watermark-add.guide.rel1">图片编辑</a></li>
+                        <li><a href="/image/compressor/" data-i18n="image.watermark-add.guide.rel2">图片压缩</a></li>
+                        <li><a href="/image/convert/" data-i18n="image.watermark-add.guide.rel3">图片格式转换</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="image.watermark-add.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-06。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
                 </div>
             </article>
         </div>
@@ -417,7 +468,7 @@
     </main>
 
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="script.js?v=3c41cce6ff" defer></script>

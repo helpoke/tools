@@ -12,9 +12,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -46,7 +46,7 @@
     <link rel="alternate" hreflang="x-default" href="https://helpoke.com/tool/data-validate/">
 
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <link rel="stylesheet" href="style.css?v=34d5362285">
     <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=ce6f72d6b4">
@@ -180,8 +180,7 @@
                         <li data-i18n="tool.dataValidate.intro.problem2">校验一列散落的数据，比在 Excel
                             里逐格核对快得多：从数据库导出的用户表、运营收回的报名表、爬虫采集的地址列表，整列粘贴进来一次跑完，逐行给出行号、判定类型与具体原因（位数不对、含非法字符、校验位不符、出生日期越界、网段超限），不用再猜“到底哪里错了”。
                         </li>
-                        <li data-i18n="tool.dataValidate.intro.problem3">
-                            身份证、手机号、统一社会信用代码这类只在中文语境出现的编码，境外工具普遍不支持；而把它们丢给在线服务又意味着把用户真实资料交出去。这里所有算法都在浏览器里跑，关闭页面即清空。</li>
+                        <li data-i18n="tool.dataValidate.intro.problem3">身份证、手机号、统一社会信用代码这类中文语境常见编码，由专门规则处理。所有校验在浏览器本地执行；但“关闭页面即清空”不等于浏览器从未保存表单、下载文件或扩展记录，含真实个人信息的报告仍应按敏感数据保管。</li>
                     </ul>
                     <h4 data-i18n="tool.dataValidate.intro.coreTitle">核心功能</h4>
                     <ul>
@@ -233,8 +232,7 @@
                         <li data-i18n="tool.dataValidate.notes.note4">IPv4 默认拒绝前导零（如
                             <code>192.168.01.1</code>），因为多数现代解析器会按十进制而非八进制处理，这类写法通常意味着抄错。
                         </li>
-                        <li data-i18n="tool.dataValidate.notes.note5">单次建议不超过 50000
-                            行，超大数据量请分批校验；所有计算在浏览器主线程完成，期间页面可能短暂停顿。本工具不记录任何输入，关闭页面即清除。</li>
+                        <li data-i18n="tool.dataValidate.notes.note5">单次最多校验前 50,000 个值，超过部分不再处理；上传文件超过 10MB 会被拒绝，邮箱值超过 320 字符会报告长度错误。允许分隔符时，一行可能拆成多个值。计算在主线程同步执行，大量数据可能造成短暂卡顿。</li>
                     </ul>
                 </div>
             </article>
@@ -258,7 +256,72 @@
                     </ul>
                 </div>
             </article>
-        </div>
+                    <article class="info-details">
+                <header><h3 data-i18n="tool.dataValidate.guide.scenarioTitle">适用场景：批量检查编码结构与校验位</h3></header>
+                <div class="info-content">
+                    <p data-i18n="tool.dataValidate.guide.scenarioIntro">本工具逐行校验手机号、身份证、统一社会信用代码、银行卡、邮箱、IPv4/IPv6、MAC、IMEI、ISBN 和邮编，输出判定类型、通过与否及原因。它不联网查询实名、在网状态、账户余额或号码归属，也不能替代权威数据库。</p>
+                    <h4 data-i18n="tool.dataValidate.guide.tableTitle">输入、规则与限制</h4>
+                    <table class="info-table">
+                        <thead><tr>
+                            <th data-i18n="tool.dataValidate.guide.thScene">项目</th>
+                            <th data-i18n="tool.dataValidate.guide.thEffect">实际行为</th>
+                            <th data-i18n="tool.dataValidate.guide.thTip">注意事项</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr>
+                            <td data-i18n="tool.dataValidate.guide.row1Scene">每行一个值</td>
+                            <td data-i18n="tool.dataValidate.guide.row1Effect">按换行拆分，跳过空行；行号对应原始文本行，CSV 上传也按文本行读取</td>
+                            <td data-i18n="tool.dataValidate.guide.row1Tip">不要把多列 CSV 整行当作单个号码；先提取目标列并去除字段引号</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.dataValidate.guide.row2Scene">自动识别</td>
+                            <td data-i18n="tool.dataValidate.guide.row2Effect">先尝试通过全部规则的类型，再为形似但失败的值选择候选类型并给出原因</td>
+                            <td data-i18n="tool.dataValidate.guide.row2Tip">15 位数字可能同时符合 IMEI、旧身份证或卡号等形状；类型单一时应手动指定</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.dataValidate.guide.row3Scene">宽松选项</td>
+                            <td data-i18n="tool.dataValidate.guide.row3Effect">可允许空格、连字符、逗号分隔；可接受需按 19xx 解释的 15 位旧身份证</td>
+                            <td data-i18n="tool.dataValidate.guide.row3Tip">分隔符会被移除后再校验；旧身份证没有校验位，通过不代表已核实身份</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.dataValidate.guide.row4Scene">结构与校验位</td>
+                            <td data-i18n="tool.dataValidate.guide.row4Effect">按各类型检查长度、字符、日期或校验算法；身份证只检查省级区划，不核验完整区县库</td>
+                            <td data-i18n="tool.dataValidate.guide.row4Tip">通过只表示符合公开编码规则；测试号段、样例号或已注销号码也可能通过</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.dataValidate.guide.row5Scene">报告与上限</td>
+                            <td data-i18n="tool.dataValidate.guide.row5Effect">可只看失败项、复制文本或下载带 BOM 的 CSV；最多处理前 5 万个值，文件限 10MB</td>
+                            <td data-i18n="tool.dataValidate.guide.row5Tip">报告含原值和行号，分享前先脱敏；超出上限的数据需拆分后再校验</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="tool.dataValidate.guide.tipsTitle">使用建议</h4>
+                    <ul>
+                        <li data-i18n="tool.dataValidate.guide.tip1">先选明确类型并用少量已知有效/无效样本验证配置，再批量运行；尤其注意旧身份证和分隔符选项。</li>
+                        <li data-i18n="tool.dataValidate.guide.tip2">把失败原因与原始行一起交给数据提供方核对；校验通过后仍需通过业务系统或权威渠道确认存在性和归属。</li>
+                        <li data-i18n="tool.dataValidate.guide.tip3">下载的报告可能含完整身份证、卡号和联系方式，应限制访问、及时删除，不要直接上传到公共工单或在线表格。</li>
+                    </ul>
+                    <h4 data-i18n="tool.dataValidate.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="tool.dataValidate.guide.mistake1">把校验位通过当成实名认证：算法只能判断号码结构上是否可能存在，不能证明真实姓名、持有人或账户状态。</li>
+                        <li data-i18n="tool.dataValidate.guide.mistake2">以为所有邮箱都能验证收件：这里只检查部分语法和域名形状，不查询 MX、不发送确认邮件，也不判断邮箱是否已注册。</li>
+                        <li data-i18n="tool.dataValidate.guide.mistake3">把自动识别的失败类型当成唯一结论：重叠编码可能产生不同候选，报告中的类型是启发式判定，应结合数据来源复核。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header><h3 data-i18n="tool.dataValidate.guide.relatedTitle">相关工具</h3></header>
+                <div class="info-content">
+                    <p data-i18n="tool.dataValidate.guide.relatedIntro">校验后还需隐藏敏感字段、整理清单或查找重复项时：</p>
+                    <ul class="related-tools">
+                        <li><a href="/tool/anonymize/" data-i18n="tool.dataValidate.guide.rel1">数据脱敏工具</a></li>
+                        <li><a href="/tool/lines/" data-i18n="tool.dataValidate.guide.rel2">行处理工具</a></li>
+                        <li><a href="/tool/duplicate-finder/" data-i18n="tool.dataValidate.guide.rel3">重复值/文件查找</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="tool.dataValidate.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
+</div>
 
         <!-- Footer component container -->
         <div id="footer-container">
@@ -279,7 +342,7 @@
     </main>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="script.js?v=702dad4a41" defer></script>
 

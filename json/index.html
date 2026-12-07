@@ -10,9 +10,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -43,7 +43,7 @@
     <link rel="alternate" hreflang="x-default" href="https://helpoke.com/json/">
 
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <link rel="stylesheet" href="style.css?v=b16d5d7544">
     <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=ce6f72d6b4">
@@ -602,6 +602,104 @@
                     </ul>
                 </div>
             </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.json.guide.workflowsTitle">三个高频工作流：照着做即可</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="tool.json.guide.workflowsIntro">下面三个场景覆盖了大多数日常需求。每一步都能在当前页面完成，不需要安装插件或切换网站。</p>
+                    <h4 data-i18n="tool.json.guide.apiTitle">1. 排查一段 API 响应</h4>
+                    <ul>
+                        <li data-i18n="tool.json.guide.api1"><strong>格式化：</strong>把压缩成一行的响应粘贴到编辑器，点击“格式化”。BOM、注释、单引号、末尾逗号会被自动修正。</li>
+                        <li data-i18n="tool.json.guide.api2"><strong>定位字段：</strong>点击“搜索”，输入键名或值的关键字。结果显示行号和完整路径，例如 <code>data.items[2].price</code>，点击即可跳转。</li>
+                        <li data-i18n="tool.json.guide.api3"><strong>看结构：</strong>点击“折叠”收起所有节点，先确认顶层有哪些字段，再逐层展开，比在几千行里滚动快得多。</li>
+                    </ul>
+                    <h4 data-i18n="tool.json.guide.compareTitle">2. 对比测试环境与生产环境配置</h4>
+                    <ul>
+                        <li data-i18n="tool.json.guide.compare1">打开“比对”标签页，左右分别粘贴两份 JSON，先点“同步格式化”，确保缩进一致，再点“开始比对”。</li>
+                        <li data-i18n="tool.json.guide.compare2">对象字段顺序不同不算差异（<code>{"a":1,"b":2}</code> 与 <code>{"b":2,"a":1}</code> 相同），但数组元素顺序变化会被标记。</li>
+                        <li data-i18n="tool.json.guide.compare3">新增标绿、删除标红、修改标黄。定位到具体属性或数组下标后，再回到配置文件修改。</li>
+                    </ul>
+                    <h4 data-i18n="tool.json.guide.beanTitle">3. 从 JSON 生成 Java Bean</h4>
+                    <ul>
+                        <li data-i18n="tool.json.guide.bean1">切换到“转Java”，粘贴响应后点击“转Bean”。每个对象会生成一个类，字段类型按值推断。</li>
+                        <li data-i18n="tool.json.guide.bean2">整数默认生成 <code>Long</code>，小数生成 <code>Double</code>，<code>null</code> 生成 <code>Object</code>。生成后建议检查：大整数、空字段、同一数组内字段不一致这三类情况。</li>
+                        <li data-i18n="tool.json.guide.bean3">生成的字段初始值来自 JSON 示例数据，仅用于辅助理解，正式代码中通常需要删除或改为业务默认值。</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.json.guide.compatTitle">非法写法对照表与工具边界</h3>
+                </header>
+                <div class="info-content">
+                    <table class="info-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="tool.json.guide.tableSyntax">写法</th>
+                                <th data-i18n="tool.json.guide.tableStandard">标准 JSON</th>
+                                <th data-i18n="tool.json.guide.tableHandle">工具处理</th>
+                                <th data-i18n="tool.json.guide.tableNote">备注</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td data-i18n="tool.json.guide.rowQuoteSyntax">单引号包裹键或值</td>
+                                <td data-i18n="tool.json.guide.rowQuoteStandard">不允许</td>
+                                <td data-i18n="tool.json.guide.rowQuoteHandle">自动改为双引号</td>
+                                <td data-i18n="tool.json.guide.rowQuoteNote">字符串内部含未转义单引号时需手动处理</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="tool.json.guide.rowCommentSyntax">// 或 /* */ 注释</td>
+                                <td data-i18n="tool.json.guide.rowCommentStandard">不允许</td>
+                                <td data-i18n="tool.json.guide.rowCommentHandle">格式化时去除</td>
+                                <td data-i18n="tool.json.guide.rowCommentNote">需要保留注释请先备份</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="tool.json.guide.rowCommaSyntax">末尾多余逗号</td>
+                                <td data-i18n="tool.json.guide.rowCommaStandard">不允许</td>
+                                <td data-i18n="tool.json.guide.rowCommaHandle">自动去除</td>
+                                <td data-i18n="tool.json.guide.rowCommaNote">VS Code、Python 等场景常见</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="tool.json.guide.rowPythonSyntax">True / False / None</td>
+                                <td data-i18n="tool.json.guide.rowPythonStandard">不允许</td>
+                                <td data-i18n="tool.json.guide.rowPythonHandle">转换为 true / false / null</td>
+                                <td data-i18n="tool.json.guide.rowPythonNote">兼容 Python 脚本输出</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="tool.json.guide.rowBomSyntax">UTF-8 BOM 头</td>
+                                <td data-i18n="tool.json.guide.rowBomStandard">不允许</td>
+                                <td data-i18n="tool.json.guide.rowBomHandle">自动剥离</td>
+                                <td data-i18n="tool.json.guide.rowBomNote">Windows 记事本保存的文件常见</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="tool.json.guide.rowDupSyntax">重复键名</td>
+                                <td data-i18n="tool.json.guide.rowDupStandard">允许但语义不明确</td>
+                                <td data-i18n="tool.json.guide.rowDupHandle">后者覆盖前者</td>
+                                <td data-i18n="tool.json.guide.rowDupNote">格式化后只保留最后一个值</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="tool.json.guide.limitsTitle">需要提前知道的边界</h4>
+                    <ul>
+                        <li data-i18n="tool.json.guide.limit1"><strong>大文件会卡顿：</strong>超过 10MB 的 JSON 格式化时可能停顿数秒，建议先截取需要分析的子结构。</li>
+                        <li data-i18n="tool.json.guide.limit2"><strong>数组顺序算差异：</strong>比对会忽略对象字段顺序，但 <code>[1,2,3]</code> 与 <code>[3,2,1]</code> 会被标记为不同。</li>
+                        <li data-i18n="tool.json.guide.limit3"><strong>搜索按正则匹配：</strong>搜索词包含 <code>.</code>、<code>*</code>、<code>[</code> 等特殊字符时需要转义。</li>
+                        <li data-i18n="tool.json.guide.limit4"><strong>数据不离开浏览器：</strong>格式化、比对、转换全部在本地完成。不要处理来源不明的脚本内容，但无需担心接口密钥被上传。</li>
+                    </ul>
+                    <ul class="related-tools">
+                        <li><a href="/tool/diff/" data-i18n="tool.json.guide.relatedDiff">文本差异对比：普通文本的逐行比较</a></li>
+                        <li><a href="/tool/data-validate/" data-i18n="tool.json.guide.relatedValidate">数据校验：检查字段格式与取值范围</a></li>
+                        <li><a href="/tool/flat-tree/" data-i18n="tool.json.guide.relatedFlat">扁平化 / 树形转换：处理嵌套结构</a></li>
+                        <li><a href="/tool/csv/" data-i18n="tool.json.guide.relatedCsv">CSV 与 JSON 互转：表格数据交换</a></li>
+                        <li><a href="/privacy/" data-i18n="tool.json.guide.relatedPrivacy">隐私说明：数据为什么不需要上传</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="tool.json.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-06。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
         </div>
 
 
@@ -627,7 +725,7 @@
     <script src="script.js?v=d30ec32768" defer></script>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
 </body>
 

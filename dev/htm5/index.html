@@ -10,9 +10,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -52,7 +52,7 @@
     <script src="/common/js/ads.js?v=dfd522d58c" async></script>
     <style>
         @import '/common/css/style.css?v=eba2470d7b';
-        @import '/common/css/utils.css?v=9a85e39f1f';
+        @import '/common/css/utils.css?v=31945d77ee';
         @import '/common/css/i18n.css?v=11aac644e3';
     </style>
     <style>
@@ -499,8 +499,7 @@
                 </div>
 
                 <div class="stats" id="stats-panel">
-                    <div class="stat-item" data-i18n="dev.htm5.statsChars">字符数: <span class="stat-value"
-                            id="char-count">0</span></div>
+                    <div class="stat-item" data-i18n="dev.htm5.statsChars">字符数: <span class="stat-value" id="char-count">0</span></div>
                     <div class="stat-item" data-i18n="dev.htm5.statsLines">行数: <span class="stat-value"
                             id="line-count">0</span></div>
                 </div>
@@ -520,8 +519,7 @@
                             格式化工具自动添加缩进和换行，将"压缩"的 HTML 还原为可读的树形结构。</li>
                         <li data-i18n="dev.htm5.problems2">反过来，当你要将 HTML 嵌入 JSON 配置、邮件模板或单行文本字段时，又需要将格式化好的 HTML
                             压缩为单行——去除所有多余空白。本工具同时支持格式化和压缩两种模式。</li>
-                        <li data-i18n="dev.htm5.problems3">还支持 HTML 与多种数据格式的互转——HTML 转 JSON（提取文本节点和属性）、HTML 转
-                            XML（确保标签闭合和命名空间）、HTML 转纯文本（去除所有标签保留内容）。每种转换都保留语义结构。</li>
+                        <li data-i18n="dev.htm5.problems3">本页还提供粘贴、示例、复制、清空、字符与行数统计，以及格式化后的代码折叠；不提供 HTML 转 JSON、XML 或纯文本的格式转换。</li>
                     </ul>
                     <h4 data-i18n="dev.htm5.formatsTitle">HTML 的技术特点</h4>
                     <ul>
@@ -536,8 +534,7 @@
                     <ul>
                         <li data-i18n="dev.htm5.features1"><strong>格式化与压缩：</strong>一键将混乱的 HTML
                             格式化为带缩进的可读结构，或压缩为无多余空白的单行文本。支持 2 空格和 4 空格两种缩进风格。</li>
-                        <li data-i18n="dev.htm5.features2"><strong>格式转换：</strong>HTML 转 JSON（提取 DOM 结构为键值对）、HTML
-                            转 XML（确保标签严格闭合）、HTML 转纯文本（去除标签保留文字）。每种转换都有独立的转换按钮。</li>
+                        <li data-i18n="dev.htm5.features2"><strong>压缩行为：</strong>压缩会删除 HTML 注释、移除标签之间的多余空白并合并连续空白；它不是保留注释的无损整理，也不提供其他数据格式转换。</li>
                         <li data-i18n="dev.htm5.features3"><strong>统计信息：</strong>实时显示字符数、行数、标签数——帮助你了解 HTML
                             文档的规模。</li>
                         <li data-i18n="dev.htm5.features4"><strong>纯前端处理：</strong>所有格式化和转换在浏览器中完成——不上传任何数据。</li>
@@ -599,8 +596,7 @@
                         </li>
                         <li data-i18n="dev.htm5.notesFormat2"><strong>特殊字符：</strong>&amp;、&lt;、&gt;、&quot; 等
                             HTML 实体在格式化过程中保持不变——不会被意外修改。</li>
-                        <li data-i18n="dev.htm5.notesFormat3"><strong>注释保留：</strong>HTML
-                            注释（<!-- -->）在格式化和压缩时都会被保留——不会丢失。</li>
+                        <li data-i18n="dev.htm5.notesFormat3"><strong>注释差异：</strong>格式化通常保留 HTML 注释；点击“压缩”则会先用正则删除所有 <!-- ... --> 注释，需要保留注释时应在压缩前自行备份。</li>
                     </ul>
                     <h4 data-i18n="dev.htm5.notesPerfTitle">性能说明</h4>
                     <ul>
@@ -627,7 +623,72 @@
                     </ul>
                 </div>
             </article>
-        </div>
+                    <article class="info-details">
+                <header><h3 data-i18n="dev.htm5.guide.scenarioTitle">适用场景与边界</h3></header>
+                <div class="info-content">
+                    <p data-i18n="dev.htm5.guide.scenarioIntro">适合整理从开发者工具或服务端复制的 HTML 片段、压缩标记并统计字符和行数；不提供 HTML 到 JSON/XML/纯文本转换，也不是 JSX 或模板引擎编译器。</p>
+                    <h4 data-i18n="dev.htm5.guide.tableTitle">格式化、校验与压缩的实际行为</h4>
+                    <table class="info-table">
+                        <thead><tr>
+                            <th data-i18n="dev.htm5.guide.thScene">控件</th>
+                            <th data-i18n="dev.htm5.guide.thEffect">实际效果</th>
+                            <th data-i18n="dev.htm5.guide.thTip">边界</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr>
+                            <td data-i18n="dev.htm5.guide.row1Scene">缩进大小</td>
+                            <td data-i18n="dev.htm5.guide.row1Effect">可选择 2 空格、4 空格或 Tab，并传给 HTML beautifier。</td>
+                            <td data-i18n="dev.htm5.guide.row1Tip">换行宽度输入框未参与当前格式化参数，不能据此控制每行宽度。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="dev.htm5.guide.row2Scene">格式化</td>
+                            <td data-i18n="dev.htm5.guide.row2Effect">先调用 HtmlValidate 检查，通过后再美化，并允许折叠代码块。</td>
+                            <td data-i18n="dev.htm5.guide.row2Tip">校验会报告错误；未通过时不会用美化结果替换输入。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="dev.htm5.guide.row3Scene">压缩</td>
+                            <td data-i18n="dev.htm5.guide.row3Effect">校验通过后删除 HTML 注释、合并空白并去掉标签间空白。</td>
+                            <td data-i18n="dev.htm5.guide.row3Tip">内联脚本、样式或依赖空白的文本可能受影响，压缩后应检查。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="dev.htm5.guide.row4Scene">粘贴与示例</td>
+                            <td data-i18n="dev.htm5.guide.row4Effect">“粘贴”读取剪贴板并替换编辑器内容；“加载示例”插入完整示例并自动格式化。</td>
+                            <td data-i18n="dev.htm5.guide.row4Tip">剪贴板读取需要浏览器授权；失败时可直接使用 Ctrl+V。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="dev.htm5.guide.row5Scene">统计与折叠</td>
+                            <td data-i18n="dev.htm5.guide.row5Effect">实时显示字符数和按换行计算的行数；格式化后可使用折叠按钮。</td>
+                            <td data-i18n="dev.htm5.guide.row5Tip">没有标签数统计，压缩后折叠按钮会停用。</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="dev.htm5.guide.tipsTitle">使用建议</h4>
+                    <ul>
+                        <li data-i18n="dev.htm5.guide.tip1">先粘贴片段并选择缩进，再点“格式化”；若出现校验错误，先修正标签嵌套、属性引号等问题。</li>
+                        <li data-i18n="dev.htm5.guide.tip2">压缩前备份 HTML 注释，并检查 pre、textarea、内联脚本和样式中的空白是否仍符合预期。</li>
+                        <li data-i18n="dev.htm5.guide.tip3">复制结果前确认编辑器当前内容就是所需版本；复制按钮复制整个编辑器，而不是单独的历史输出面板。</li>
+                    </ul>
+                    <h4 data-i18n="dev.htm5.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="dev.htm5.guide.mistake1">以为换行宽度设置会生效；当前脚本把 max_char 固定为 0，并未读取该输入框。</li>
+                        <li data-i18n="dev.htm5.guide.mistake2">以为压缩会保留注释或只缩短换行；实际上 <!-- ... --> 会被删除，连续空白也会被合并。</li>
+                        <li data-i18n="dev.htm5.guide.mistake3">把它当作 JSX、Vue 模板或 HTML 数据转换器；本页只处理标准 HTML 的美化、校验和压缩。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header><h3 data-i18n="dev.htm5.guide.relatedTitle">相关标记与脚本工具</h3></header>
+                <div class="info-content">
+                    <p data-i18n="dev.htm5.guide.relatedIntro">继续整理 XML、JavaScript 或纯文本内容。</p>
+                    <ul class="related-tools">
+                        <li><a href="/dev/xml/" data-i18n="dev.htm5.guide.rel1">XML 格式化与转换</a></li>
+                        <li><a href="/dev/js-format/" data-i18n="dev.htm5.guide.rel2">JavaScript 格式化</a></li>
+                        <li><a href="/tool/text-format/" data-i18n="dev.htm5.guide.rel3">文本格式整理</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="dev.htm5.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
+</div>
 
         <div id="footer-container">
             <footer class="footer">
@@ -646,7 +707,7 @@
     </main>
 
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
 </body>

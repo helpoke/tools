@@ -10,9 +10,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -70,7 +70,7 @@
 }
     </script>
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <link rel="stylesheet" href="style.css?v=b038192376">
     <script type="application/ld+json">
@@ -181,19 +181,17 @@
                     </ul>
                     <h4 data-i18n="dev.xml.formatsTitle">XML 的技术特点</h4>
                     <ul>
-                        <li data-i18n="dev.xml.formats1"><strong>标签结构：</strong>XML 由开始标签（<tag>）、结束标签（</tag>
+                        <li data-i18n="dev.xml.formats1"><strong>标签结构：</strong>XML 由开始标签（&lt;tag&gt;）、结束标签（&lt;/tag&gt;
                             ）和内容组成。自闭合标签（
-                            <tag />）等价于 <tag></tag>。属性在开始标签内声明——<tag attr="value">。
+                            &lt;tag /&gt;）等价于 &lt;tag&gt;&lt;/tag&gt;。属性在开始标签内声明——&lt;tag attr="value"&gt;。
                         </li>
                         <li data-i18n="dev.xml.formats2"><strong>严格语法：</strong>XML
                             要求所有标签必须闭合、属性值必须加引号、标签名大小写敏感、必须有且仅有一个根元素。任何违反规则的地方都会导致解析错误。</li>
                     </ul>
                     <h4 data-i18n="dev.xml.featuresTitle">核心功能</h4>
                     <ul>
-                        <li data-i18n="dev.xml.features1"><strong>格式化与压缩：</strong>一键将 XML
-                            格式化为带缩进的树形结构，或压缩为无多余空白的紧凑格式。支持 2 空格和 4 空格缩进。</li>
-                        <li data-i18n="dev.xml.features2"><strong>XML 与 JSON 互转：</strong>XML 转 JSON
-                            将标签结构映射为键值对——属性转为 @attr 键，文本内容转为 #text 键。JSON 转 XML 将键值对还原为标签结构。</li>
+                        <li data-i18n="dev.xml.features1"><strong>格式化与压缩：</strong>格式化固定使用 2 空格缩进，并为 XML 声明统一输出 UTF-8；压缩通过浏览器 DOMParser/XMLSerializer 处理后去掉标签之间的空白。页面没有 2/4 空格切换控件。</li>
+                        <li data-i18n="dev.xml.features2"><strong>XML 与 JSON 互转：</strong>XML 属性直接使用属性名作为键，不添加 @ 前缀；含属性的元素文本放在 value 键中，而不是 #text。重复子元素会转为数组，转换结果再以根元素名包装。</li>
                         <li data-i18n="dev.xml.features3"><strong>错误检测：</strong>格式化时自动检查 XML
                             语法——标签不匹配、属性值缺少引号、特殊字符未转义等错误都会报告具体行号和列号。</li>
                         <li data-i18n="dev.xml.features4"><strong>纯前端处理：</strong>所有格式化和转换在浏览器中完成——数据不上传到服务器。
@@ -222,33 +220,32 @@
                     <h4 data-i18n="dev.xml.guideSyntaxTitle">XML 语法要点</h4>
                     <ul>
                         <li data-i18n="dev.xml.guideSyntax1"><strong>声明：</strong>
-                            <?xml version="1.0" encoding="UTF-8"?> 是 XML 文档的声明——指定版本和编码。
+                            &lt;?xml version="1.0" encoding="UTF-8"?&gt; 是 XML 文档的声明——指定版本和编码。
                         </li>
                         <li data-i18n="dev.xml.guideSyntax2"><strong>根元素：</strong>XML 文档必须有且仅有一个根元素——所有内容都在根元素内。
                         </li>
-                        <li data-i18n="dev.xml.guideSyntax3"><strong>标签闭合：</strong>每个开始标签必须有对应的结束标签——<tag>内容
-                            </tag>。自闭合标签用
-                            <tag /> 表示。
+                        <li data-i18n="dev.xml.guideSyntax3"><strong>标签闭合：</strong>每个开始标签必须有对应的结束标签——&lt;tag&gt;内容
+                            &lt;/tag&gt;。自闭合标签用
+                            &lt;tag /&gt; 表示。
                         </li>
                         <li data-i18n="dev.xml.guideSyntax4"><strong>属性引号：</strong>属性值必须用引号包裹——attr="value" 或
                             attr='value'。</li>
                         <li data-i18n="dev.xml.guideSyntax5"><strong>特殊字符：</strong>& 用 &amp; 表示，< 用 &lt; 表示，> 用
                                 &gt; 表示。CDATA 段（
-                                <![CDATA[...]]>）中的内容不需要转义。</li>
-                        <li data-i18n="dev.xml.guideSyntax6"><strong>命名空间：</strong>xmlns 属性声明命名空间——<root
-                                xmlns:ns="http://example.com">。使用命名空间前缀的元素需要对应命名空间声明。</li>
+                                &lt;![CDATA[...]]&gt;）中的内容不需要转义。</li>
+                        <li data-i18n="dev.xml.guideSyntax6"><strong>命名空间：</strong>xmlns 属性声明命名空间——&lt;root
+                                xmlns:ns="http://example.com"&gt;。使用命名空间前缀的元素需要对应命名空间声明。</li>
                     </ul>
                     <h4 data-i18n="dev.xml.guideConvertTitle">格式转换</h4>
                     <ul>
                         <li data-i18n="dev.xml.guideConvert1"><strong>XML 转 JSON：</strong>点击"转 JSON"按钮——XML
-                            标签映射为 JSON 键，属性转为 @attr 键，文本内容转为 #text 键。</li>
+                            标签映射为 JSON 键，属性直接使用属性名；含属性元素的文本放在 value 键中。</li>
                         <li data-i18n="dev.xml.guideConvert2"><strong>JSON 转 XML：</strong>切换到 JSON 输入，粘贴 JSON
                             数据，点击"转 XML"按钮——JSON 键映射为 XML 标签。</li>
                         <li data-i18n="dev.xml.guideConvert3"><strong>数组处理：</strong>XML 中的重复元素转为 JSON
                             时自动合并为数组。JSON 数组转为 XML 时每个元素生成独立标签。</li>
-                        <li data-i18n="dev.xml.guideConvert4"><strong>属性处理：</strong>XML 属性在 JSON 中以 @ 前缀表示——<tag
-                                attr="val">
-                                转为 {"@attr": "val"}。</li>
+                        <li data-i18n="dev.xml.guideConvert4"><strong>属性处理：</strong>XML 属性直接使用属性名作为 JSON 键；同时含属性和文本的元素，文本放在 value 键中——&lt;tag
+                                attr="val"&gt;text&lt;/tag&gt; 可转为 {"attr": "val", "value": "text"}。</li>
                     </ul>
                 </div>
             </article>
@@ -262,13 +259,11 @@
                         <li data-i18n="dev.xml.notesFormat1"><strong>空白敏感：</strong>XML
                             中的空白可能是有意义的——格式化添加的缩进空白在某些场景下可能影响数据处理。对于空白敏感的 XML（如 SOAP 消息），请验证格式化后的结果。</li>
                         <li data-i18n="dev.xml.notesFormat2"><strong>CDATA 保留：</strong>CDATA 段（
-                            <![CDATA[...]]>）中的内容在格式化时保持原样——不被格式化引擎修改。
+                            &lt;![CDATA[...]]&gt;）中的内容在格式化时保持原样——不被格式化引擎修改。
                         </li>
                         <li data-i18n="dev.xml.notesFormat3"><strong>命名空间保留：</strong>格式化保留所有命名空间声明和前缀——不改变 XML
                             的命名空间结构。</li>
-                        <li data-i18n="dev.xml.notesFormat4"><strong>处理指令：</strong>
-                            &lt;?...?> 处理指令（如 &lt;?xml-stylesheet?>）在格式化时保留——不被删除或修改。
-                        </li>
+                        <li data-i18n="dev.xml.notesFormat4"><strong>处理指令：</strong>格式化节点时只处理元素、CDATA 和注释，&lt;?xml-stylesheet?&gt; 等处理指令不会保留；若原文档有 XML 声明，只会重新生成固定的 UTF-8 声明。</li>
                     </ul>
                     <h4 data-i18n="dev.xml.notesConvertTitle">转换注意</h4>
                     <ul>
@@ -307,7 +302,72 @@
                     </ul>
                 </div>
             </article>
-        </div>
+                    <article class="info-details">
+                <header><h3 data-i18n="dev.xml.guide.scenarioTitle">适用场景与边界</h3></header>
+                <div class="info-content">
+                    <p data-i18n="dev.xml.guide.scenarioIntro">适合格式化或压缩结构清晰的 XML、在 XML 与自定义 JSON 结构间转换，以及格式化/压缩 JSON；不会校验 XSD、DTD 或业务 Schema，也不保证转换后无损保留注释、处理指令和混合文本。</p>
+                    <h4 data-i18n="dev.xml.guide.tableTitle">解析、格式化与映射规则</h4>
+                    <table class="info-table">
+                        <thead><tr>
+                            <th data-i18n="dev.xml.guide.thScene">功能</th>
+                            <th data-i18n="dev.xml.guide.thEffect">实际行为</th>
+                            <th data-i18n="dev.xml.guide.thTip">注意事项</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr>
+                            <td data-i18n="dev.xml.guide.row1Scene">XML 格式化</td>
+                            <td data-i18n="dev.xml.guide.row1Effect">用 DOMParser 检查是否有 parsererror，再递归输出元素；每层固定 2 空格，空元素写成自闭合形式。</td>
+                            <td data-i18n="dev.xml.guide.row1Tip">原 XML 声明会被替换为 UTF-8 声明，其他处理指令可能丢失。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="dev.xml.guide.row2Scene">XML 压缩</td>
+                            <td data-i18n="dev.xml.guide.row2Effect">解析并序列化文档，再删除 > 与 < 之间以及声明后的多余空白。</td>
+                            <td data-i18n="dev.xml.guide.row2Tip">这不是针对所有文本内容的通用空白压缩；需要保留的文本应先备份。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="dev.xml.guide.row3Scene">混合内容与注释</td>
+                            <td data-i18n="dev.xml.guide.row3Effect">递归处理含元素子节点的元素时可输出注释和 CDATA；但只有文本、注释或 CDATA 的元素会走 textContent 分支，混合内容中的普通文本节点也没有独立输出分支。</td>
+                            <td data-i18n="dev.xml.guide.row3Tip">注释、CDATA 标记和正文都可能改变或丢失；含段落、富文本或混合内容时，不要直接覆盖原文。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="dev.xml.guide.row4Scene">XML 转 JSON</td>
+                            <td data-i18n="dev.xml.guide.row4Effect">属性名直接作为键；无子元素且无属性的元素返回文本，有属性时文本放入 value；同名子元素收集为数组。</td>
+                            <td data-i18n="dev.xml.guide.row4Tip">结果不是 BadgerFish 或 @attributes/#text 标准映射；根节点名还会作为最外层包装键。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="dev.xml.guide.row5Scene">JSON 转 XML 的两种模式</td>
+                            <td data-i18n="dev.xml.guide.row5Effect">展开模式把普通字段写成子元素；紧凑模式把对象的普通字段写成属性。value 字段作为元素文本，数组按同名节点重复展开。</td>
+                            <td data-i18n="dev.xml.guide.row5Tip">单一根键会用作根元素名；字段名需是合法 XML 名称，对象层级与数组结构要提前检查。</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="dev.xml.guide.tipsTitle">使用建议</h4>
+                    <ul>
+                        <li data-i18n="dev.xml.guide.tip1">转换前保存原始 XML，并检查根元素、同名数组、属性与 value 文本是否符合目标系统的映射约定。</li>
+                        <li data-i18n="dev.xml.guide.tip2">格式化含正文的 XML 后，搜索关键文本并与原文比较；不要把“解析成功”理解为内容完全保留。</li>
+                        <li data-i18n="dev.xml.guide.tip3">JSON 转 XML 前确保键名可作为标签或属性，并自行处理 XML 转义、命名空间和 Schema 要求。</li>
+                    </ul>
+                    <h4 data-i18n="dev.xml.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="dev.xml.guide.mistake1">以为可以切换 2/4 空格；当前格式化器固定使用 2 空格。</li>
+                        <li data-i18n="dev.xml.guide.mistake2">按 @attr、#text 的常见约定读取转换结果；本页实际使用属性名和 value。</li>
+                        <li data-i18n="dev.xml.guide.mistake3">认为 XML→JSON→XML 能无损恢复注释、处理指令、混合文本和命名空间细节；该转换不是设计为无损往返。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header><h3 data-i18n="dev.xml.guide.relatedTitle">相关标记与数据工具</h3></header>
+                <div class="info-content">
+                    <p data-i18n="dev.xml.guide.relatedIntro">继续转换 YAML、整理 HTML 或校验数据格式。</p>
+                    <ul class="related-tools">
+                        <li><a href="/dev/yaml/" data-i18n="dev.xml.guide.rel1">YAML 与 Properties 工具</a></li>
+                        <li><a href="/dev/htm5/" data-i18n="dev.xml.guide.rel2">HTML 格式化</a></li>
+                        <li><a href="/tool/data-validate/" data-i18n="dev.xml.guide.rel3">数据格式校验</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="dev.xml.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
+</div>
 
 
         <!-- Footer component container -->
@@ -328,7 +388,7 @@
     </main>
 
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script type="module" src="script.js?v=86752d282c"></script>

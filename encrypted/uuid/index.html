@@ -10,9 +10,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -47,7 +47,7 @@
     <script src="/common/js/ads.js?v=dfd522d58c" async></script>
     <style>
         @import '/common/css/style.css?v=eba2470d7b';
-        @import '/common/css/utils.css?v=9a85e39f1f';
+        @import '/common/css/utils.css?v=31945d77ee';
         @import '/common/css/i18n.css?v=11aac644e3';
     </style>
     <style>
@@ -504,27 +504,22 @@
                 <div class="info-content">
                     <h4 data-i18n="encrypted.uuid.problemsTitle">为什么需要 UUID</h4>
                     <ul>
-                        <li data-i18n="encrypted.uuid.problem1">分布式系统中如何生成唯一 ID？数据库自增 ID
-                            在分布式环境下不可行——多个节点可能生成相同 ID。UUID（Universally Unique Identifier）通过 128
-                            位随机数保证全局唯一性——理论上，生成 10 亿个 UUID/s，运行 100 年，碰撞概率仍低于 10⁻³⁷。</li>
-                        <li data-i18n="encrypted.uuid.problem2">本工具支持 UUID v1（基于时间戳和 MAC 地址）和 UUID
-                            v4（基于随机数）两种版本。v4 是最常用的版本——完全随机，不暴露设备信息。支持带连字符（标准格式）和不带连字符（紧凑格式）两种输出。</li>
+                        <li data-i18n="encrypted.uuid.problem1">分布式系统中的多个节点需要生成冲突概率足够低的 ID。UUID 用 128 位表示标识符，其中 v4 主要依赖随机位；它提供的是概率性唯一，而不是由中央机构保证绝不重复。</li>
+                        <li data-i18n="encrypted.uuid.problem2">本页只生成 UUID v4，不提供 v1 或 v7。随机字节由 crypto.getRandomValues 生成，并设置 v4 版本位和 RFC 变体位；支持带连字符的标准格式与不带连字符的紧凑格式。</li>
                         <li data-i18n="encrypted.uuid.problem3">UUID 的标准格式为 8-4-4-4-12 的 32 位十六进制字符——如
                             550e8400-e29b-41d4-a716-446655440000。版本信息嵌入在第 13 个字符（v4 为 4），变体信息嵌入在第 17
                             个字符（8/b/9/a）。</li>
                     </ul>
-                    <h4 data-i18n="encrypted.uuid.formatTitle">UUID 版本</h4>
+                    <h4 data-i18n="encrypted.uuid.formatTitle">UUID 版本与本页格式</h4>
                     <ul>
-                        <li data-i18n="encrypted.uuid.formatV1"><strong>UUID v1（时间戳）：</strong>基于当前时间和节点 MAC
-                            地址生成——保证时间+空间唯一性。但会暴露设备 MAC 地址——隐私敏感场景不建议使用。</li>
+                        <li data-i18n="encrypted.uuid.formatV1"><strong>关于 UUID v1：</strong>v1 与时间戳、时钟序列和节点标识有关，可能暴露设备或时间信息；本页并不生成 v1，这里仅用于区分版本。</li>
                         <li data-i18n="encrypted.uuid.formatV4"><strong>UUID
                                 v4（随机）：</strong>基于密码学安全随机数生成——不暴露任何设备信息。128 位中有 122
                             位是随机的——唯一性完全由随机性保证。这是最常用的版本。</li>
                     </ul>
                     <h4 data-i18n="encrypted.uuid.featuresTitle">核心功能</h4>
                     <ul>
-                        <li data-i18n="encrypted.uuid.featureOnline"><strong>批量生成：</strong>一次生成 1-100 个
-                            UUID——适合批量创建测试数据、数据库种子数据。</li>
+                        <li data-i18n="encrypted.uuid.featureOnline"><strong>批量生成：</strong>一次生成 1~20 个 UUID，默认数量为 5，适合少量测试数据和数据库种子记录。</li>
                         <li data-i18n="encrypted.uuid.featurePreview"><strong>双格式：</strong>带连字符（标准格式
                             8-4-4-4-12）和不带连字符（32 位紧凑格式）——根据使用场景选择。</li>
                         <li data-i18n="encrypted.uuid.featureExport"><strong>一键复制：</strong>每个 UUID
@@ -542,8 +537,7 @@
                 <div class="info-content">
                     <h4 data-i18n="encrypted.uuid.usageGenerateTitle">生成操作</h4>
                     <ul>
-                        <li data-i18n="encrypted.uuid.usageSetCount"><strong>设置数量：</strong>选择需要生成的 UUID
-                            数量——1 到 100 个。</li>
+                        <li data-i18n="encrypted.uuid.usageSetCount"><strong>设置数量：</strong>可填写 1 到 20 个；超出范围时表单校验会阻止生成。</li>
                         <li data-i18n="encrypted.uuid.usageSelectFormat">
                             <strong>选择格式：</strong>带连字符（标准格式）或不带连字符（紧凑格式）。
                         </li>
@@ -573,12 +567,10 @@
                     <ul>
                         <li data-i18n="encrypted.uuid.usageBaseDef"><strong>UUID 定义：</strong>UUID 是 128
                             位的唯一标识符——由 RFC 4122 定义。128 位 = 32 个十六进制字符 = 16 字节。</li>
-                        <li data-i18n="encrypted.uuid.usageBaseV1"><strong>v1 原理：</strong>时间戳（60 位）+ 时钟序列（14
-                            位）+ 节点 MAC（48 位）。同一台机器同一纳秒内生成的 UUID 保证唯一。</li>
+                        <li data-i18n="encrypted.uuid.usageBaseV1"><strong>v1 原理（背景）：</strong>v1 使用时间戳、时钟序列和节点标识生成，目的是在时间和空间维度降低重复风险；它不是本工具的输出版本。</li>
                         <li data-i18n="encrypted.uuid.usageBaseV4"><strong>v4 原理：</strong>122 位随机数 + 4 位版本标识
                             + 2 位变体标识。唯一性完全依赖随机数质量——crypto.getRandomValues() 提供密码学安全随机。</li>
-                        <li data-i18n="encrypted.uuid.usageBaseUniqueness"><strong>唯一性保证：</strong>v4
-                            的碰撞概率——生成 n 个 UUID 的碰撞概率约 n²/(2¹²²)。生成 10 亿个 UUID，碰撞概率约 10⁻¹⁹。</li>
+                        <li data-i18n="encrypted.uuid.usageBaseUniqueness"><strong>唯一性边界：</strong>v4 的 122 位版本/变体处理后随机位使碰撞概率很低，但 UUID 没有中央唯一性保证。批量导入时仍应依赖数据库或业务系统的唯一约束。</li>
                         <li data-i18n="encrypted.uuid.usageBaseUsage"><strong>典型应用：</strong>数据库主键、分布式系统
                             ID、Session ID、文件名、API 请求追踪 ID——任何需要全局唯一标识的场景。</li>
                     </ul>
@@ -591,10 +583,8 @@
                 <div class="info-content">
                     <h4 data-i18n="encrypted.uuid.notesSecurityTitle">安全注意</h4>
                     <ul>
-                        <li data-i18n="encrypted.uuid.noteSecurity1"><strong>v1 隐私风险：</strong>v1 UUID 包含设备
-                            MAC 地址——可能被用于追踪设备。隐私敏感场景请使用 v4。</li>
-                        <li data-i18n="encrypted.uuid.noteSecurity2"><strong>v4 不可预测：</strong>v4
-                            使用密码学安全随机数——生成的 UUID 不可预测，适合作为安全令牌。</li>
+                        <li data-i18n="encrypted.uuid.noteSecurity1"><strong>v1 隐私风险：</strong>v1 的节点标识可能与设备相关，因此隐私敏感场景通常优先 v4。再次说明：本页只输出 v4，不会生成包含节点标识的 v1。</li>
+                        <li data-i18n="encrypted.uuid.noteSecurity2"><strong>不可预测但不等于认证：</strong>安全随机源使 v4 难以猜测，但 UUID 没有密钥、权限校验或过期机制，不应单独作为 API 密钥、会话凭证或密码重置令牌。</li>
                         <li data-i18n="encrypted.uuid.noteSecurity3"><strong>排序问题：</strong>v4 UUID
                             完全随机——不适合需要排序的场景。需要有序 ID 请使用 ULID 或 Snowflake。</li>
                     </ul>
@@ -609,8 +599,7 @@
                     </ul>
                     <h4 data-i18n="encrypted.uuid.notesAdviceTitle">使用建议</h4>
                     <ul>
-                        <li data-i18n="encrypted.uuid.noteAdvice1"><strong>数据库主键：</strong>UUID 作为主键比自增 ID
-                            更安全（不暴露记录数量）——但索引性能不如自增 ID（随机分布导致页分裂）。</li>
+                        <li data-i18n="encrypted.uuid.noteAdvice1"><strong>数据库主键：</strong>UUID 主键不会直接暴露记录数量，但随机分布可能造成索引页分裂、写入局部性较差；是否采用应结合存储引擎、索引大小和排序需求评估。</li>
                         <li data-i18n="encrypted.uuid.noteAdvice2"><strong>URL 参数：</strong>UUID 作为 URL 参数比数字
                             ID 更安全——防止枚举攻击（攻击者无法猜测其他 ID）。</li>
                         <li data-i18n="encrypted.uuid.noteAdvice3"><strong>日志追踪：</strong>在分布式系统中，为每个请求生成
@@ -618,17 +607,86 @@
                     </ul>
                     <h4 data-i18n="encrypted.uuid.notesFaqTitle">常见问题</h4>
                     <ul>
-                        <li data-i18n="encrypted.uuid.noteFaq1"><strong>Q: UUID 能保证不重复吗？</strong>A:
-                            理论上不能"绝对"保证——但 v4 的碰撞概率极低（10⁻¹⁹ 量级），实际应用中几乎不可能重复。</li>
+                        <li data-i18n="encrypted.uuid.noteFaq1"><strong>Q: UUID 能保证不重复吗？</strong>A: 不能作绝对保证。v4 的随机空间很大，实际碰撞概率极低，但仍建议由数据库唯一索引或业务约束兜底。</li>
                         <li data-i18n="encrypted.uuid.noteFaq2"><strong>Q: UUID 和 GUID 有什么区别？</strong>A:
                             没有区别——GUID 是微软的叫法（Globally Unique Identifier），UUID 是开放标准的叫法。格式和算法相同。</li>
                         <li data-i18n="encrypted.uuid.noteFaq3"><strong>Q: UUID 太长怎么办？</strong>A: 可以使用短
                             UUID（如 nanoid）或 Base64 编码缩短——22 字符的 Base64 UUID 等价于 36 字符的标准格式。</li>
-                        <li data-i18n="encrypted.uuid.noteFaq4"><strong>Q: v1 和 v4 哪个更好？</strong>A: 大多数场景用
-                            v4——更安全（不暴露 MAC）、更简单（不依赖时钟同步）。v1 适合需要有序 UUID 的场景。</li>
+                        <li data-i18n="encrypted.uuid.noteFaq4"><strong>Q: v1 和 v4 哪个更好？</strong>A: 大多数普通标识符场景使用 v4，不依赖时钟和节点标识；v1 带时间与节点信息，可能带来隐私和部署注意事项。需要时间有序时可评估 v7 或 ULID，而不是把 v1 当作唯一排序方案。</li>
                         <li data-i18n="encrypted.uuid.noteFaq5"><strong>Q: UUID 可以排序吗？</strong>A: v4 UUID
                             不适合排序（完全随机）。需要有序唯一 ID 请使用 UUID v7（基于时间戳，草案阶段）或 ULID。</li>
                     </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="encrypted.uuid.guide.scenarioTitle">适用场景：批量生成测试数据、记录 ID 或请求追踪标识</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="encrypted.uuid.guide.scenarioIntro">本页只生成 UUID v4，一次可生成 1~20 个，支持 36 字符标准连字符格式和 32 字符紧凑格式。随机字节来自浏览器 crypto.getRandomValues，并会正确设置版本号与变体位；不提供 v1、v7 或解析校验功能。</p>
+                    <h4 data-i18n="encrypted.uuid.guide.tableTitle">版本、数量与格式</h4>
+                    <table class="info-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="encrypted.uuid.guide.thScene">项目</th>
+                                <th data-i18n="encrypted.uuid.guide.thEffect">实际行为</th>
+                                <th data-i18n="encrypted.uuid.guide.thTip">注意事项</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                    <tr>
+                        <td data-i18n="encrypted.uuid.guide.row1Scene">UUID 版本</td>
+                        <td data-i18n="encrypted.uuid.guide.row1Effect">仅 v4（随机型）</td>
+                        <td data-i18n="encrypted.uuid.guide.row1Tip">第 13 个字符固定为 4；不生成基于时间和 MAC 的 v1，也不生成时间有序的 v7</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="encrypted.uuid.guide.row2Scene">生成数量</td>
+                        <td data-i18n="encrypted.uuid.guide.row2Effect">1~20 个，默认 5 个</td>
+                        <td data-i18n="encrypted.uuid.guide.row2Tip">超出范围会被表单校验拦截；批量结果可逐条复制或一次复制全部</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="encrypted.uuid.guide.row3Scene">标准格式</td>
+                        <td data-i18n="encrypted.uuid.guide.row3Effect">8-4-4-4-12，共 36 个字符</td>
+                        <td data-i18n="encrypted.uuid.guide.row3Tip">例如 550e8400-e29b-41d4-a716-446655440000；其中第 17 个字符属于 RFC 变体位</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="encrypted.uuid.guide.row4Scene">紧凑格式</td>
+                        <td data-i18n="encrypted.uuid.guide.row4Effect">去掉 4 个连字符，共 32 个十六进制字符</td>
+                        <td data-i18n="encrypted.uuid.guide.row4Tip">与标准格式表示同一个 128 位值；接收方若要求连字符，应先确认格式</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="encrypted.uuid.guide.row5Scene">随机性与安全边界</td>
+                        <td data-i18n="encrypted.uuid.guide.row5Effect">使用 crypto.getRandomValues 获取 16 字节</td>
+                        <td data-i18n="encrypted.uuid.guide.row5Tip">适合不可预测的标识符，但 UUID 不应单独作为 API 密钥、密码或身份认证凭证</td>
+                    </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="encrypted.uuid.guide.tipsTitle">在项目中正确使用</h4>
+                    <ul>
+                        <li data-i18n="encrypted.uuid.guide.tip1"><strong>先确认字段要求：</strong>数据库、接口和日志系统可能分别要求 CHAR(36)、无连字符字符串或 BINARY(16)，不要仅凭“更短”随意替换。</li>
+                        <li data-i18n="encrypted.uuid.guide.tip2"><strong>需要排序时另选方案：</strong>v4 的随机分布不利于按创建时间排序，也可能增加数据库索引页分裂；可考虑 ULID、UUID v7 或数据库有序主键。</li>
+                        <li data-i18n="encrypted.uuid.guide.tip3"><strong>批量生成后检查重复：</strong>虽然碰撞概率极低，但导入唯一索引前仍应让数据库执行唯一性约束，而不是在应用层假定绝对不可能重复。</li>
+                    </ul>
+                    <h4 data-i18n="encrypted.uuid.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="encrypted.uuid.guide.mistake1"><strong>以为可以选择 v1：</strong>页面没有版本选项，旧资料中提到的 v1 仅是背景知识；实际输出全部为 v4。</li>
+                        <li data-i18n="encrypted.uuid.guide.mistake2"><strong>以为一次能生成 100 个：</strong>数量输入框和校验范围均为 1~20；需要更多时可分批生成，或在自己的脚本中调用可靠 UUID 库。</li>
+                        <li data-i18n="encrypted.uuid.guide.mistake3"><strong>把“随机”理解为“绝对不重复”：</strong>UUID v4 是概率性唯一，没有中央分配机构，也不能保证数学上绝不碰撞。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="encrypted.uuid.guide.relatedTitle">相关工具与教程</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="encrypted.uuid.guide.relatedIntro">如果你需要密码、访问令牌或时间相关标识：</p>
+                    <ul class="related-tools">
+                        <li><a href="/encrypted/pwd/" data-i18n="encrypted.uuid.guide.rel1">随机密码生成</a></li>
+                        <li><a href="/encrypted/token/" data-i18n="encrypted.uuid.guide.rel2">Token 生成</a></li>
+                        <li><a href="/tool/timestamp/" data-i18n="encrypted.uuid.guide.rel3">时间戳转换</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="encrypted.uuid.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
                 </div>
             </article>
         </div>
@@ -656,13 +714,17 @@
     <script src="/common/js/utils.js?v=47b6c6e03c"></script>
     <script>
 
-        // 生成UUID函数
+        // 生成 UUID v4：优先使用密码学安全随机源，不可用时拒绝生成
         function generateUUID(includeHyphen = true) {
-            const uuid = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
-                const r = Math.random() * 16 | 0;
-                const v = c === 'x' ? r : (r & 0x3 | 0x8);
-                return v.toString(16);
-            });
+            if (!window.crypto || typeof window.crypto.getRandomValues !== 'function') {
+                throw new Error('当前浏览器不支持安全随机数生成');
+            }
+            const bytes = new Uint8Array(16);
+            window.crypto.getRandomValues(bytes);
+            bytes[6] = (bytes[6] & 0x0f) | 0x40;
+            bytes[8] = (bytes[8] & 0x3f) | 0x80;
+            const hex = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+            const uuid = `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
             return includeHyphen ? uuid : uuid.replace(/-/g, '');
         }
 
@@ -677,17 +739,22 @@
             const includeHyphen = document.getElementById('uuid-format-standard').checked;
             const uuidResult = document.getElementById('uuid-result');
 
-            let uuids = [];
-            for (let i = 0; i < count; i++) {
-                uuids.push(generateUUID(includeHyphen));
-            }
+            try {
+                let uuids = [];
+                for (let i = 0; i < count; i++) {
+                    uuids.push(generateUUID(includeHyphen));
+                }
 
-            if (count > 1) {
-                uuidResult.className = 'result-content';
-                uuidResult.innerHTML = uuids.map(uuid => `<div class="password-item"><span class="password-text">${uuid}</span><button class="copy-single-btn" onclick="copySingleUUID(this)">${window.t('encrypted.uuid.btnCopy')}</button></div>`).join('');
-            } else {
-                uuidResult.className = 'result-content';
-                uuidResult.innerHTML = `<div class="password-item"><span class="password-text">${uuids[0]}</span><button class="copy-single-btn" onclick="copySingleUUID(this)">${window.t('encrypted.uuid.btnCopy')}</button></div>`;
+                if (count > 1) {
+                    uuidResult.className = 'result-content';
+                    uuidResult.innerHTML = uuids.map(uuid => `<div class="password-item"><span class="password-text">${uuid}</span><button class="copy-single-btn" onclick="copySingleUUID(this)">${window.t('encrypted.uuid.btnCopy')}</button></div>`).join('');
+                } else {
+                    uuidResult.className = 'result-content';
+                    uuidResult.innerHTML = `<div class="password-item"><span class="password-text">${uuids[0]}</span><button class="copy-single-btn" onclick="copySingleUUID(this)">${window.t('encrypted.uuid.btnCopy')}</button></div>`;
+                }
+            } catch (error) {
+                console.error('UUID generation failed:', error);
+                utils.showError(window.t('encrypted.uuid.errRandomUnsupported'));
             }
         }
 
@@ -763,7 +830,7 @@
         });
     </script>
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
 </body>
 

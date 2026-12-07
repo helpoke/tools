@@ -10,9 +10,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -44,7 +44,7 @@
 
     <link rel="stylesheet" href="styles.css?v=9480e117e1">
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=ce6f72d6b4">
     <script src="/common/js/i18n/i18n.js?v=b42b7d305f" defer></script>
@@ -203,10 +203,8 @@
                         <li data-i18n="image.gif.problem1">GIF 格式诞生于 1987 年，距今已近 40
                             年——但它仍然是互联网上最流行的动画格式。表情包、产品演示、教程步骤、数据可视化动图——GIF 无处不在。然而制作 GIF
                             并不简单：需要按顺序排列多张图片、设置每帧的显示时长、处理帧间过渡、优化文件大小——传统方法需要 Photoshop 的时间轴功能或专业动画软件。</li>
-                        <li data-i18n="image.gif.problem2">本工具让 GIF 制作变得极其简单：上传图片序列（支持 JPG/PNG/WebP），设置每帧时长（0.1-10
-                            秒），预览动画效果，一键生成 GIF 文件。支持调整输出尺寸（缩放）和质量（颜色数量），在文件大小和画质之间找到平衡。</li>
-                        <li data-i18n="image.gif.problem3">基于 gif.js 库在浏览器端完成 GIF 编码——使用 Web Worker
-                            并行处理帧数据，不阻塞主线程。生成的 GIF 可以直接预览和下载。整个过程不上传到任何服务器。</li>
+                        <li data-i18n="image.gif.problem2">上传 2~5 张图片后，可以设置每帧 100~5000ms 的延迟、循环次数和输出宽度。生成时图片会等比缩放到统一画布并居中，空白处填白；没有额外的颜色数量或画质选项，生成后可预览并下载 GIF。</li>
+                        <li data-i18n="image.gif.problem3">GIF 由 omggif 在浏览器主线程中编码：工具收集全部帧像素，生成最多 256 色的全局调色板，再逐帧映射颜色并写入 GIF。整个过程不上传图片，但大尺寸或多帧编码可能让页面暂时无响应。</li>
                     </ul>
                     <h4 data-i18n="image.gif.formatTitle">GIF 格式的技术限制与应对</h4>
                     <ul>
@@ -215,15 +213,10 @@
                     </ul>
                     <h4 data-i18n="image.gif.featuresTitle">GIF 合成的核心参数</h4>
                     <ul>
-                        <li data-i18n="image.gif.featureOnline"><strong>帧时长控制：</strong>每帧的显示时间（单位：秒），范围 0.1-10 秒。0.1
-                            秒/帧 = 10 FPS（流畅动画），0.2 秒/帧 = 5 FPS（幻灯片效果），0.5 秒/帧 = 2 FPS（慢速展示）。总时长 = 帧数 x 每帧时长。</li>
-                        <li data-i18n="image.gif.featurePreview">
-                            <strong>实时预览：</strong>上传帧图片后，按设定的帧时长循环播放预览。调整帧时长时预览立即更新——不需要重新生成 GIF 就能看到效果。
-                        </li>
-                        <li data-i18n="image.gif.featureExport"><strong>输出尺寸缩放：</strong>原始帧图片可能被缩小后写入
-                            GIF——缩放可以大幅减少文件大小（宽度减半，像素总量减少 75%）。建议动图宽度不超过 480px（社交媒体友好尺寸）。</li>
-                        <li data-i18n="image.gif.featureSecurity"><strong>Web Worker 并行编码：</strong>GIF 编码是 CPU
-                            密集型任务——gif.js 使用 Web Worker 将编码工作分配到后台线程，主线程保持流畅响应。10 帧 480px 的 GIF 通常在 3-5 秒内完成编码。</li>
+                        <li data-i18n="image.gif.featureOnline"><strong>帧延迟控制：</strong>每帧可设 100~5000ms；100ms 约等于每秒 10 帧，500ms 为每秒 2 帧。GIF 延迟以 10ms 为单位写入，总时长约为帧数乘以每帧延迟。</li>
+                        <li data-i18n="image.gif.featurePreview"><strong>静态预览与结果预览：</strong>上传列表中的图片可点击查看，但不会按帧延迟播放；点击“生成GIF”后，结果区才会显示最终动画、尺寸和文件大小。</li>
+                        <li data-i18n="image.gif.featureExport"><strong>输出尺寸与填充：</strong>宽度输入范围为 100~800px，实际生成最多 512px。保持宽高比时，高度按首张图比例计算；取消勾选则使用正方形画布。每帧等比缩放、居中，空白区域填白。</li>
+                        <li data-i18n="image.gif.featureSecurity"><strong>本地编码：</strong>解码、缩放、调色板生成和 GIF 写入均在当前浏览器中完成，不依赖上传服务。编码运行在主线程而非 Web Worker，处理大图时请耐心等待并避免重复点击。</li>
                     </ul>
                 </div>
             </article>
@@ -253,7 +246,7 @@
                         </li>
                         <li data-i18n="image.gif.usageSettings2"><strong>循环次数：</strong>选择播放次数，包括无限循环、播放1/2/3/5次。
                         </li>
-                        <li data-i18n="image.gif.usageSettings3"><strong>输出宽度：</strong>设置GIF的输出宽度（100-800像素）。</li>
+                        <li data-i18n="image.gif.usageSettings3"><strong>输出宽度：</strong>可填 100~800px，实际生成时最大为 512px；宽度越小，像素总量和文件通常越小。</li>
                         <li data-i18n="image.gif.usageSettings4"><strong>保持宽高比：</strong>勾选后自动保持图片宽高比。</li>
                     </ul>
                     <h4 data-i18n="image.gif.usageGenerateTitle">四、生成GIF</h4>
@@ -279,10 +272,8 @@
                 <div class="info-content">
                     <h4 data-i18n="image.gif.notesSecurityTitle">数据安全</h4>
                     <ul>
-                        <li data-i18n="image.gif.noteSecurity1">GIF 编码引擎基于 gif.js 库在浏览器 Web Worker
-                            线程中运行。多帧图片的解码、缩放、调色板生成、帧合成等全部计算过程在本地 CPU 完成，全程零网络通信。即使合成包含商业敏感信息的截图动画，图片数据也不会被泄露。</li>
-                        <li data-i18n="image.gif.noteSecurity2">上传的源图片和编码中的 GIF 帧数据仅暂存在浏览器的 Worker 内存中。关闭标签页后，Worker
-                            线程立即终止，所有图片数据和中间帧缓存即刻从内存中销毁。工具不使用任何持久化存储机制（localStorage、IndexedDB 等）保存图片。</li>
+                        <li data-i18n="image.gif.noteSecurity1">GIF 编码使用本地 omggif，在当前页面主线程运行。多帧解码、缩放、调色板生成和写入都在浏览器内完成，不向服务器发送图片；但它不是 Worker 并行编码。</li>
+                        <li data-i18n="image.gif.noteSecurity2">源图片和帧数据只暂存在当前页面内存中，不写入 localStorage 或 IndexedDB；关闭或刷新页面后会释放。生成的 GIF 对象 URL 也会随页面卸载而失效。</li>
                         <li data-i18n="image.gif.noteSecurity3">制作包含公司内部系统截图、未发布产品界面、客户数据等敏感内容的 GIF
                             教程或演示时，建议使用浏览器无痕模式。无痕模式确保浏览历史、DNS 缓存、临时文件等在关闭后彻底清除，避免敏感截图残留。</li>
                     </ul>
@@ -291,8 +282,8 @@
                         <li data-i18n="image.gif.noteLimit1">GIF 格式诞生于 1987 年，每帧最多支持 256 色（8
                             位调色板），这是格式本身的固有限制。将照片（数百万色）合成到 GIF 后，颜色会被量化到 256 色调色板，导致色彩简化和色带现象。如果需要高色彩保真度的动画，建议考虑
                             WebP 动画或 APNG 格式。</li>
-                        <li data-i18n="image.gif.noteLimit2">最多支持 5 张图片合成一帧 GIF，超量建议分批处理。</li>
-                        <li data-i18n="image.gif.noteLimit3">输出宽度最大 800px，超大尺寸建议先用裁剪工具调整。</li>
+                        <li data-i18n="image.gif.noteLimit2">最多支持 5 张图片按顺序合成为一个 GIF，且至少需要 2 张；这里的“5 张”指 5 帧，不是把多张图拼成一帧。更多图片建议分批制作。</li>
+                        <li data-i18n="image.gif.noteLimit3">宽度输入框允许 100~800px，但生成时会被限制为不超过 512px；需要更大尺寸时，请先确认浏览器和分享平台是否真的需要，并可先用其他工具放大。</li>
                         <li data-i18n="image.gif.noteLimit4">GIF 文件大小与帧数、尺寸、颜色复杂度成正比，建议控制参数以减小体积。</li>
                     </ul>
                     <h4 data-i18n="image.gif.notesDelayTitle">帧延迟参数建议</h4>
@@ -310,12 +301,83 @@
                     </ul>
                     <h4 data-i18n="image.gif.notesFaqTitle">常见问题</h4>
                     <ul>
-                        <li data-i18n="image.gif.noteFaq1"><strong>生成后颜色失真：</strong>GIF 格式仅支持 256 色/帧，这是格式限制，非工具问题。
-                        </li>
+                        <li data-i18n="image.gif.noteFaq1"><strong>生成后颜色失真：</strong>所有帧共用一张最多 256 色的全局调色板，照片和渐变容易出现色带。可改用颜色较简单的插画、截图，或选择支持更高色彩的视频/ WebP 动画格式。</li>
                         <li data-i18n="image.gif.noteFaq2"><strong>动画太快/太慢：</strong>调整帧延迟值。值越小动画越快，值越大越慢。</li>
                         <li data-i18n="image.gif.noteFaq3"><strong>GIF 文件太大：</strong>减少图片数量、降低输出宽度、或增大帧延迟。</li>
                         <li data-i18n="image.gif.noteFaq4"><strong>生成失败：</strong>检查图片格式是否受支持，单张图片不要超过 10MB。</li>
                     </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="image.gif.guide.scenarioTitle">适用场景：用少量静态图片合成简单动画</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="image.gif.guide.scenarioIntro">本工具把最多 5 张图片按顺序合成为一个 GIF，适合步骤切换、简单轮播和表情包。它不是视频剪辑器，也没有时间轴、转场或帧间优化；所有帧共用一张 256 色调色板。</p>
+                    <h4 data-i18n="image.gif.guide.tableTitle">参数与效果速查</h4>
+                    <table class="info-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="image.gif.guide.thScene">项目</th>
+                                <th data-i18n="image.gif.guide.thEffect">实际行为</th>
+                                <th data-i18n="image.gif.guide.thTip">使用建议</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                    <tr>
+                        <td data-i18n="image.gif.guide.row1Scene">图片数量</td>
+                        <td data-i18n="image.gif.guide.row1Effect">2~5 帧</td>
+                        <td data-i18n="image.gif.guide.row1Tip">至少上传 2 张才能生成；每张不超过 10MB，超过 5 张的部分不会加入</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="image.gif.guide.row2Scene">帧延迟</td>
+                        <td data-i18n="image.gif.guide.row2Effect">100~5000ms</td>
+                        <td data-i18n="image.gif.guide.row2Tip">默认 500ms；实际写入 GIF 时按 10ms 取整，总时长约为“帧数 × 每帧延迟”</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="image.gif.guide.row3Scene">输出尺寸</td>
+                        <td data-i18n="image.gif.guide.row3Effect">宽度内部上限 512px</td>
+                        <td data-i18n="image.gif.guide.row3Tip">界面可填 100~800，但生成时会取 min(输入宽度, 512)；高度在保持比例时按首张图计算，否则为正方形画布</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="image.gif.guide.row4Scene">画面填充</td>
+                        <td data-i18n="image.gif.guide.row4Effect">白底、等比适应并居中</td>
+                        <td data-i18n="image.gif.guide.row4Tip">每帧会缩放到画布内并居中，空白区域填白，不保留透明通道；不同比例的图片可能出现白边</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="image.gif.guide.row5Scene">循环次数</td>
+                        <td data-i18n="image.gif.guide.row5Effect">无限/1/2/3/5 次</td>
+                        <td data-i18n="image.gif.guide.row5Tip">默认无限循环；播放次数由 GIF 循环扩展信息控制，部分播放器可能有自己的解释</td>
+                    </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="image.gif.guide.tipsTitle">让成品更小、更清楚</h4>
+                    <ul>
+                        <li data-i18n="image.gif.guide.tip1"><strong>控制帧数和尺寸：</strong>5 帧、320~512px 宽通常比堆砌大量照片更适合聊天和网页；照片越多、尺寸越大，编码越慢、文件越大。</li>
+                        <li data-i18n="image.gif.guide.tip2"><strong>按用途设置延迟：</strong>表情和简单动画可用 100~200ms；教程步骤可用 500~1000ms，让观众有时间阅读。</li>
+                        <li data-i18n="image.gif.guide.tip3"><strong>统一图片比例：</strong>提前把各帧裁成相同宽高比，可避免白底和画面跳动；需要裁剪时可使用图片裁剪工具。</li>
+                    </ul>
+                    <h4 data-i18n="image.gif.guide.mistakesTitle">常见误区与限制</h4>
+                    <ul>
+                        <li data-i18n="image.gif.guide.mistake1"><strong>以为可以实时预览完整动画：</strong>上传后左侧只显示当前选中的静态帧；只有生成完成后，结果区才会播放 GIF 预览。</li>
+                        <li data-i18n="image.gif.guide.mistake2"><strong>以为使用 Web Worker 后台编码：</strong>实际由主线程中的 omggif 完成调色板和编码，大尺寸、多像素图片生成时页面可能短暂卡顿。</li>
+                        <li data-i18n="image.gif.guide.mistake3"><strong>以为每帧有独立 256 色或保留透明：</strong>所有帧共用全局 256 色调色板，且画布填充白色，照片类素材容易出现色带，透明区域也不会保留。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="image.gif.guide.relatedTitle">相关工具与教程</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="image.gif.guide.relatedIntro">如果素材来自视频，或生成后需要进一步减小体积，可以搭配以下工具：</p>
+                    <ul class="related-tools">
+                        <li><a href="/video/gif/" data-i18n="image.gif.guide.rel1">视频转 GIF</a></li>
+                        <li><a href="/image/compressor/" data-i18n="image.gif.guide.rel2">图片压缩</a></li>
+                        <li><a href="/image/stitch/" data-i18n="image.gif.guide.rel3">图片拼接</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="image.gif.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-06。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
                 </div>
             </article>
         </div>
@@ -340,7 +402,7 @@
 
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <!-- <script src="https://cdn.jsdelivr.net/npm/omggif@1.0.10/omggif.min.js" defer></script> -->
     <script src="../lib/omggif.min.js?v=81e26024f3" defer></script>

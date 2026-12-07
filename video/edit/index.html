@@ -10,9 +10,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -44,7 +44,7 @@
 
     <link rel="stylesheet" href="styles.css?v=ae8e6ba3c2">
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <script src="../lib/ffmpeg.js?v=0606b9ff08" defer></script>
     <script src="../lib/ffmpeg-parallel.js?v=e10885553b" defer></script>
@@ -100,8 +100,7 @@
                 *（<b><em>所有处理完全在您本地浏览器中完成，本站绝不收集、不存储、不传播、不上传您的任何数据文件</em></b>）</p>
         </section>
         <div class="container">
-            <p class="description" data-i18n="video.edit.note"><b>注意：</b> 最大支持200MB视频文件。使用FFmpeg引擎进行处理，首次使用需下载约30MB引擎文件。
-            </p>
+            <p class="description" data-i18n="video.edit.note"><b>注意：</b> 单个视频最大支持 <b>300MB</b>。使用 FFmpeg 引擎处理，首次使用需要加载引擎。时间范围只控制效果生效时段，不会截取视频。</p>
 
             <div class="upload-section">
                 <label for="videoUpload" class="upload-area">
@@ -225,13 +224,9 @@
                 <div class="info-content">
                     <h4 data-i18n="video.edit.problemsTitle">你不需要为简单编辑安装 Premiere</h4>
                     <ul>
-                        <li data-i18n="video.edit.problem1">
-                            手机拍的视频方向不对需要旋转、视频会议录屏需要模糊敏感信息、教程视频需要截取某个时间段——这些"小手术"级别的需求，完全不需要打开 Premiere 或 DaVinci
-                            Resolve 这种专业剪辑软件。本工具集成 4 种编辑功能：旋转（90/180/270 度）、翻转（水平/垂直）、模糊（区域马赛克/高斯模糊）和时间截取。</li>
-                        <li data-i18n="video.edit.problem2">所有编辑操作基于 FFmpeg WASM 的滤镜系统实现——旋转使用 transpose 滤镜，模糊使用
-                            boxblur/gaussianblur 滤镜，时间截取使用 -ss/-t 参数。每个操作都精确到像素/帧级别，输出质量与原始视频保持一致。</li>
-                        <li data-i18n="video.edit.problem3">多效果叠加支持——可以同时应用旋转 + 模糊 +
-                            时间截取，一次处理完成所有编辑。不需要先旋转、下载、再上传、再模糊的繁琐流程。所有处理在浏览器本地完成。</li>
+                        <li data-i18n="video.edit.problem1">手机视频方向不对、录屏需要整帧模糊、想只在某几秒应用翻转或模糊——这些轻量处理不必打开专业剪辑软件。本页提供旋转（90/180/270 度）、水平/垂直翻转、整帧模糊和效果生效时间范围，不包含片段裁剪或局部马赛克。</li>
+                        <li data-i18n="video.edit.problem2">所有画面操作基于 FFmpeg WASM 滤镜：旋转使用 transpose，翻转使用 hflip/vflip，模糊使用 boxblur 或 gaussian。视频会重新编码，音频直接复制；并没有使用 -ss/-t 裁剪输出时长。</li>
+                        <li data-i18n="video.edit.problem3">旋转、翻转、模糊和时间区间可以组合，一次处理完成。时间参数通过滤镜的 enable 表达式控制生效范围，因此输出仍是完整时长；如需删掉某一段，请改用视频裁剪工具。</li>
                     </ul>
                     <h4 data-i18n="video.edit.formatTitle">四种编辑功能详解</h4>
                     <ul>
@@ -241,21 +236,13 @@
                         <li data-i18n="video.edit.formatAvi">
                             <strong>翻转（Flip）：</strong>水平翻转（左右镜像）和垂直翻转（上下镜像）。水平翻转常用于校正前置摄像头拍摄的自拍视频——前置摄像头录制的是镜像画面。翻转操作不改变视频时长和文件大小（几乎）。
                         </li>
-                        <li data-i18n="video.edit.formatMov"><strong>模糊（Blur）：</strong>两种模糊类型——方框模糊（Box
-                            Blur，马赛克效果）和高斯模糊（Gaussian
-                            Blur，柔和虚化）。模糊强度分四档：轻度（radius=2）、中度（radius=5）、重度（radius=10）、极重（radius=20）。用于遮挡车牌号、人脸、敏感文字等隐私信息。
-                        </li>
+                        <li data-i18n="video.edit.formatMov"><strong>模糊（Blur）：</strong>方框模糊或高斯模糊，强度对应 radius 3、5、10、15。它作用于整帧，不是区域马赛克，也不能用来只遮挡某个车牌或人脸。</li>
                     </ul>
                     <h4 data-i18n="video.edit.featuresTitle">时间范围控制</h4>
                     <ul>
-                        <li data-i18n="video.edit.featureOnline">
-                            <strong>精确截取：</strong>设置开始时间和持续时长，从视频中截取指定时间段。时间格式支持 HH:MM:SS
-                            和纯秒数。可以与其他编辑效果叠加——比如只旋转某个时间段。
-                        </li>
-                        <li data-i18n="video.edit.featurePreview"><strong>时长设置：</strong>输入持续时长（秒或
-                            HH:MM:SS），工具自动检查不超过视频总时长。留空表示从开始时间到视频结束。</li>
-                        <li data-i18n="video.edit.featureExport"><strong>效果叠加：</strong>旋转 + 翻转 + 模糊 +
-                            时间截取可以同时应用。滤镜链按顺序执行：先旋转/翻转，再模糊，最后截取时间段。</li>
+                        <li data-i18n="video.edit.featureOnline"><strong>效果生效区间：</strong>开始时间和持续时间均以秒为单位。比如开始 10、时长 5，只在 10~15 秒应用旋转、翻转或模糊；不会删除其他时间段。</li>
+                        <li data-i18n="video.edit.featurePreview"><strong>持续时间：</strong>只能填写秒数，不支持 HH:MM:SS。留空表示从开始时间一直应用到视频结束，工具会检查开始时间与时长是否超出视频总长度。</li>
+                        <li data-i18n="video.edit.featureExport"><strong>效果叠加：</strong>旋转、翻转和模糊可同时启用，并按滤镜链处理。时间区间控制这些滤镜何时生效；输出视频时长不变，音频流直接复制。</li>
                         <li data-i18n="video.edit.featureSecurity"><strong>输出格式：</strong>编辑后的视频统一输出为 MP4 格式（H.264 +
                             AAC），确保最大兼容性。原始格式不影响输出——AVI 输入也是 MP4 输出。</li>
                     </ul>
@@ -307,7 +294,7 @@
                     <ul>
                         <li data-i18n="video.edit.usageProcess1"><strong>点击"开始处理"：</strong>FFmpeg 引擎按照设置的滤镜链处理视频。
                         </li>
-                        <li data-i18n="video.edit.usageProcess2"><strong>进度显示：</strong>实时显示处理进度和预估剩余时间。</li>
+                        <li data-i18n="video.edit.usageProcess2"><strong>进度显示：</strong>页面显示 FFmpeg 处理进度；浏览器无法准确预测剩余时间，因此这里不提供可靠的预计完成时间。</li>
                         <li data-i18n="video.edit.usageProcess3"><strong>处理时间：</strong>约 1-2x 视频时长。5 分钟视频约 5-10
                             分钟处理时间。</li>
                     </ul>
@@ -315,14 +302,14 @@
                     <ul>
                         <li data-i18n="video.edit.usageDownload1"><strong>预览结果：</strong>处理完成后可以在页面上播放预览。</li>
                         <li data-i18n="video.edit.usageDownload2"><strong>下载文件：</strong>点击下载按钮保存。输出为 MP4 格式。</li>
-                        <li data-i18n="video.edit.usageDownload3"><strong>文件命名：</strong>自动在原文件名后添加 _edited 后缀。</li>
+                        <li data-i18n="video.edit.usageDownload3"><strong>文件命名：</strong>下载名以 helpoke_ 加原文件名组成，可能保留 .mp4 等原扩展名。输出格式由源文件类型决定，请确认文件能否正常播放。</li>
                     </ul>
                     <h4 data-i18n="video.edit.usageSceneTitle">典型应用场景</h4>
                     <ul>
                         <li data-i18n="video.edit.usageScene1"><strong>自拍视频校正：</strong>前置摄像头拍的视频左右镜像？水平翻转即可校正。</li>
                         <li data-i18n="video.edit.usageScene2"><strong>隐私保护：</strong>视频教程中需要遮挡车牌号、手机号、地址？用模糊功能覆盖。
                         </li>
-                        <li data-i18n="video.edit.usageScene3"><strong>视频截取：</strong>从长视频中截取精彩片段——设置开始时间和时长即可。</li>
+                        <li data-i18n="video.edit.usageScene3"><strong>片段截取：</strong>本页不能缩短视频或删除片段。需要设置入点、出点并导出片段时，请使用视频裁剪工具。</li>
                         <li data-i18n="video.edit.usageScene4"><strong>竖屏转横屏：</strong>竖屏拍摄的视频旋转 90 度后变为横屏——适合投影演示场景。
                         </li>
                     </ul>
@@ -356,23 +343,20 @@
                         <li data-i18n="video.edit.noteFormat1"><strong>统一 MP4 输出：</strong>编辑后输出为 MP4（H.264 +
                             AAC），确保最大兼容性。</li>
                         <li data-i18n="video.edit.noteFormat2"><strong>画质保持：</strong>使用与原始视频相近的编码参数，画质损失极小。</li>
-                        <li data-i18n="video.edit.noteFormat3"><strong>音频处理：</strong>音频轨道完整保留并重新编码为
-                            AAC。如果原始视频没有音频，输出也不含音频。</li>
+                        <li data-i18n="video.edit.noteFormat3"><strong>音频处理：</strong>处理时使用 -c:a copy 直接复制音频流，不会重新编码为 AAC；如果原视频没有音轨，输出也没有音频。</li>
                     </ul>
                     <h4 data-i18n="video.edit.notesQualityTitle">编辑效果说明</h4>
                     <ul>
-                        <li data-i18n="video.edit.noteQuality1"><strong>旋转无损：</strong>旋转操作在编码层面完成，画质不会因旋转而降低。</li>
+                        <li data-i18n="video.edit.noteQuality1"><strong>旋转与画质：</strong>旋转本身不改变像素细节，但输出视频经过重新编码，仍可能产生压缩损失；请保留原始素材。</li>
                         <li data-i18n="video.edit.noteQuality2">
                             <strong>模糊不可逆：</strong>模糊操作会永久修改像素信息——下载后无法"取消模糊"。如果需要调整模糊强度，请重新处理。
                         </li>
-                        <li data-i18n="video.edit.noteQuality3"><strong>时间裁剪精度：</strong>时间截取精度取决于关键帧间隔，可能偏移 1-2 秒。
-                        </li>
+                        <li data-i18n="video.edit.noteQuality3"><strong>时间精度：</strong>时间区间控制滤镜 enable 的起止时刻，不是片段裁剪；实际效果边界可能受关键帧、帧率和编码时间戳影响。</li>
                     </ul>
                     <h4 data-i18n="video.edit.notesTimeTitle">时间设置技巧</h4>
                     <ul>
                         <li data-i18n="video.edit.noteTime1"><strong>预览定位：</strong>在视频预览中播放到目标位置，记下时间戳再输入。</li>
-                        <li data-i18n="video.edit.noteTime2"><strong>留余量：</strong>开始时间早 0.5 秒，结束时间晚 0.5 秒——避免裁掉内容头尾。
-                        </li>
+                        <li data-i18n="video.edit.noteTime2"><strong>检查效果边界：</strong>如果某段时间内的模糊或翻转没有覆盖目标，请按秒微调开始时间和持续时间；它不会改变视频的入点和出点。</li>
                         <li data-i18n="video.edit.noteTime3"><strong>时长计算：</strong>如果知道起止时间，用"结束时间 - 开始时间"得到持续时长。
                         </li>
                     </ul>
@@ -387,6 +371,77 @@
                         <li data-i18n="video.edit.noteFaq4"><strong>Q: 编辑后的视频能再次编辑吗？</strong>A:
                             可以。但每次编辑都会重新编码，多次编辑会累积画质损失。建议一次性完成所有编辑。</li>
                     </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="video.edit.guide.scenarioTitle">功能边界：调整方向、整帧模糊和局部时段效果</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="video.edit.guide.scenarioIntro">本页可旋转、翻转视频，或对整帧添加方框/高斯模糊。时间范围只决定这些滤镜在哪些秒数生效，并不会裁剪片段或缩短时长；输出视频仍保留完整时间轴。</p>
+                    <h4 data-i18n="video.edit.guide.tableTitle">控件与实际结果速查</h4>
+                    <table class="info-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="video.edit.guide.thScene">需求</th>
+                                <th data-i18n="video.edit.guide.thEffect">支持情况</th>
+                                <th data-i18n="video.edit.guide.thTip">注意事项</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                    <tr>
+                        <td data-i18n="video.edit.guide.row1Scene">旋转 90° / 180° / 270°</td>
+                        <td data-i18n="video.edit.guide.row1Effect">支持</td>
+                        <td data-i18n="video.edit.guide.row1Tip">90° 和 270° 会交换画面宽高；旋转通过 transpose 滤镜完成并重新编码视频</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="video.edit.guide.row2Scene">水平 / 垂直翻转</td>
+                        <td data-i18n="video.edit.guide.row2Effect">支持，可与旋转叠加</td>
+                        <td data-i18n="video.edit.guide.row2Tip">水平和垂直翻转可分别开启；不是按任意角度自由旋转</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="video.edit.guide.row3Scene">整帧模糊</td>
+                        <td data-i18n="video.edit.guide.row3Effect">支持</td>
+                        <td data-i18n="video.edit.guide.row3Tip">方框或高斯模糊，强度为 3、5、10、15；不能只框选人脸、车牌等局部区域</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="video.edit.guide.row4Scene">开始时间 + 持续时间</td>
+                        <td data-i18n="video.edit.guide.row4Effect">仅限制效果生效区间</td>
+                        <td data-i18n="video.edit.guide.row4Tip">例如从第 10 秒开始、持续 5 秒，则只在 10~15 秒应用所选效果；其他时段和总时长不变</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="video.edit.guide.row5Scene">裁剪片段 / 区域马赛克</td>
+                        <td data-i18n="video.edit.guide.row5Effect">不包含</td>
+                        <td data-i18n="video.edit.guide.row5Tip">截取片段请使用视频裁剪工具；局部遮挡请使用视频水印/区域处理工具</td>
+                    </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="video.edit.guide.tipsTitle">处理前的实用建议</h4>
+                    <ul>
+                        <li data-i18n="video.edit.guide.tip1"><strong>先确认编码兼容性：</strong>MP4、MOV、AVI、MKV、WMV 等输入会输出 MP4，其他扩展名通常输出 WebM；浏览器无法解码的文件可能无法读取时长或处理失败。</li>
+                        <li data-i18n="video.edit.guide.tip2"><strong>时间统一填秒数：</strong>不支持 HH:MM:SS。留空持续时间表示从开始时间应用到结尾，而不是截取到结尾。</li>
+                        <li data-i18n="video.edit.guide.tip3"><strong>先用短片段验证：</strong>滤镜会重新编码整段视频，耗时与分辨率、时长和模糊强度相关。重要视频请保留原文件。</li>
+                    </ul>
+                    <h4 data-i18n="video.edit.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="video.edit.guide.mistake1"><strong>把时间范围当成视频裁剪：</strong>它只是滤镜的 enable 区间，输出时长不变；要删掉片段必须使用专门的裁剪功能。</li>
+                        <li data-i18n="video.edit.guide.mistake2"><strong>以为模糊只作用于选中区域：</strong>本页没有区域框选，启用后整幅画面都会模糊。局部隐私遮挡应去视频去水印页添加矩形区域。</li>
+                        <li data-i18n="video.edit.guide.mistake3"><strong>以为旋转不会损失画质：</strong>视频会重新编码，即使只是旋转也可能产生压缩损失；音频则直接复制，不会按本页设置重新编码。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="video.edit.guide.relatedTitle">相关工具与教程</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="video.edit.guide.relatedIntro">如果你需要真正裁剪片段、压缩输出或遮挡局部区域：</p>
+                    <ul class="related-tools">
+                        <li><a href="/video/cropping/" data-i18n="video.edit.guide.rel1">视频裁剪与片段处理</a></li>
+                        <li><a href="/video/compress/" data-i18n="video.edit.guide.rel2">视频压缩</a></li>
+                        <li><a href="/video/watermarks-remove/" data-i18n="video.edit.guide.rel3">视频区域遮挡</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="video.edit.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-06。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
                 </div>
             </article>
         </div>
@@ -410,7 +465,7 @@
     </main>
 
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="script.js?v=6973ee41fe" defer></script>

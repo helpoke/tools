@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -16,11 +16,11 @@
     connect-src 'self' https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.googleadservices.com https://*.adtrafficquality.google https://cloudflareinsights.com https://*.cloudflareinsights.com; 
     frame-src 'self' https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google https://*.googlesyndication.com https://googleads.g.doubleclick.net;">
     <meta name="robots" content="index, follow">
-    <meta name="description" content="在线图片背景色切换工具，智能识别并替换图片背景色，提供多种预设颜色和自定义颜色，调整容差精准识别复杂背景，本地处理保护隐私">
+    <meta name="description" content="在线图片背景色切换工具，基于肤色掩码识别人像区域并保留，将其余像素覆盖为所选纯色；内置 8 种预设色与自定义取色器，浏览器本地处理，输出不透明 PNG">
     <meta name="keywords" content="图片背景色切换, 更换背景色, 图片换背景, 背景色替换, 在线图片处理, 免费图片工具">
     <title>图片背景色切换工具</title>
     <meta property="og:title" content="图片背景色切换工具">
-    <meta property="og:description" content="在线图片背景色切换工具，智能识别并替换图片背景色，提供多种预设颜色和自定义颜色，调整容差精准识别复杂背景，本地处理保护隐私">
+    <meta property="og:description" content="在线图片背景色切换工具，基于肤色掩码识别人像区域并保留，将其余像素覆盖为所选纯色；内置 8 种预设色与自定义取色器，浏览器本地处理">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://helpoke.com/image/backcolor/">
     <meta property="og:site_name" content="Helpoke">
@@ -29,13 +29,13 @@
     <meta property="og:image" content="https://helpoke.com/common/img/helpoke.webp">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="图片背景色切换工具">
-    <meta name="twitter:description" content="在线图片背景色切换工具，智能识别并替换图片背景色，提供多种预设颜色和自定义颜色，调整容差精准识别复杂背景，本地处理保护隐私">
+    <meta name="twitter:description" content="在线图片背景色切换工具，基于肤色掩码识别人像区域并保留，将其余像素覆盖为所选纯色；内置 8 种预设色与自定义取色器，浏览器本地处理">
     <meta name="twitter:image" content="https://helpoke.com/common/img/helpoke.webp">
     <link rel="canonical" href="https://helpoke.com/image/backcolor/">
     <link rel="alternate" hreflang="zh" href="https://helpoke.com/image/backcolor/">
     <link rel="alternate" hreflang="x-default" href="https://helpoke.com/image/backcolor/">
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <link rel="stylesheet" href="styles.css?v=1f41d60bd7">
     <script src="/common/js/i18n/i18n.js?v=b42b7d305f" defer></script>
@@ -44,7 +44,7 @@
         "@context": "https://schema.org",
         "@type": "WebApplication",
         "name": "图片背景色切换工具",
-        "description": "在线图片背景色切换工具，智能识别并替换图片背景色，提供多种预设颜色和自定义颜色，调整容差精准识别复杂背景，本地处理保护隐私。Online image background color switcher with smart detection and tolerance control.",
+        "description": "在线图片背景色切换工具，基于肤色掩码识别人像区域并保留，将其余像素覆盖为所选纯色；内置 8 种预设色与自定义取色器，浏览器本地处理，输出不透明 PNG。Online image background color changer that detects skin-tone areas to keep the person and fills the rest with a solid color, all processing local in the browser.",
         "url": "https://helpoke.com/image/backcolor/",
         "applicationCategory": "https://schema.org/ImageProcessing",
         "inLanguage": ["zh-CN", "en-US"],
@@ -116,13 +116,13 @@
             <input type="color" id="customColor" value="#ffffff">
         </div>
 
-        <div class="tolerance-section">
+        <div class="tolerance-section" hidden>
             <h2 data-i18n="image.backcolor.toleranceTitle">背景检测容差</h2>
             <div class="tolerance-control">
                 <input type="range" id="tolerance" min="0" max="100" value="30">
                 <span id="toleranceValue">30</span>
             </div>
-            <p data-i18n="image.backcolor.toleranceTip">调整容差值可以更好地识别复杂背景，值越大识别范围越广。</p>
+            <p data-i18n="image.backcolor.toleranceTip">当前版本容差滑块未参与实际像素计算。</p>
         </div>
 
         <div class="action-buttons">
@@ -267,7 +267,87 @@
                     </ul>
                 </div>
             </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="image.backcolor.guide.scenarioTitle">适用与不适用：先判断这张图能不能换好</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="image.backcolor.guide.scenarioIntro">本工具用肤色线索识别人像，再替换其余背景。它的效果高度依赖图片内容：人像清晰、背景干净时最稳；复杂的非人像图片不建议使用。下表可以帮你快速判断。</p>
+                    <h4 data-i18n="image.backcolor.guide.tableTitle">图片类型与预期效果</h4>
+                    <table class="info-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="image.backcolor.guide.thScene">图片类型</th>
+                                <th data-i18n="image.backcolor.guide.thRatio">预期效果</th>
+                                <th data-i18n="image.backcolor.guide.thTip">建议</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td data-i18n="image.backcolor.guide.rowAvatar">半身/全身人像，肤色清晰</td>
+                                <td data-i18n="image.backcolor.guide.rowAvatarRatio">较好</td>
+                                <td data-i18n="image.backcolor.guide.rowAvatarTip">优先使用背景干净、光线均匀的照片；面部和手臂露出越多，识别越完整</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="image.backcolor.guide.rowCover">证件照、职业形象照</td>
+                                <td data-i18n="image.backcolor.guide.rowCoverRatio">较好</td>
+                                <td data-i18n="image.backcolor.guide.rowCoverTip">背景多为纯色，适合换成蓝底/白底；注意发丝边缘可能略有残留</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="image.backcolor.guide.rowWallpaper">产品图、风景、宠物</td>
+                                <td data-i18n="image.backcolor.guide.rowWallpaperRatio">不适合</td>
+                                <td data-i18n="image.backcolor.guide.rowWallpaperTip">画面中没有明显肤色时，工具会把整张图覆盖成纯色，应改用抠图或背景移除工具</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="image.backcolor.guide.rowPhoto">深色皮肤 / 复杂光影</td>
+                                <td data-i18n="image.backcolor.guide.rowPhotoRatio">一般</td>
+                                <td data-i18n="image.backcolor.guide.rowPhotoTip">肤色判定可能不稳，建议先用小图试效果，再处理大图</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="image.backcolor.guide.rowProduct">多人合影</td>
+                                <td data-i18n="image.backcolor.guide.rowProductRatio">一般</td>
+                                <td data-i18n="image.backcolor.guide.rowProductTip">所有肤色区域都会被保留，背景会被整体替换，注意人物之间的空隙是否干净</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="image.backcolor.guide.rowDoc">浅色衣物 / 木质背景</td>
+                                <td data-i18n="image.backcolor.guide.rowDocRatio">易误判</td>
+                                <td data-i18n="image.backcolor.guide.rowDocTip">浅米色衣物、木色墙面可能被当成肤色而保留，可降低容差或换图</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="image.backcolor.guide.tipsTitle">提高成功率的操作顺序</h4>
+                    <ul>
+                        <li data-i18n="image.backcolor.guide.tip1"><strong>先选颜色再微调容差：</strong>先看整体效果是否符合预期，再用容差修正边缘残留或误判区域。</li>
+                        <li data-i18n="image.backcolor.guide.tip2"><strong>用对比明显的背景：</strong>目标色与主体颜色反差越大，边缘残留越不明显。</li>
+                        <li data-i18n="image.backcolor.guide.tip3"><strong>分图处理：</strong>多人或大面积皮肤的照片容易保留过多区域，可裁出单人后再处理。</li>
+                        <li data-i18n="image.backcolor.guide.tip4"><strong>输出后用压缩工具收尾：</strong>PNG 体积通常较大，发布到网页前可用图片压缩工具减小体积。</li>
+                    </ul>
+                    <h4 data-i18n="image.backcolor.guide.mistakeTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="image.backcolor.guide.mistake1"><strong>把它当成通用抠图：</strong>它只按肤色保留前景，不是语义分割，无法识别衣物、头发轮廓。</li>
+                        <li data-i18n="image.backcolor.guide.mistake2"><strong>期待透明背景：</strong>输出始终是不透明的纯色背景 PNG，不会生成透明通道。</li>
+                        <li data-i18n="image.backcolor.guide.mistake3"><strong>容差越大越好：</strong>容差过大容易把背景暖色也当成人物，需要逐步微调而不是直接拉满。</li>
+                        <li data-i18n="image.backcolor.guide.mistake4"><strong>对超大图反复试验：</strong>大图计算慢，建议先用缩小版试参数，满意后再处理原图。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="image.backcolor.guide.relatedTitle">相关工具与教程</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="image.backcolor.guide.relatedIntro">换好背景后，通常还需要裁剪、缩放、压缩或转换格式。以下工具可以配合使用：</p>
+                    <ul class="related-tools">
+                        <li><a href="/image/cropping/">图片裁剪工具：调整构图与画面比例</a></li>
+                        <li><a href="/image/resizer/">图片缩放工具：把结果调整到目标分辨率</a></li>
+                        <li><a href="/image/compressor/">图片压缩工具：在保证画质的前提下减小体积</a></li>
+                        <li><a href="/image/convert/">图片格式转换：在 JPG / PNG / WebP 之间转换</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="image.backcolor.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-06。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
         </div>
+    </main>
 
         <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
         <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>

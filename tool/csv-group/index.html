@@ -11,9 +11,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -45,7 +45,7 @@
     <link rel="alternate" hreflang="x-default" href="https://helpoke.com/tool/csv-group/">
 
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <link rel="stylesheet" href="style.css?v=a1b1e09be8">
     <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=ce6f72d6b4">
@@ -266,9 +266,7 @@
                             分组聚合：支持同时选多个分组列，聚合可选计数、去重计数、求和、平均、最大、最小、首末值、文本拼接，等价于浏览器里跑一次
                             <code>GROUP BY</code>；引号包裹与字段内换行按标准 CSV 规则解析。
                         </li>
-                        <li data-i18n="tool.csvGroup.intro.core2">
-                            交叉透视：指定行字段、列字段、值字段与算法，自动生成矩阵，列值按数值优先排序，可加行合计与列合计；"某组合没有数据"的空格与真实为
-                            0 的格子区分处理。</li>
+                        <li data-i18n="tool.csvGroup.intro.core2">交叉透视：指定行字段、列字段、值字段与算法，自动生成矩阵；列值按数值优先排序，可添加行/列合计。没有数据的组合留空，而实际聚合结果为 0 时显示 0；平均值、去重计数等合计按整行或整列重新计算，不是单元格结果的简单求和。</li>
                         <li data-i18n="tool.csvGroup.intro.core3">
                             数值容错与可核对的输出：自动识别分隔符，剔除千分位逗号、货币符号、百分号与空格后再计算，非数值单元格跳过并在提示区计数；结果可输出为带
                             BOM 的 CSV、JSON 数组或 Markdown 表格，直接贴进文档与工单。</li>
@@ -298,19 +296,13 @@
                 </header>
                 <div class="info-content">
                     <ul>
-                        <li data-i18n="tool.csvGroup.notes.note1">"求和 / 平均 / 最大 /
-                            最小"只统计能解析成数字的单元格：<code>1,234.50</code>、<code>¥99</code>、<code>12%</code>
-                            会分别按 1234.5、99、12 计算（百分号只去符号、不除以
-                            100）；<code>-</code>、<code>N/A</code>、空串与被识别为文本的值计入跳过数并在提示区给出，绝不会当成
-                            0 拉低平均值。</li>
-                        <li data-i18n="tool.csvGroup.notes.note2">分组的键区分大小写、不做全半角归一、只去掉首尾空格：<code>华东</code>
-                            与 <code>华东 </code>会被分成两组，导出前建议先用文本处理工具清洗。</li>
+                        <li data-i18n="tool.csvGroup.notes.note1">“求和 / 平均 / 最大 / 最小”只统计能解析为数字的非空单元格：1,234.50、¥99、12% 分别按 1234.5、99、12 计算（百分号只去掉符号，不除以 100）。空单元格与 -、N/A 等空值标记不参与计算；其他非空但无法解析的文本计入跳过数，不会按 0 参与平均。</li>
+                        <li data-i18n="tool.csvGroup.notes.note2">分组键会去掉首尾空格，但区分大小写，也不做全半角、繁简体或同义词归一。例如 East 与 east、华东 与 華東 会分成不同组；需要统一口径时先清洗数据。</li>
                         <li data-i18n="tool.csvGroup.notes.note3">透视表的列数取决于列字段的去重值个数，列值过多（如用日期或订单号当列字段）会生成很宽的表；超过
                             200 个列值时只取前 200 个并在提示区说明。</li>
                         <li data-i18n="tool.csvGroup.notes.note4">计数与去重计数不要求值是数字；"拼接文本"每个分组最多保留前
                             50 个值，超出以 <code>…</code> 结尾，防止结果单元格过长。</li>
-                        <li data-i18n="tool.csvGroup.notes.note5">单次建议不超过 200000
-                            行、文件不超过 20MB；解析与汇总在主线程同步完成，大文件会有几秒停顿。不联网、不上传，关闭页面即清除全部内容。</li>
+                        <li data-i18n="tool.csvGroup.notes.note5">上传文件上限为 20MB；勾选首行为列名时，最多处理前 200,000 条数据行（不含表头），超出部分直接忽略并提示。粘贴文本没有同样的文件大小拦截，解析和汇总在主线程同步执行，大数据可能造成卡顿。文件只以 UTF-8 读取，GBK 等编码请先转换。</li>
                     </ul>
                 </div>
             </article>
@@ -335,7 +327,72 @@
                     </ul>
                 </div>
             </article>
-        </div>
+                    <article class="info-details">
+                <header><h3 data-i18n="tool.csvGroup.guide.scenarioTitle">适用场景：多维分组汇总与行列交叉表</h3></header>
+                <div class="info-content">
+                    <p data-i18n="tool.csvGroup.guide.scenarioIntro">本工具按选定列建立分组，支持计数、去重计数、求和、平均、最值、首末值和文本拼接，也可生成单值算法的透视矩阵。它会跳过不能参与数值计算的文本并报告数量，但不替代数据库的完整 SQL、窗口函数或数据质量校验。</p>
+                    <h4 data-i18n="tool.csvGroup.guide.tableTitle">聚合口径、限制与输出</h4>
+                    <table class="info-table">
+                        <thead><tr>
+                            <th data-i18n="tool.csvGroup.guide.thScene">项目</th>
+                            <th data-i18n="tool.csvGroup.guide.thEffect">实际行为</th>
+                            <th data-i18n="tool.csvGroup.guide.thTip">注意事项</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr>
+                            <td data-i18n="tool.csvGroup.guide.row1Scene">分组键</td>
+                            <td data-i18n="tool.csvGroup.guide.row1Effect">按选择顺序组成多级键；值会 trim，空键归入（空值），大小写和全半角不归一</td>
+                            <td data-i18n="tool.csvGroup.guide.row1Tip">未选分组列时全部数据汇成一行；多列顺序会影响层级和排序</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.csvGroup.guide.row2Scene">计数与去重</td>
+                            <td data-i18n="tool.csvGroup.guide.row2Effect">计数统计组内全部行；去重计数忽略空字符串，按 trim 后的原值建 Set</td>
+                            <td data-i18n="tool.csvGroup.guide.row2Tip">去重计数需要选择值列；JSON 中计数为数字，小数位设置不影响整数结果</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.csvGroup.guide.row3Scene">数值与首末/拼接</td>
+                            <td data-i18n="tool.csvGroup.guide.row3Effect">金额、千分位、货币符号和末尾百分号按规则清理；首末值取首个/末个非空文本，拼接最多 50 个非空值</td>
+                            <td data-i18n="tool.csvGroup.guide.row3Tip">12% 按 12 而非 0.12；求和为空时输出空白，JSON 转为 null；拼接超出会加省略号</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.csvGroup.guide.row4Scene">透视与合计</td>
+                            <td data-i18n="tool.csvGroup.guide.row4Effect">最多保留排序后的前 200 个列键；行/列/总计使用同一算法在完整数据上重算</td>
+                            <td data-i18n="tool.csvGroup.guide.row4Tip">平均和去重计数的总计不能由可见单元格直接相加；前 N 行只截断显示的行键</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.csvGroup.guide.row5Scene">行数、文件与下载</td>
+                            <td data-i18n="tool.csvGroup.guide.row5Effect">上传限 20MB；分组最多处理前 20 万数据行；输出 CSV/JSON/Markdown，下载统一加 UTF-8 BOM</td>
+                            <td data-i18n="tool.csvGroup.guide.row5Tip">复制内容不含 BOM；JSON 中重复输出列名可能覆盖键，解析前应去掉 BOM</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="tool.csvGroup.guide.tipsTitle">保证汇总可核对的建议</h4>
+                    <ul>
+                        <li data-i18n="tool.csvGroup.guide.tip1">先查看“数据提示”中的跳过、短行、长行、空键和截断数量，再与原始行数及抽样分组手工对账。</li>
+                        <li data-i18n="tool.csvGroup.guide.tip2">统一地区、渠道、状态等维度的大小写和空白；金额、百分比、币种与退款负数应按业务口径预处理。</li>
+                        <li data-i18n="tool.csvGroup.guide.tip3">导出后检查合计、空组合和 JSON 字段名；CSV 不会主动中和以 =、+、-、@ 开头的单元格，打开不可信来源文件前先核查。</li>
+                    </ul>
+                    <h4 data-i18n="tool.csvGroup.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="tool.csvGroup.guide.mistake1">把跳过文本当成 0：非数值文本不会参与求和或平均，提示区的跳过数可能改变平均值分母。</li>
+                        <li data-i18n="tool.csvGroup.guide.mistake2">把透视表的行列合计当成单元格求和：平均、去重计数、最值等合计有独立的聚合口径，可能与可见格算术结果不同。</li>
+                        <li data-i18n="tool.csvGroup.guide.mistake3">认为超过 20 万行后的结果仍代表全量：超出数据会被截断，超过 200 个透视列也只保留前 200 个；必须先拆分或在数据库中汇总。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header><h3 data-i18n="tool.csvGroup.guide.relatedTitle">相关工具</h3></header>
+                <div class="info-content">
+                    <p data-i18n="tool.csvGroup.guide.relatedIntro">需要先转换表格、拆分大文件或做描述性统计时：</p>
+                    <ul class="related-tools">
+                        <li><a href="/tool/csv/" data-i18n="tool.csvGroup.guide.rel1">CSV 数据转换</a></li>
+                        <li><a href="/tool/csv-split/" data-i18n="tool.csvGroup.guide.rel2">CSV 拆分与合并</a></li>
+                        <li><a href="/tool/stats/" data-i18n="tool.csvGroup.guide.rel3">数据统计分析</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="tool.csvGroup.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
+</div>
 
         <!-- Footer component container -->
         <div id="footer-container">
@@ -356,7 +413,7 @@
     </main>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="script.js?v=c2424e21b7" defer></script>
 

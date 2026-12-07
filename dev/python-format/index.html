@@ -12,9 +12,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -45,7 +45,7 @@
     <link rel="alternate" hreflang="x-default" href="https://helpoke.com/dev/python-format/">
 
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <link rel="stylesheet" href="style.css?v=46bb77037d">
     <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=ce6f72d6b4">
@@ -120,7 +120,7 @@
                 查看详细使用文档与 FAQ</a>
             <a href="javascript:void(0)" id="back-home-link" data-i18n-title="common.buttons.backHomeTitle"
                 data-i18n="common.buttons.backHome"><i class="fas fa-home"></i> 返回首页</a>
-            <p data-i18n="dev.pyFormat.intro">Python格式化校验工具，支持Python3代码格式化美化、语法校验与PEP8规范检查、错误定位</p>
+            <p data-i18n="dev.pyFormat.intro">Python 代码格式化、基础语法检查与错误定位工具；使用固定 4 空格缩进整理文本，不执行 PEP8 规范检查、类型检查或 Python 代码。</p>
             <p class="description" data-i18n="common.privacyNote">
                 *（<b><em>所有处理完全在您本地浏览器中完成，本站绝不收集、不存储、不传播、不上传您的任何数据文件</em></b>）</p>
         </section>
@@ -169,8 +169,7 @@
                     <ul>
                         <li data-i18n="dev.pyFormat.problem1">Python 是数据科学、人工智能和后端开发的首选语言——以简洁优雅的语法著称。但 Python
                             对缩进有严格要求——缩进错误直接导致语法错误（IndentationError）。团队协作中缩进风格不一致（2空格 vs 4空格）是常见问题。</li>
-                        <li data-i18n="dev.pyFormat.problem2">本工具支持 Python 代码的格式化、验证和压缩。格式化自动统一缩进风格（PEP8 推荐的 4
-                            空格），验证检查语法错误并精确定位行号，压缩去除多余空行和注释生成紧凑代码。支持 Python 3 全部语法特性。</li>
+                        <li data-i18n="dev.pyFormat.problem2">本工具支持 Python 代码的格式化、基础校验和简化压缩。格式化按原始缩进估算层级并统一为 4 空格，不会依据语法重构代码或自动增加空行；校验由 Lezer、括号匹配和简单关键字拼写检查完成，并非 CPython；压缩删除空行和整行 # 注释，不去除行内注释。</li>
                         <li data-i18n="dev.pyFormat.problem3">无论是整理 Jupyter Notebook 导出的代码、修复缩进错误，还是检查 PEP8 规范——格式化工具都是
                             Python 开发者的必备助手。特别适合处理从网上复制的格式混乱的代码片段。</li>
                     </ul>
@@ -234,8 +233,7 @@
                             严格依赖缩进——同一代码块内缩进空格数必须一致。格式化会统一为 4 空格。</li>
                         <li data-i18n="dev.pyFormat.shortcut2"><strong>Tab vs 空格：</strong>Python 3 不允许混用 Tab
                             和空格。格式化工具会自动将 Tab 转换为空格。</li>
-                        <li data-i18n="dev.pyFormat.shortcut3"><strong>空行规范：</strong>PEP8 推荐：顶层函数和类之间空 2 行，方法之间空 1
-                            行。格式化会适当添加空行。</li>
+                        <li data-i18n="dev.pyFormat.shortcut3"><strong>空行处理：</strong>PEP8 对顶层定义和方法间空行有建议，但当前格式化器保留已有空行，不会按函数或类的位置自动补两行或一行。</li>
                     </ul>
                 </div>
             </article>
@@ -287,7 +285,72 @@
                     </ul>
                 </div>
             </article>
-        </div>
+                    <article class="info-details">
+                <header><h3 data-i18n="dev.pyFormat.guide.scenarioTitle">适用场景与边界</h3></header>
+                <div class="info-content">
+                    <p data-i18n="dev.pyFormat.guide.scenarioIntro">适合统一已有 Python 片段的行首缩进、发现部分括号和语法问题、删除空行与整行注释；不能替代 Black、Ruff、flake8、mypy 或真实 Python 解释器。</p>
+                    <h4 data-i18n="dev.pyFormat.guide.tableTitle">格式化与检查的实际范围</h4>
+                    <table class="info-table">
+                        <thead><tr>
+                            <th data-i18n="dev.pyFormat.guide.thScene">操作</th>
+                            <th data-i18n="dev.pyFormat.guide.thEffect">实际效果</th>
+                            <th data-i18n="dev.pyFormat.guide.thTip">注意事项</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr>
+                            <td data-i18n="dev.pyFormat.guide.row1Scene">格式化</td>
+                            <td data-i18n="dev.pyFormat.guide.row1Effect">逐行 trim，将原缩进宽度除以 4 并四舍五入，再输出相应数量的 4 空格层级。</td>
+                            <td data-i18n="dev.pyFormat.guide.row1Tip">它不会根据 if、def、class 等语法重新计算嵌套，也不会拆分行或调整空行。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="dev.pyFormat.guide.row2Scene">校验</td>
+                            <td data-i18n="dev.pyFormat.guide.row2Effect">结合 Lezer 错误节点、括号配对和首单词关键字拼写启发式检查。</td>
+                            <td data-i18n="dev.pyFormat.guide.row2Tip">可能漏报或误报；不检查名称解析、类型、导入、运行时异常或完整 PEP8 规则。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="dev.pyFormat.guide.row3Scene">压缩</td>
+                            <td data-i18n="dev.pyFormat.guide.row3Effect">删除所有空行和 trim 后以 # 开头的整行注释，再合并连续空行并去除首尾空白。</td>
+                            <td data-i18n="dev.pyFormat.guide.row3Tip">代码后的行内 # 注释、文档字符串和字符串中的 # 会保留。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="dev.pyFormat.guide.row4Scene">折叠与展开</td>
+                            <td data-i18n="dev.pyFormat.guide.row4Effect">成功格式化后启用 CodeMirror 全量折叠；压缩或编辑后状态会失效。</td>
+                            <td data-i18n="dev.pyFormat.guide.row4Tip">折叠只改变显示，不会删除或重排代码。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="dev.pyFormat.guide.row5Scene">示例、复制与清空</td>
+                            <td data-i18n="dev.pyFormat.guide.row5Effect">示例包含类、函数、异步代码和文档字符串，载入后自动格式化；复制整个编辑器内容。</td>
+                            <td data-i18n="dev.pyFormat.guide.row5Tip">不会上传代码，也不会执行示例中的 fetch、asyncio 或其他调用。</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="dev.pyFormat.guide.tipsTitle">使用建议</h4>
+                    <ul>
+                        <li data-i18n="dev.pyFormat.guide.tip1">先在项目副本中比较格式化差异；原有缩进不是 4 的倍数时，四舍五入可能改变视觉层级。</li>
+                        <li data-i18n="dev.pyFormat.guide.tip2">需要可靠语法判断时，用目标 Python 版本运行 py_compile 或项目测试；需要风格检查时使用 Ruff/flake8。</li>
+                        <li data-i18n="dev.pyFormat.guide.tip3">压缩整段脚本前保留注释和空行版本，尤其不要把它当作会安全处理所有字符串与编码的专用压缩器。</li>
+                    </ul>
+                    <h4 data-i18n="dev.pyFormat.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="dev.pyFormat.guide.mistake1">认为工具会自动修复 IndentationError 或按代码块重新缩进；它只按原行首空白换算。</li>
+                        <li data-i18n="dev.pyFormat.guide.mistake2">把校验结果称为 PEP8 检查或 Python 3 全语法保证；页面没有运行 CPython，也不执行完整规范检查。</li>
+                        <li data-i18n="dev.pyFormat.guide.mistake3">以为压缩会删除所有注释并保留合理空行；实际上只删整行 # 注释和空行，不处理行内注释。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header><h3 data-i18n="dev.pyFormat.guide.relatedTitle">相关开发工具</h3></header>
+                <div class="info-content">
+                    <p data-i18n="dev.pyFormat.guide.relatedIntro">继续整理 JavaScript、YAML，或对比代码文本差异。</p>
+                    <ul class="related-tools">
+                        <li><a href="/dev/js-format/" data-i18n="dev.pyFormat.guide.rel1">JavaScript 格式化</a></li>
+                        <li><a href="/dev/yaml/" data-i18n="dev.pyFormat.guide.rel2">YAML 格式化与 Properties 转换</a></li>
+                        <li><a href="/tool/diff/" data-i18n="dev.pyFormat.guide.rel3">文本差异对比</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="dev.pyFormat.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
+</div>
 
 
         <!-- Footer component container -->
@@ -309,7 +372,7 @@
     </main>
 
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
 </body>

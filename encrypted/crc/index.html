@@ -10,9 +10,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
     script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://*.googlesyndication.com https://*.doubleclick.net https://*.googleadservices.com https://*.adtrafficquality.google https://*.cloudflareinsights.com https://*.google.com; 
@@ -46,7 +46,7 @@
     <script src="/common/js/ads.js?v=dfd522d58c" async></script>
     <style>
         @import '/common/css/style.css?v=eba2470d7b';
-        @import '/common/css/utils.css?v=9a85e39f1f';
+        @import '/common/css/utils.css?v=31945d77ee';
         @import '/common/css/i18n.css?v=11aac644e3';
     </style>
     <link rel="stylesheet" href="style.css?v=291e9ac1a8">
@@ -140,8 +140,7 @@
                     <ul>
                         <li data-i18n="encrypted.crc.problem1">CRC（Cyclic Redundancy
                             Check）是一种常用的错误检测码，通过多项式除法生成固定长度的校验值，广泛用于网络通信、存储系统和文件校验。</li>
-                        <li data-i18n="encrypted.crc.problem2">本工具支持 CRC32 和 CRC16 两种常见变体，可计算 UTF-8 文本或 Hex
-                            字节流的校验值。</li>
+                        <li data-i18n="encrypted.crc.problem2">本工具支持 CRC-32（IEEE 802.3）和 CRC-16/CCITT-FALSE，可计算 UTF-8 文本或 Hex 字节，并同时显示 Hex 与十进制。它不提供文件上传或批量计算。</li>
                     </ul>
                     <h4 data-i18n="encrypted.crc.featuresTitle">核心功能</h4>
                     <ul>
@@ -162,8 +161,7 @@
                     <ul>
                         <li data-i18n="encrypted.crc.usageSelect"><strong>选择算法：</strong>CRC32 更常用，CRC16 适合短数据。
                         </li>
-                        <li data-i18n="encrypted.crc.usageInput"><strong>输入数据：</strong>选择 UTF-8 文本或 Hex 字节模式。
-                        </li>
+                        <li data-i18n="encrypted.crc.usageInput"><strong>输入数据：</strong>UTF-8 模式直接编码原文；Hex 模式会忽略空白，但必须为偶数长度且只含 0-9、A-F/a-f。无效 Hex 会提示错误，不再静默按 0 字节处理。</li>
                         <li data-i18n="encrypted.crc.usageCalculate"><strong>点击计算：</strong>查看 Hex 和十进制 CRC 值。
                         </li>
                     </ul>
@@ -186,8 +184,7 @@
                             CRC-32，用于检测传输错误。</li>
                         <li data-i18n="encrypted.crc.scenarioFileIntegrity"><strong>文件完整性：</strong>ZIP、PNG、GZIP 等格式使用
                             CRC-32 校验压缩包或图像数据在传输和存储中的完整性。</li>
-                        <li data-i18n="encrypted.crc.scenarioEmbedded"><strong>嵌入式系统：</strong>Modbus RTU、CAN 总线、蓝牙等协议常用
-                            CRC-16 对短数据帧进行快速校验。</li>
+                        <li data-i18n="encrypted.crc.scenarioEmbedded"><strong>嵌入式与通信协议：</strong>不同协议使用的 CRC 模型不同；本页 CRC16 仅对应 CCITT-FALSE。Modbus RTU 使用 CRC-16/MODBUS，CAN 和蓝牙的相关校验也不能一概套用此结果，应对照具体协议参数。</li>
                         <li data-i18n="encrypted.crc.scenarioFirmware"><strong>固件升级：</strong>设备在接收固件包时通过 CRC
                             校验确认数据未损坏，防止刷入错误固件。</li>
                     </ul>
@@ -239,6 +236,71 @@
                     </ul>
                 </div>
             </article>
+            <article class="info-details">
+                <header><h3 data-i18n="encrypted.crc.guide.scenarioTitle">适用场景：计算短文本或 Hex 字节的 CRC32/CRC16</h3></header>
+                <div class="info-content">
+                    <p data-i18n="encrypted.crc.guide.scenarioIntro">本页提供 CRC-32（IEEE 802.3 反射多项式）和 CRC-16/CCITT-FALSE 两种模型，可把 UTF-8 文本或 Hex 字节转换为校验值，同时显示固定宽度 Hex 和十进制结果。没有文件上传、批量行处理、预期值比对或多种 CRC 参数自定义。</p>
+                    <h4 data-i18n="encrypted.crc.guide.tableTitle">算法模型与输入规则</h4>
+                    <table class="info-table">
+                        <thead><tr>
+                            <th data-i18n="encrypted.crc.guide.thScene">项目</th>
+                            <th data-i18n="encrypted.crc.guide.thEffect">实际行为</th>
+                            <th data-i18n="encrypted.crc.guide.thTip">注意事项</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr>
+                            <td data-i18n="encrypted.crc.guide.row1Scene">CRC32</td>
+                            <td data-i18n="encrypted.crc.guide.row1Effect">多项式 0xEDB88320 的反射实现，初值/异或输出均为 0xFFFFFFFF</td>
+                            <td data-i18n="encrypted.crc.guide.row1Tip">结果为 8 位大写 Hex 和无符号十进制；与常见 zip CRC32 模型一致</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="encrypted.crc.guide.row2Scene">CRC16</td>
+                            <td data-i18n="encrypted.crc.guide.row2Effect">多项式 0x1021，初值 0xFFFF，不反射，结果不异或</td>
+                            <td data-i18n="encrypted.crc.guide.row2Tip">即 CRC-16/CCITT-FALSE；不是 Modbus RTU 使用的 CRC-16/MODBUS</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="encrypted.crc.guide.row3Scene">UTF-8 输入</td>
+                            <td data-i18n="encrypted.crc.guide.row3Effect">TextEncoder 将输入字符串编码为 UTF-8 字节</td>
+                            <td data-i18n="encrypted.crc.guide.row3Tip">空格、换行和不可见字符均参与计算；不会自动 trim</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="encrypted.crc.guide.row4Scene">Hex 输入</td>
+                            <td data-i18n="encrypted.crc.guide.row4Effect">忽略空白，要求偶数长度且仅含十六进制字符，再按字节解析</td>
+                            <td data-i18n="encrypted.crc.guide.row4Tip">严格校验可避免普通文本被 parseInt 静默转成错误字节</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="encrypted.crc.guide.row5Scene">输出与复制</td>
+                            <td data-i18n="encrypted.crc.guide.row5Effect">Hex 分别补足 8 位或 4 位，十进制不补零；可分别复制</td>
+                            <td data-i18n="encrypted.crc.guide.row5Tip">只计算当前一段输入，不提供文件摘要或与预期 CRC 的自动比对</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="encrypted.crc.guide.tipsTitle">确保结果可对接的建议</h4>
+                    <ul>
+                        <li data-i18n="encrypted.crc.guide.tip1"><strong>先确认 CRC 参数：</strong>宽度、多项式、初值、输入/输出反射、结果异或和字节序必须一致；都叫 CRC16 不代表数值相同。</li>
+                        <li data-i18n="encrypted.crc.guide.tip2"><strong>Hex 与文本不要混用：</strong>校验协议帧时选 Hex，并按通信约定输入连续字节；校验普通文字时选 UTF-8。</li>
+                        <li data-i18n="encrypted.crc.guide.tip3"><strong>传输前另行验证：</strong>CRC 只能发现部分意外错误，不能替代 SHA-256、HMAC 或数字签名，也不能防止攻击者重算校验值。</li>
+                    </ul>
+                    <h4 data-i18n="encrypted.crc.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="encrypted.crc.guide.mistake1"><strong>把 CRC16 当成所有协议的同一算法：</strong>Modbus、CAN、蓝牙等协议可能使用不同宽度、多项式或反射模型，不能直接套用 CCITT-FALSE。</li>
+                        <li data-i18n="encrypted.crc.guide.mistake2"><strong>以为能直接校验文件：</strong>页面没有文件读取控件；需要先取得文件的 Hex/字节，或使用文件哈希工具。</li>
+                        <li data-i18n="encrypted.crc.guide.mistake3"><strong>以为 CRC 通过就能证明数据可信：</strong>攻击者可修改内容并重新生成 CRC；它不是密码学完整性或来源认证机制。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header><h3 data-i18n="encrypted.crc.guide.relatedTitle">相关工具</h3></header>
+                <div class="info-content">
+                    <p data-i18n="encrypted.crc.guide.relatedIntro">需要密码学哈希、原始文件摘要或比较数据差异时：</p>
+                    <ul class="related-tools">
+                        <li><a href="/encrypted/sha/" data-i18n="encrypted.crc.guide.rel1">SHA 文本哈希</a></li>
+                        <li><a href="/encrypted/file-hash/" data-i18n="encrypted.crc.guide.rel2">文件哈希工具</a></li>
+                        <li><a href="/tool/diff/" data-i18n="encrypted.crc.guide.rel3">文本差异比较</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="encrypted.crc.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
         </div>
 
         <div id="footer-container">
@@ -259,9 +321,9 @@
     </main>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
-    <script src="script.js?v=d5dd05dba1" defer></script>
+    <script src="script.js?v=246b815dd1" defer></script>
 </body>
 
 </html>

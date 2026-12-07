@@ -11,9 +11,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
     script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://*.googlesyndication.com https://*.doubleclick.net https://*.googleadservices.com https://*.adtrafficquality.google https://*.cloudflareinsights.com https://*.google.com; 
@@ -48,7 +48,7 @@
     <script src="/common/js/ads.js?v=dfd522d58c" async></script>
     <style>
         @import '/common/css/style.css?v=eba2470d7b';
-        @import '/common/css/utils.css?v=9a85e39f1f';
+        @import '/common/css/utils.css?v=31945d77ee';
         @import '/common/css/i18n.css?v=11aac644e3';
     </style>
     <link rel="stylesheet" href="style.css?v=20d6d5cb70">
@@ -179,15 +179,13 @@
                     <ul>
                         <li data-i18n="encrypted.hmac.problem1">普通哈希（如
                             SHA-256）只能验证数据完整性，无法验证数据来源。攻击者可以在篡改数据后重新计算哈希。HMAC 通过引入共享密钥，同时实现完整性校验和身份认证。</li>
-                        <li data-i18n="encrypted.hmac.problem2">本工具支持 HMAC-SHA256/SHA384/SHA512
-                            三种常用算法，提供生成和校验两种模式，输出可选 Hex 或 Base64，适用于 API 请求签名、Webhook 验证等场景。</li>
+                        <li data-i18n="encrypted.hmac.problem2">支持 HMAC-SHA256/384/512，可对 UTF-8 文本密钥和消息生成 Hex/Base64 认证码，也可粘贴 Hex/Base64 进行校验。没有文件 HMAC、批量消息或 Hex/Base64 密钥解码。</li>
                     </ul>
                     <h4 data-i18n="encrypted.hmac.featuresTitle">核心功能</h4>
                     <ul>
                         <li data-i18n="encrypted.hmac.featureGenerate"><strong>HMAC
                                 生成：</strong>输入密钥和消息，一键生成消息认证码。</li>
-                        <li data-i18n="encrypted.hmac.featureVerify"><strong>HMAC 校验：</strong>输入待校验的
-                            HMAC，自动比对并提示是否匹配。</li>
+                        <li data-i18n="encrypted.hmac.featureVerify"><strong>HMAC 校验：</strong>对待校验值先尝试严格 Hex，再尝试 Base64；随后与重新生成的 Hex 字符串做大小写不敏感比较。该比较不是专门的恒定时间实现。</li>
                         <li data-i18n="encrypted.hmac.featureFormat"><strong>双格式输出：</strong>支持 Hex 和 Base64
                             两种常见编码。</li>
                         <li data-i18n="encrypted.hmac.featureSecurity">
@@ -270,8 +268,7 @@
                             引入了密钥——只有持有密钥的人才能计算和验证 MAC 值。普通哈希任何人都能重新计算。HMAC 同时提供完整性校验和身份认证。</li>
                         <li data-i18n="encrypted.hmac.noteFaq2"><strong>Q: HMAC 的密钥长度有要求吗？</strong>A:
                             没有严格限制，但建议密钥长度至少与哈希输出长度相同（如 HMAC-SHA256 建议至少 32 字节）。密钥过短时，可先用哈希函数派生。</li>
-                        <li data-i18n="encrypted.hmac.noteFaq3"><strong>Q: HMAC 能和 MD5 配合使用吗？</strong>A: 技术上可以，但 MD5
-                            的碰撞漏洞会影响 HMAC 的安全性。建议搭配 SHA-256 或更高算法。</li>
+                        <li data-i18n="encrypted.hmac.noteFaq3"><strong>Q: 能用于 Webhook 验签吗？</strong>A: 可以用于本地计算和排查，但生产环境必须在服务端使用原始请求体、正确密钥和时间戳/防重放策略验证。不要把 Webhook Secret 暴露在前端页面。</li>
                         <li data-i18n="encrypted.hmac.noteFaq4"><strong>Q: HMAC 是加密吗？</strong>A: 不是。HMAC
                             是消息认证码，不提供数据保密性——它只验证消息完整性和来源。如需保密，先用 AES 加密数据，再用 HMAC 认证。</li>
                     </ul>
@@ -298,6 +295,71 @@
                     </ul>
                 </div>
             </article>
+            <article class="info-details">
+                <header><h3 data-i18n="encrypted.hmac.guide.scenarioTitle">适用场景：为 UTF-8 文本生成和校验 HMAC-SHA256/384/512</h3></header>
+                <div class="info-content">
+                    <p data-i18n="encrypted.hmac.guide.scenarioIntro">本页通过 Web Crypto API 对文本密钥和文本消息计算 HMAC，生成结果可为 Hex 或 Base64。校验时可粘贴 Hex 或 Base64，工具会尝试解码并与重新计算的结果比较。密钥和消息均按 UTF-8 处理，没有文件模式、原始密钥 Hex/Base64 模式或恒定时间比较实现。</p>
+                    <h4 data-i18n="encrypted.hmac.guide.tableTitle">算法、编码与校验行为</h4>
+                    <table class="info-table">
+                        <thead><tr>
+                            <th data-i18n="encrypted.hmac.guide.thScene">项目</th>
+                            <th data-i18n="encrypted.hmac.guide.thEffect">实际行为</th>
+                            <th data-i18n="encrypted.hmac.guide.thTip">注意事项</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr>
+                            <td data-i18n="encrypted.hmac.guide.row1Scene">算法</td>
+                            <td data-i18n="encrypted.hmac.guide.row1Effect">HMAC-SHA256、SHA384、SHA512</td>
+                            <td data-i18n="encrypted.hmac.guide.row1Tip">输出 Hex 长度分别为 64、96、128；不支持 HMAC-SHA1 或其他哈希</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="encrypted.hmac.guide.row2Scene">密钥输入</td>
+                            <td data-i18n="encrypted.hmac.guide.row2Effect">输入框中的字符串直接作为 UTF-8 密钥字节</td>
+                            <td data-i18n="encrypted.hmac.guide.row2Tip">不会把 Hex/Base64 密钥解码为原始字节；空密钥被拒绝</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="encrypted.hmac.guide.row3Scene">消息输入</td>
+                            <td data-i18n="encrypted.hmac.guide.row3Effect">整个文本框按 UTF-8 编码，不做 trim</td>
+                            <td data-i18n="encrypted.hmac.guide.row3Tip">换行、空格和不可见字符都参与 MAC；空消息也被拒绝</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="encrypted.hmac.guide.row4Scene">生成输出</td>
+                            <td data-i18n="encrypted.hmac.guide.row4Effect">Hex 为小写；Base64 为标准字母表及 = 填充</td>
+                            <td data-i18n="encrypted.hmac.guide.row4Tip">复制当前生成结果；没有批量消息或文件 HMAC</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="encrypted.hmac.guide.row5Scene">校验输入</td>
+                            <td data-i18n="encrypted.hmac.guide.row5Effect">先尝试严格 Hex，再尝试 Base64；解码后比较 Hex 字符串</td>
+                            <td data-i18n="encrypted.hmac.guide.row5Tip">大小写不敏感；非法格式提示错误，不匹配则显示不一致</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="encrypted.hmac.guide.tipsTitle">用于 API 签名时的建议</h4>
+                    <ul>
+                        <li data-i18n="encrypted.hmac.guide.tip1"><strong>统一待签名字节：</strong>与服务端明确 HTTP 方法、路径、查询排序、时间戳、请求体和换行的拼接规则；JSON 字段顺序和空白变化会改变 HMAC。</li>
+                        <li data-i18n="encrypted.hmac.guide.tip2"><strong>使用高熵密钥并防重放：</strong>HMAC 密钥不应硬编码在前端；生产 API 还需时间戳、Nonce、过期窗口和 HTTPS。</li>
+                        <li data-i18n="encrypted.hmac.guide.tip3"><strong>按协议编码密钥和签名：</strong>若服务端把密钥按 Base64/Hex 解码，本页直接输入文本会得到不同结果；可先用编码工具还原字节并在支持原始密钥的实现中计算。</li>
+                    </ul>
+                    <h4 data-i18n="encrypted.hmac.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="encrypted.hmac.guide.mistake1"><strong>把 HMAC 当成普通哈希或加密：</strong>HMAC 需要共享密钥，提供完整性和来源认证，但不是加密，也不能从 MAC 还原消息。</li>
+                        <li data-i18n="encrypted.hmac.guide.mistake2"><strong>以为密钥支持 Hex/Base64 解码：</strong>只有待校验的 HMAC 支持这两种解码；生成页密钥始终是 UTF-8 文本。</li>
+                        <li data-i18n="encrypted.hmac.guide.mistake3"><strong>以为前端“校验通过”就能验证 Webhook：</strong>还必须使用正确密钥、原始请求体和防重放策略，并在服务端验证；浏览器调试不能替代服务端验签。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header><h3 data-i18n="encrypted.hmac.guide.relatedTitle">相关工具</h3></header>
+                <div class="info-content">
+                    <p data-i18n="encrypted.hmac.guide.relatedIntro">需要普通哈希、密码派生或 JWT HMAC 调试时：</p>
+                    <ul class="related-tools">
+                        <li><a href="/encrypted/sha/" data-i18n="encrypted.hmac.guide.rel1">SHA 文本哈希</a></li>
+                        <li><a href="/encrypted/pbkdf2/" data-i18n="encrypted.hmac.guide.rel2">PBKDF2 密钥派生</a></li>
+                        <li><a href="/encrypted/token/" data-i18n="encrypted.hmac.guide.rel3">JWT 签名调试</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="encrypted.hmac.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
         </div>
 
         <div id="footer-container">
@@ -318,9 +380,9 @@
     </main>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
-    <script src="script.js?v=05e461a76b" defer></script>
+    <script src="script.js?v=803cc8608a" defer></script>
 </body>
 
 </html>

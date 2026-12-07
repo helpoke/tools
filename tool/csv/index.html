@@ -11,9 +11,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -46,7 +46,7 @@
     <link rel="alternate" hreflang="x-default" href="https://helpoke.com/tool/csv/">
 
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <link rel="stylesheet" href="style.css?v=faa65ccc74">
     <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=ce6f72d6b4">
@@ -224,9 +224,8 @@
                 </header>
                 <div class="info-content">
                     <ul>
-                        <li data-i18n="tool.csv.notes.note1">排序列号从 0 开始计数；勾选“首行为表头”时，表头行固定在第一行不参与排序与去重。</li>
-                        <li data-i18n="tool.csv.notes.note2">数字列智能排序：纯数字内容按数值比较，其他按文本自然序比较；带单位的字符串（如
-                            “12kg”）会被视为文本。</li>
+                        <li data-i18n="tool.csv.notes.note1">排序列号从 0 开始；勾选“首行为表头”后，无论按哪一列排序，第一行都保留为表头且不参与排序、去重。未勾选时所有行都作为数据处理。</li>
+                        <li data-i18n="tool.csv.notes.note2">排序时，如果同一列的两个值都能被 parseFloat 解析为数字，就按解析出的数值比较，因此 12kg 与 13kg 会按 12、13 比较；否则使用区域设置和 natural numeric 文本排序。需要严格数值口径时，应先清理单位并核对结果。</li>
                         <li data-i18n="tool.csv.notes.note3">所有处理均在本地浏览器完成，关闭页面即清除数据；超大文件（数万行以上）建议先用表格软件拆分后再处理。</li>
                     </ul>
                 </div>
@@ -238,17 +237,81 @@
                 </header>
                 <div class="info-content">
                     <ul>
-                        <li data-i18n="tool.csv.scenarios.s1">前端联调：把接口字段表格转成 JSON 对象数组直接写进代码，纯数字自动转数值类型，省去逐个手改引号。</li>
+                        <li data-i18n="tool.csv.scenarios.s1">前端联调：可把表格转成 JSON。只有非空且 parseFloat 后再 String 能与原文本完全一致的值才转为数字；01、12.0、12kg 等仍保留字符串，重复表头还可能在对象中互相覆盖。</li>
                         <li data-i18n="tool.csv.scenarios.s2">技术写作：数据表一键转 Markdown 表格贴进 README、博客或
                             Wiki，对齐竖线与分隔行自动生成，不用手工排版。</li>
-                        <li data-i18n="tool.csv.scenarios.s3">邮件周报：从 Excel 复制单元格直接粘贴（Tab 分隔自动识别），转 HTML 表格粘进邮件正文，表格样式不丢。
-                        </li>
+                        <li data-i18n="tool.csv.scenarios.s3">邮件周报：可把表格转成 HTML 源码，但不会保留 Excel 的颜色、字体、合并单元格或列宽；粘贴到邮件客户端后的样式取决于客户端。</li>
                         <li data-i18n="tool.csv.scenarios.s4">数据清洗：先去除重复行、空行并按关键列排序，再导出 CSV/JSON 导入目标系统，避免脏数据进库。</li>
                         <li data-i18n="tool.csv.scenarios.s5">报表演示：把清洗好的表格粘进“数据转图表”工具，表格数据秒变柱状图/折线图，汇报材料一步到位。</li>
                     </ul>
                 </div>
             </article>
-        </div>
+                    <article class="info-details">
+                <header><h3 data-i18n="tool.csv.guide.scenarioTitle">适用场景：CSV/TSV 清洗与四种文本格式转换</h3></header>
+                <div class="info-content">
+                    <p data-i18n="tool.csv.guide.scenarioIntro">本工具把粘贴的分隔文本或 XLSX 首个工作表解析为二维数组，执行 trim、空行清理、列对齐、去重、排序和转置，再输出 JSON、CSV、Markdown 或 HTML。它不是完整 Excel 编辑器，也不做字段类型校验或数据库导入。</p>
+                    <h4 data-i18n="tool.csv.guide.tableTitle">处理顺序与格式细节</h4>
+                    <table class="info-table">
+                        <thead><tr>
+                            <th data-i18n="tool.csv.guide.thScene">项目</th>
+                            <th data-i18n="tool.csv.guide.thEffect">实际行为</th>
+                            <th data-i18n="tool.csv.guide.thTip">注意事项</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr>
+                            <td data-i18n="tool.csv.guide.row1Scene">分隔符识别</td>
+                            <td data-i18n="tool.csv.guide.row1Effect">自动模式统计前 10 行逗号、分号、Tab、竖线的出现次数</td>
+                            <td data-i18n="tool.csv.guide.row1Tip">字段内换行或引号中的复杂内容可能影响判断；识别错误时手动选择</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.csv.guide.row2Scene">清洗与列对齐</td>
+                            <td data-i18n="tool.csv.guide.row2Effect">先 trim、按需删除完全空行，再把所有行补齐到最大列数</td>
+                            <td data-i18n="tool.csv.guide.row2Tip">缺失尾列会变成空字符串；原始空值与缺失列在输出中可能看起来相同</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.csv.guide.row3Scene">去重与排序</td>
+                            <td data-i18n="tool.csv.guide.row3Effect">按完整行 JSON 序列去重；排序使用 parseFloat 数值优先，否则自然文本比较</td>
+                            <td data-i18n="tool.csv.guide.row3Tip">勾选表头时首行固定；带数字前缀的单位文本也可能按解析数值排序</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.csv.guide.row4Scene">JSON 类型</td>
+                            <td data-i18n="tool.csv.guide.row4Effect">表头模式生成对象数组，否则生成二维数组；仅规范化数字文本会转 Number</td>
+                            <td data-i18n="tool.csv.guide.row4Tip">重复或空表头会导致键覆盖；01、12.0、1e3 等仍可能是字符串</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.csv.guide.row5Scene">Markdown/HTML/下载</td>
+                            <td data-i18n="tool.csv.guide.row5Effect">Markdown 总把第一行当表头；HTML 仅在勾选表头时用 th；下载无 BOM 的 UTF-8 文本</td>
+                            <td data-i18n="tool.csv.guide.row5Tip">CSV 输出使用当前所选分隔符和 LF；大表格应先拆分，页面没有硬性行数上限提示</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="tool.csv.guide.tipsTitle">转换前后的核对建议</h4>
+                    <ul>
+                        <li data-i18n="tool.csv.guide.tip1">先确认表头、列数和前几行数据，再执行去重或转置；这些操作会改变后续 JSON 的对象结构。</li>
+                        <li data-i18n="tool.csv.guide.tip2">需要保留编号前导零、日期格式或长数字时，检查 JSON 是否把字段转成数值；必要时在源数据前加文本标记并由目标系统处理。</li>
+                        <li data-i18n="tool.csv.guide.tip3">导入业务系统前，用独立样本验证编码、空值、重复表头和字段内换行；本工具不判断数据是否满足业务约束。</li>
+                    </ul>
+                    <h4 data-i18n="tool.csv.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="tool.csv.guide.mistake1">以为自动分隔符识别总是正确：它只看前 10 行的候选字符频次，不会完整理解所有引号和跨行记录。</li>
+                        <li data-i18n="tool.csv.guide.mistake2">以为 JSON 中所有数字都会自动变数值：为避免改变 01、12.0 等文本，只有严格往返一致的数字形式才转换。</li>
+                        <li data-i18n="tool.csv.guide.mistake3">以为 Excel 的样式、合并单元格和多工作表会一起转换：XLSX 只读取首个工作表的值，输出也不包含样式或公式。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header><h3 data-i18n="tool.csv.guide.relatedTitle">相关工具</h3></header>
+                <div class="info-content">
+                    <p data-i18n="tool.csv.guide.relatedIntro">需要修复 CSV 编码、按维度汇总或生成数据库插入语句时：</p>
+                    <ul class="related-tools">
+                        <li><a href="/tool/csv-encoding/" data-i18n="tool.csv.guide.rel1">CSV 编码转换</a></li>
+                        <li><a href="/tool/csv-group/" data-i18n="tool.csv.guide.rel2">CSV 分组聚合</a></li>
+                        <li><a href="/tool/sql-insert/" data-i18n="tool.csv.guide.rel3">表格转 SQL INSERT</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="tool.csv.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
+</div>
 
         <!-- Footer component container -->
         <div id="footer-container">
@@ -269,10 +332,10 @@
     </main>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="/common/lib/jszip.min.js?v=f12f367798" defer></script>
-    <script src="script.js?v=f83b5933f1" defer></script>
+    <script src="script.js?v=f64d6596f4" defer></script>
 
 </body>
 

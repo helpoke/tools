@@ -11,9 +11,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -45,7 +45,7 @@
     <link rel="alternate" hreflang="x-default" href="https://helpoke.com/tool/flat-tree/">
 
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <link rel="stylesheet" href="style.css?v=c5a7543b43">
     <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=ce6f72d6b4">
@@ -213,9 +213,7 @@
                             id、父指向自己的自环、A→B→A
                             的父子环、父不存在的孤儿，逐条进入问题清单并给出行号与节点标识；环会被打断而非让页面栈溢出，孤儿可按选项提升为根，保证不丢数据。
                         </li>
-                        <li data-i18n="tool.flatTree.intro.core3">结果能直接用也能看：输出缩进可选 2 / 4 / 制表符 /
-                            紧凑单行，子节点排序支持原顺序、按 ID、按名称字段、按排序号字段，一键复制或下载 <code>.json</code>
-                            文件，统计条给出节点数、根数、最大深度与问题数。</li>
+                        <li data-i18n="tool.flatTree.intro.core3">结果可选择 2/4 空格、Tab 或紧凑输出；子节点可保持原序、按 ID、按名称候选字段或排序候选字段排列。可复制或下载 JSON，并显示节点数、根数、最大深度和问题数；问题清单最多保留前 200 条。</li>
                     </ul>
                 </div>
             </article>
@@ -264,8 +262,7 @@
                             <code>text</code> 与 <code>sort</code> / <code>order</code> / <code>weight</code> /
                             <code>rank</code> 中取第一个存在的字段；都没有时等同"保持原顺序"，清单不做提示。
                         </li>
-                        <li data-i18n="tool.flatTree.notes.note5">单次建议不超过 50000
-                            个节点、输入不超过 10MB；全部解析与转换在浏览器主线程同步完成，期间页面可能短暂停顿。本工具不记录任何输入，关闭页面即清除。</li>
+                        <li data-i18n="tool.flatTree.notes.note5">节点上限为 50,000，超过部分忽略；上传文件超过 10MB 会被拒绝，问题清单最多显示 200 条。解析和转换在主线程同步执行，建议先检查重复 ID、孤儿和环，再处理更大的数据。</li>
                     </ul>
                 </div>
             </article>
@@ -293,7 +290,72 @@
                     </ul>
                 </div>
             </article>
-        </div>
+                    <article class="info-details">
+                <header><h3 data-i18n="tool.flatTree.guide.scenarioTitle">适用场景：菜单、部门、分类的扁平与嵌套转换</h3></header>
+                <div class="info-content">
+                    <p data-i18n="tool.flatTree.guide.scenarioIntro">本工具支持 id/parentId 平铺数组与 children 嵌套树双向转换，可识别 JSON、JSONL 和对象内数组。字段名可修改，父级字段可保留或移除；遇到重复 ID、缺失父级和环时会记录问题，而不是静默生成残缺树。</p>
+                    <h4 data-i18n="tool.flatTree.guide.tableTitle">转换规则与边界</h4>
+                    <table class="info-table">
+                        <thead><tr>
+                            <th data-i18n="tool.flatTree.guide.thScene">项目</th>
+                            <th data-i18n="tool.flatTree.guide.thEffect">实际行为</th>
+                            <th data-i18n="tool.flatTree.guide.thTip">注意事项</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr>
+                            <td data-i18n="tool.flatTree.guide.row1Scene">输入格式</td>
+                            <td data-i18n="tool.flatTree.guide.row1Effect">可解析 JSON 数组、逐行 JSONL、单个对象或对象内的记录数组</td>
+                            <td data-i18n="tool.flatTree.guide.row1Tip">JSONL 每行应是完整对象；普通多行 JSON 不要误当 JSONL 逐行解析</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.flatTree.guide.row2Scene">ID 与父级比较</td>
+                            <td data-i18n="tool.flatTree.guide.row2Effect">ID 和父值转字符串后比较；null、undefined、空字符串、0 和 "0" 都按根节点处理</td>
+                            <td data-i18n="tool.flatTree.guide.row2Tip">若真实节点 ID 为 0，应先调整根值约定；数字 1 与字符串 "1" 会视为同一 ID</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.flatTree.guide.row3Scene">异常结构</td>
+                            <td data-i18n="tool.flatTree.guide.row3Effect">重复 ID 保留首个；缺父节点可提升为根或排除；自环和父子环会断开一条父边</td>
+                            <td data-i18n="tool.flatTree.guide.row3Tip">自动修复只保证转换可终止，不代表业务关系正确；应按问题清单回源修复</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.flatTree.guide.row4Scene">树转扁平</td>
+                            <td data-i18n="tool.flatTree.guide.row4Effect">深度优先遍历嵌套 children，补齐父 ID；输出保留父级字段，再按选项决定是否清理</td>
+                            <td data-i18n="tool.flatTree.guide.row4Tip">没有 children 的输入会按扁平记录处理；缺失 ID 的节点可能被跳过</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.flatTree.guide.row5Scene">排序与输出上限</td>
+                            <td data-i18n="tool.flatTree.guide.row5Effect">名称和排序号从候选字段中取第一个存在者；最多处理 5 万节点，文件限 10MB、问题显示 200 条</td>
+                            <td data-i18n="tool.flatTree.guide.row5Tip">排序值会先尝试数值比较，无法解析时使用 locale natural 文本排序；复杂混合值应先统一类型。</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="tool.flatTree.guide.tipsTitle">转换前后的建议</h4>
+                    <ul>
+                        <li data-i18n="tool.flatTree.guide.tip1">先用少量节点确认 id、parentId、children 字段名和根值约定，再粘贴完整数据。</li>
+                        <li data-i18n="tool.flatTree.guide.tip2">保留“孤儿提升为根”并检查问题清单，可避免缺父节点及其子树在无声无息中消失。</li>
+                        <li data-i18n="tool.flatTree.guide.tip3">把转换结果与源记录数、根节点数和最大层级交叉核对；用于生产前在测试环境验证渲染和权限过滤。</li>
+                    </ul>
+                    <h4 data-i18n="tool.flatTree.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="tool.flatTree.guide.mistake1">以为检测并断开环就修复了组织关系：工具只是让遍历能够结束，真正的父级仍需业务人员确认。</li>
+                        <li data-i18n="tool.flatTree.guide.mistake2">以为所有 0 都是有效父 ID：本工具把 0 和 "0" 视为根标记，若业务中存在 ID 0，应先改用其他根值。</li>
+                        <li data-i18n="tool.flatTree.guide.mistake3">以为问题清单为空就代表数据适合直接上线：清单不检查重名、权限、排序语义、循环外的业务规则或跨表引用。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header><h3 data-i18n="tool.flatTree.guide.relatedTitle">相关工具</h3></header>
+                <div class="info-content">
+                    <p data-i18n="tool.flatTree.guide.relatedIntro">需要格式化 JSON、整理文本或先清洗表格时：</p>
+                    <ul class="related-tools">
+                        <li><a href="/json/" data-i18n="tool.flatTree.guide.rel1">JSON 工具箱</a></li>
+                        <li><a href="/tool/lines/" data-i18n="tool.flatTree.guide.rel2">行处理工具</a></li>
+                        <li><a href="/tool/csv/" data-i18n="tool.flatTree.guide.rel3">CSV 数据转换</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="tool.flatTree.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
+</div>
 
         <!-- Footer component container -->
         <div id="footer-container">
@@ -314,7 +376,7 @@
     </main>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="script.js?v=882f07cc04" defer></script>
 

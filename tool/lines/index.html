@@ -11,9 +11,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -46,7 +46,7 @@
     <link rel="alternate" hreflang="x-default" href="https://helpoke.com/tool/lines/">
 
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <link rel="stylesheet" href="style.css?v=0242f6e705">
     <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=ce6f72d6b4">
@@ -192,8 +192,7 @@
                     <ul>
                         <li data-i18n="tool.lines.intro.problem1">
                             一份名单要按行去重、一列名字要排序、抓下来的文本要加行号、给每行代码补上引号逗号——这些零散需求手写脚本麻烦、用编辑器又要点好几下，本工具一站式解决。</li>
-                        <li data-i18n="tool.lines.intro.problem2">
-                            所有操作以"行"为单位组合执行：先去空行去空格、再去重、再排序或翻转、最后加行号与前后缀，顺序合理、结果可预期。</li>
+                        <li data-i18n="tool.lines.intro.problem2">操作以“行”为单位按固定顺序执行：先去首尾空格、去空行和精确去重，再做大小写转换、排序/翻转/随机打乱，最后加行号和前后缀。界面没有“实时自动处理”，需要点击“处理”生成结果。</li>
                         <li data-i18n="tool.lines.intro.problem3">处理全在浏览器本地完成，文本不会上传到任何服务器，可用 F12 的 Network 面板验证。</li>
                     </ul>
                     <h4 data-i18n="tool.lines.intro.coreTitle">核心功能</h4>
@@ -228,8 +227,7 @@
                     <ul>
                         <li data-i18n="tool.lines.notes.note1">操作有固定先后顺序：去空格 → 去空行 → 去重 → 大小写 → 排序/翻转/打乱 → 加行号 →
                             前后缀；不同顺序会得到不同结果，可按需要分两次处理。</li>
-                        <li data-i18n="tool.lines.notes.note2">去重按处理前的行内容精确匹配（区分大小写，除非先做了大小写转换）；数字排序取每行首个数字，无数字的行排在末尾。
-                        </li>
+                        <li data-i18n="tool.lines.notes.note2">去重在大小写转换之前执行，按 trim 后的整行精确匹配并保留首次出现；只有先选择大小写转换，后续排序才使用转换后的文本。数字排序提取每行首个匹配的数字，无法提取数字的行排在末尾，并非只比较纯数字行。</li>
                         <li data-i18n="tool.lines.notes.note3">随机打乱每次结果不同且不保证稳定；超大文本（数十万行）建议分批处理，以免浏览器卡顿。</li>
                     </ul>
                 </div>
@@ -249,7 +247,72 @@
                     </ul>
                 </div>
             </article>
-        </div>
+                    <article class="info-details">
+                <header><h3 data-i18n="tool.lines.guide.scenarioTitle">适用场景：名单去重、排序、编号与逐行加符号</h3></header>
+                <div class="info-content">
+                    <p data-i18n="tool.lines.guide.scenarioIntro">本工具把文本按换行拆成行，提供清理、精确去重、文本/数字/长度排序、翻转、随机打乱、大小写、行号及统一前后缀。可粘贴文本或载入部分表格文件，最终复制或下载处理后的文本；它不是正则批量替换器，也不保留 Excel 单元格格式。</p>
+                    <h4 data-i18n="tool.lines.guide.tableTitle">处理顺序与统计口径</h4>
+                    <table class="info-table">
+                        <thead><tr>
+                            <th data-i18n="tool.lines.guide.thScene">项目</th>
+                            <th data-i18n="tool.lines.guide.thEffect">实际行为</th>
+                            <th data-i18n="tool.lines.guide.thTip">注意事项</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr>
+                            <td data-i18n="tool.lines.guide.row1Scene">输入与换行</td>
+                            <td data-i18n="tool.lines.guide.row1Effect">按 \n 拆行并移除行尾 \r；空行判断针对 trim 后的内容</td>
+                            <td data-i18n="tool.lines.guide.row1Tip">字段内换行的 CSV/日志记录会被当成多行；复杂表格先使用 CSV 专用工具</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.lines.guide.row2Scene">清理与去重</td>
+                            <td data-i18n="tool.lines.guide.row2Effect">先 trim，再按需删除空行和完全相同的行；去重区分大小写并保留首次出现</td>
+                            <td data-i18n="tool.lines.guide.row2Tip">没有“忽略大小写/全半角”选项；需要归一化时先转大小写或另行清洗</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.lines.guide.row3Scene">排序与打乱</td>
+                            <td data-i18n="tool.lines.guide.row3Effect">支持 locale 文本、首个数字、字符串长度、逆序和 Fisher–Yates 随机打乱</td>
+                            <td data-i18n="tool.lines.guide.row3Tip">数字和长度排序的并列值保持原顺序；翻转与随机打乱会改变之前的排序</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.lines.guide.row4Scene">编号与前后缀</td>
+                            <td data-i18n="tool.lines.guide.row4Effect">在排序和大小写处理后添加 1.、1、001、1) 等编号，再添加统一前后缀</td>
+                            <td data-i18n="tool.lines.guide.row4Tip">空结果不会生成行号；前后缀逐字添加，不支持按行递增变量或条件模板</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.lines.guide.row5Scene">文件与统计</td>
+                            <td data-i18n="tool.lines.guide.row5Effect">支持 .xlsx/.csv/.txt；XLSX 通过 SheetJS 读取首个工作表并转 CSV 文本；统计按当前文本计算</td>
+                            <td data-i18n="tool.lines.guide.row5Tip">XLSX 的多工作表、公式和样式不保留；CSV 中的逗号和引号也会进入每一行</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="tool.lines.guide.tipsTitle">避免误处理的建议</h4>
+                    <ul>
+                        <li data-i18n="tool.lines.guide.tip1">先复制一份原始数据，再用小样本确认 trim、大小写和去重顺序，尤其是大小写混合的邮箱或编码。</li>
+                        <li data-i18n="tool.lines.guide.tip2">给代码或 CSV 行加引号、逗号前，先确认字段内部是否已有引号或逗号；本工具不会做 CSV/JavaScript 语法转义。</li>
+                        <li data-i18n="tool.lines.guide.tip3">处理完成后核对原文/结果行数和“移除”数量；下载前检查行号、前后缀和换行是否符合目标系统要求。</li>
+                    </ul>
+                    <h4 data-i18n="tool.lines.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="tool.lines.guide.mistake1">以为去重会忽略大小写或全半角：重复判定是精确字符串比较，“ABC”和“abc”默认是两行。</li>
+                        <li data-i18n="tool.lines.guide.mistake2">以为数字排序会比较整行数值：它只取每行首个数字，订单号前缀或日期中的数字可能决定顺序。</li>
+                        <li data-i18n="tool.lines.guide.mistake3">以为上传 Excel 后仍会得到 Excel：输出是纯文本/CSV 形式，不保留单元格类型、公式、多个工作表或样式。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header><h3 data-i18n="tool.lines.guide.relatedTitle">相关工具</h3></header>
+                <div class="info-content">
+                    <p data-i18n="tool.lines.guide.relatedIntro">需要查找重复文件、做更复杂文本替换或转换表格时：</p>
+                    <ul class="related-tools">
+                        <li><a href="/tool/duplicate-finder/" data-i18n="tool.lines.guide.rel1">重复文件查找</a></li>
+                        <li><a href="/tool/text-transform/" data-i18n="tool.lines.guide.rel2">文本处理工具</a></li>
+                        <li><a href="/tool/csv/" data-i18n="tool.lines.guide.rel3">CSV 数据转换</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="tool.lines.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
+</div>
 
         <!-- Footer component container -->
         <div id="footer-container">
@@ -270,7 +333,7 @@
     </main>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="/common/lib/jszip.min.js?v=f12f367798" defer></script>
     <script src="script.js?v=3d65ea8876" defer></script>

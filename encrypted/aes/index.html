@@ -11,9 +11,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -50,7 +50,7 @@
     <script src="/common/js/ads.js?v=dfd522d58c" async></script>
     <style>
         @import '/common/css/style.css?v=eba2470d7b';
-        @import '/common/css/utils.css?v=9a85e39f1f';
+        @import '/common/css/utils.css?v=31945d77ee';
         @import '/common/css/i18n.css?v=11aac644e3';
     </style>
     <link rel="stylesheet" href="style.css?v=2d211825d4">
@@ -97,8 +97,7 @@
                 查看详细使用文档与 FAQ</a>
             <a href="javascript:void(0)" id="back-home-link" data-i18n-title="common.buttons.backHomeTitle"
                 data-i18n="common.buttons.backHome"><i class="fas fa-home"></i> 返回首页</a>
-            <p data-i18n="encrypted.aes.intro">在线 AES 对称加解密工具，支持 CBC、CTR、GCM 多种模式与 128/192/256 位密钥，Base64 或 Hex
-                输出，纯前端本地处理</p>
+            <p data-i18n="encrypted.aes.intro">AES-128/192/256 文本加解密工具，支持 CBC、CTR、GCM，Base64/Hex 输出及自动 IV/Nonce 前置；文本密码为单次 SHA-256 派生</p>
             <p class="description" data-i18n="common.privacyNote">
                 *（<b><em>所有处理完全在您本地浏览器中完成，本站绝不收集、不存储、不传播、不上传您的任何数据文件</em></b>）</p>
         </section>
@@ -216,10 +215,8 @@
                         <li data-i18n="encrypted.aes.problem1">AES（Advanced Encryption
                             Standard，高级加密标准）是目前全球最广泛使用的对称加密算法——速度快、安全性高、软硬件支持广泛。从 HTTPS、Wi-Fi
                             WPA2/3、磁盘加密到密码管理器，AES 都是核心算法。</li>
-                        <li data-i18n="encrypted.aes.problem2">本工具提供在线 AES 加密和解密功能，支持 CBC、CTR、GCM 三种常用模式，支持
-                            128/192/256 位三种密钥长度。加密时自动生成随机 IV/Nonce 并附加到密文前，解密时自动提取，无需手动管理 IV。</li>
-                        <li data-i18n="encrypted.aes.problem3">所有加密运算使用浏览器原生 Web Crypto API
-                            执行——这是密码学安全的实现方式，性能接近系统级加密库。密钥和明文都不会上传到服务器，完全在本地完成。</li>
+                        <li data-i18n="encrypted.aes.problem2">支持 AES-CBC、AES-CTR、AES-GCM 和 128/192/256 位密钥。文本密码经一次 SHA-256 后截断；Hex/Base64 密钥要求精确字节长度。没有 PBKDF2、随机盐或 OpenSSL 兼容的 Salted__ 格式。</li>
+                        <li data-i18n="encrypted.aes.problem3">加密结果将 IV/Nonce 前置在密文前，再统一编码为 Base64 或 Hex。CBC 的 IV 为 16 字节，CTR counter 为 16 字节且 length=64，GCM Nonce 为 12 字节、标签为 128 位。解密按相同结构读取。</li>
                     </ul>
                     <h4 data-i18n="encrypted.aes.formatTitle">加密模式说明</h4>
                     <ul>
@@ -236,18 +233,14 @@
                     </ul>
                     <h4 data-i18n="encrypted.aes.featuresTitle">核心功能</h4>
                     <ul>
-                        <li data-i18n="encrypted.aes.featureOnline">
-                            <strong>双向加解密：</strong>输入明文点击加密得到密文，输入密文点击解密还原明文，一键切换。
-                        </li>
+                        <li data-i18n="encrypted.aes.featureOnline"><strong>Web Crypto 加密：</strong>使用浏览器 crypto.subtle，支持 CBC、CTR、GCM；不是 CryptoJS，也没有 ECB、CFB、OFB 或文件分块加密。</li>
                         <li data-i18n="encrypted.aes.featureModes"><strong>多模式支持：</strong>CBC、CTR、GCM
                             三种模式覆盖绝大多数开发和安全场景。</li>
                         <li data-i18n="encrypted.aes.featureKey"><strong>灵活密钥输入：</strong>支持文本密码（自动派生）、Hex、Base64
                             三种密钥形式，并可一键生成随机密钥。</li>
                         <li data-i18n="encrypted.aes.featureFormat"><strong>双输出格式：</strong>结果可选 Base64 或 Hex
                             编码，方便在不同系统和协议间使用。</li>
-                        <li data-i18n="encrypted.aes.featureSecurity">
-                            <strong>本地处理：</strong>所有运算在浏览器本地完成，密钥、明文、密文均不上传服务器。
-                        </li>
+                        <li data-i18n="encrypted.aes.featureSecurity"><strong>本地处理与安全边界：</strong>明文和密钥不会主动上传，但单次 SHA-256 不等于 PBKDF2；CBC/CTR 也不提供认证加密。重要数据应使用成熟协议和经过审计的实现。</li>
                     </ul>
                 </div>
             </article>
@@ -326,15 +319,83 @@
                     </ul>
                     <h4 data-i18n="encrypted.aes.notesFaqTitle">常见问题</h4>
                     <ul>
-                        <li data-i18n="encrypted.aes.noteFaq1"><strong>Q: AES 是对称加密还是非对称加密？</strong>A: AES
-                            是对称加密——加密和解密使用同一个密钥。适合加密大量数据；密钥分发问题可结合 RSA 等非对称算法解决。</li>
-                        <li data-i18n="encrypted.aes.noteFaq2"><strong>Q: 解密失败怎么办？</strong>A:
-                            检查密钥、密钥长度、加密模式、输出格式是否与加密时完全一致。任何一个参数不同都会导致解密失败。</li>
-                        <li data-i18n="encrypted.aes.noteFaq3"><strong>Q: 256 位密钥比 128 位慢很多吗？</strong>A: 在现代 CPU
-                            上差别很小。Web Crypto API 对三种密钥长度都有良好优化，一般无需为性能牺牲安全性。</li>
+                        <li data-i18n="encrypted.aes.noteFaq1"><strong>Q: 为什么其他 AES 工具无法解密？</strong>A: 需逐项核对模式、密钥长度、密钥编码/派生、IV 位置、Base64/Hex、UTF-8 和 GCM 标签长度。本页不是 OpenSSL 命令行的 Salted__ 默认格式。</li>
+                        <li data-i18n="encrypted.aes.noteFaq2"><strong>Q: 忘记密钥能恢复吗？</strong>A: 不能。AES 解密需要同一密钥和正确的 IV/Nonce、模式及编码；本页没有后门或密钥恢复功能。</li>
+                        <li data-i18n="encrypted.aes.noteFaq3"><strong>Q: AES-256 是否绝对安全？</strong>A: 不是。算法强度不等于整个系统安全；弱口令派生、Nonce 重复、未认证密文、密钥泄露和错误协议都可能造成风险。</li>
                         <li data-i18n="encrypted.aes.noteFaq4"><strong>Q: 可以加密文件吗？</strong>A:
                             当前版本专注于文本加解密。如需加密文件，可先将文件转为 Base64 再加密，解密后再转回文件。</li>
                     </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="encrypted.aes.guide.scenarioTitle">适用场景：用已知密钥在浏览器中加解密短文本</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="encrypted.aes.guide.scenarioIntro">本页使用 Web Crypto API 提供 AES-CBC、AES-CTR、AES-GCM，以及 128/192/256 位密钥。输入和输出均按 UTF-8 文本处理，密文以 Base64 或 Hex 显示，IV/Nonce 直接前置在密文字节中。文本密码只经一次 SHA-256 并截断到所需长度，没有盐、PBKDF2 或 Argon2 拉伸。</p>
+                    <h4 data-i18n="encrypted.aes.guide.tableTitle">模式、密钥与密文结构</h4>
+                    <table class="info-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="encrypted.aes.guide.thScene">项目</th>
+                                <th data-i18n="encrypted.aes.guide.thEffect">实际行为</th>
+                                <th data-i18n="encrypted.aes.guide.thTip">注意事项</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td data-i18n="encrypted.aes.guide.row1Scene">加密模式</td>
+                            <td data-i18n="encrypted.aes.guide.row1Effect">CBC 使用 16 字节 IV；CTR 使用 16 字节 counter，length=64；GCM 使用 12 字节 Nonce 和 128 位认证标签</td>
+                            <td data-i18n="encrypted.aes.guide.row1Tip">CTR 不提供完整性认证；CBC 也没有内置认证；需要防篡改时优先 GCM</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="encrypted.aes.guide.row2Scene">文本密钥</td>
+                            <td data-i18n="encrypted.aes.guide.row2Effect">对密码的 UTF-8 字节做 SHA-256，再取前 16/24/32 字节</td>
+                            <td data-i18n="encrypted.aes.guide.row2Tip">相同密码和模式会派生出相同密钥；没有随机盐和迭代次数，易被字典攻击</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="encrypted.aes.guide.row3Scene">Hex/Base64 密钥</td>
+                            <td data-i18n="encrypted.aes.guide.row3Effect">严格按所选密钥类型解码，字节长度必须等于密钥位数除以 8</td>
+                            <td data-i18n="encrypted.aes.guide.row3Tip">例如 AES-256 需要 32 字节：64 个 Hex 字符或 44 字符左右的 Base64；不要把密码直接粘贴到 Hex 类型</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="encrypted.aes.guide.row4Scene">IV/Nonce</td>
+                            <td data-i18n="encrypted.aes.guide.row4Effect">留空时用 crypto.getRandomValues 生成；也可输入 Hex 或 Base64</td>
+                            <td data-i18n="encrypted.aes.guide.row4Tip">加密时应随机且不可重复；解密时会忽略手填 IV，因为算法从密文开头读取</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="encrypted.aes.guide.row5Scene">输出与解密</td>
+                            <td data-i18n="encrypted.aes.guide.row5Effect">输出为 IV/Nonce + 密文（GCM 含标签）的 Base64/Hex；解密按输出格式整体解码</td>
+                            <td data-i18n="encrypted.aes.guide.row5Tip">不是 OpenSSL Salted__ 格式，也不兼容未做同样 IV 前置和密钥派生的其他工具</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="encrypted.aes.guide.tipsTitle">更安全的使用方式</h4>
+                    <ul>
+                        <li data-i18n="encrypted.aes.guide.tip1"><strong>使用随机原始密钥：</strong>点击随机密钥或输入高熵 Hex/Base64 密钥，避免把短文本密码经单次 SHA-256 后直接当作长期密钥。</li>
+                        <li data-i18n="encrypted.aes.guide.tip2"><strong>每条消息使用新 IV/Nonce：</strong>GCM 的 Nonce 尤其不能在同一密钥下重复；本页自动随机生成，手动指定时也应遵守该要求。</li>
+                        <li data-i18n="encrypted.aes.guide.tip3"><strong>另行验证互通格式：</strong>若要与后端交换密文，必须约定密钥编码、派生方式、IV 前缀、字符编码、模式和标签长度；不能只选择同一个“AES-256”。</li>
+                    </ul>
+                    <h4 data-i18n="encrypted.aes.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="encrypted.aes.guide.mistake1"><strong>以为文本密码经过 PBKDF2：</strong>当前只有一次 SHA-256 后截断，没有盐和迭代；不要把它描述成银行级口令加密或慢哈希。</li>
+                        <li data-i18n="encrypted.aes.guide.mistake2"><strong>以为解密会使用输入框中的 IV：</strong>doDecrypt 从密文数据前截取 IV/Nonce；手动 IV 输入只参与加密。</li>
+                        <li data-i18n="encrypted.aes.guide.mistake3"><strong>以为 AES-256 自动保证安全：</strong>模式、随机数、密钥管理、完整性和协议设计同样重要；CBC/CTR 未认证密文可能被篡改，GCM 也需要正确的 Nonce 管理。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="encrypted.aes.guide.relatedTitle">相关工具</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="encrypted.aes.guide.relatedIntro">需要哈希、专用口令派生或非对称密钥时：</p>
+                    <ul class="related-tools">
+                        <li><a href="/encrypted/sha/" data-i18n="encrypted.aes.guide.rel1">SHA 文本哈希</a></li>
+                        <li><a href="/encrypted/pbkdf2/" data-i18n="encrypted.aes.guide.rel2">PBKDF2 密钥派生</a></li>
+                        <li><a href="/encrypted/rsa/" data-i18n="encrypted.aes.guide.rel3">RSA 密钥生成</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="encrypted.aes.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
                 </div>
             </article>
         </div>
@@ -359,7 +420,7 @@
 
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="script.js?v=a194abbdb6" defer></script>
 </body>

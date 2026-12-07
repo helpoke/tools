@@ -10,9 +10,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -44,7 +44,7 @@
 
     <link rel="stylesheet" href="style.css?v=12fcdd1e8c">
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=ce6f72d6b4">
     <script src="/common/js/i18n/i18n.js?v=b42b7d305f" defer></script>
@@ -126,11 +126,12 @@
             <div class="preview-section">
                 <div id="previewContainer" class="preview-container">
                     <div id="pdfPreview" class="pdf-preview"></div>
-                    <file id="previewImage" class="preview-image" alt="预览区域">
+                    <div id="previewImage" class="preview-image" role="img" aria-label="预览区域">
                         <div id="watermarkContainer" class="watermark-container">
                             <div id="singleWatermark" class="watermark single-watermark" draggable="true"
                                 data-i18n="docu.watermark.singleWatermark">水印文字</div>
                         </div>
+                    </div>
                 </div>
             </div>
 
@@ -232,11 +233,9 @@
                 <div class="info-content">
                     <h4 data-i18n="docu.watermark.usageUploadTitle">上传文档</h4>
                     <ul>
-                        <li data-i18n="docu.watermark.usageSelectFile"><strong>选择文件：</strong>点击上传区域选择 PDF 文件——支持 PDF
-                            和 Word 格式。</li>
+                        <li data-i18n="docu.watermark.usageSelectFile"><strong>选择文件：</strong>点击上传区域选择本地 PDF，文件最大 200MB。当前上传逻辑只启用 .pdf；.docx 分支已停用，不支持 Word 导入或自动转换。</li>
                         <li data-i18n="docu.watermark.usageFileLimit"><strong>自动解析：</strong>文件上传后自动解析并渲染预览。</li>
-                        <li data-i18n="docu.watermark.usageWordDoc"><strong>Word 支持：</strong>Word 文件自动转换后处理——水印效果与
-                            PDF 一致。</li>
+                        <li data-i18n="docu.watermark.usageWordDoc"><strong>Word 文件：</strong>当前不能直接添加 Word 水印。请先用文字处理软件将 .docx 导出为 PDF，再上传生成的 PDF；页面中的 Word 处理代码不是可用入口。</li>
                         <li data-i18n="docu.watermark.usageAutoPreview"><strong>预览加载：</strong>逐页渲染预览——可以在预览中查看水印效果。
                         </li>
                     </ul>
@@ -302,9 +301,7 @@
                         <li data-i18n="docu.watermark.noteProcess2">
                             <strong>批量处理：</strong>水印自动应用到所有页面——不支持只对部分页面添加水印。
                         </li>
-                        <li data-i18n="docu.watermark.noteProcess3">
-                            <strong>排版影响：</strong>水印不影响原始文字的可选中和可复制性——水印是独立的图像层。
-                        </li>
+                        <li data-i18n="docu.watermark.noteProcess3"><strong>文字层会丢失：</strong>下载时每一页都先渲染到画布并绘制水印，再以 JPEG 质量 0.9 重建 PDF。因此原正文通常无法继续选中、复制或搜索，而不是保留独立文字层。</li>
                     </ul>
                     <h4 data-i18n="docu.watermark.notesFormatTitle">格式说明</h4>
                     <ul>
@@ -345,7 +342,72 @@
                     </ul>
                 </div>
             </article>
-        </div>
+                    <article class="info-details">
+                <header><h3 data-i18n="docu.watermark.guide.scenarioTitle">为全部 PDF 页面添加文字水印</h3></header>
+                <div class="info-content">
+                    <p data-i18n="docu.watermark.guide.scenarioIntro">适合给内部资料、草稿或预览副本添加归属、状态和提示文字。可平铺或放置单个水印，但会处理全部页面，并通过整页图像重建输出；它不是防删除的版权保护或数字签名。</p>
+                    <h4 data-i18n="docu.watermark.guide.tableTitle">水印样式、页面范围与输出</h4>
+                    <table class="info-table">
+                        <thead><tr>
+                            <th data-i18n="docu.watermark.guide.thScene">场景</th>
+                            <th data-i18n="docu.watermark.guide.thEffect">实际效果</th>
+                            <th data-i18n="docu.watermark.guide.thTip">操作建议</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr>
+                            <td data-i18n="docu.watermark.guide.row1Scene">平铺水印</td>
+                            <td data-i18n="docu.watermark.guide.row1Effect">按文字宽度、字号和间距计算网格，固定以 -15° 绘制；间距范围 10–200，步进 10。</td>
+                            <td data-i18n="docu.watermark.guide.row1Tip">文字过长或字号过大时减少文字、调整间距，并检查边缘是否过密。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="docu.watermark.guide.row2Scene">单个水印与拖动</td>
+                            <td data-i18n="docu.watermark.guide.row2Effect">可选择居中、四角、四边居中等固定位置，或选择自定义位置后在预览中拖动；平铺以外不重复绘制。</td>
+                            <td data-i18n="docu.watermark.guide.row2Tip">位置按页面百分比记录，导出时映射回各页；横竖版混排时逐页检查。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="docu.watermark.guide.row3Scene">文字、颜色、大小与透明度</td>
+                            <td data-i18n="docu.watermark.guide.row3Effect">文字最多 50 个字符；字号 10–100px，颜色可取色，面板透明度 0–1、步进 0.1，内部还会乘以 0.6。</td>
+                            <td data-i18n="docu.watermark.guide.row3Tip">透明度为 0 时基本不可见；中文显示依赖浏览器字体回退，导出前检查缺字。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="docu.watermark.guide.row4Scene">应用范围与预览</td>
+                            <td data-i18n="docu.watermark.guide.row4Effect">没有页码选择，导出时遍历 PDF 全部页面；预览只渲染前 2 页，其余页面需在下载后的 PDF 中检查。</td>
+                            <td data-i18n="docu.watermark.guide.row4Tip">只需部分页加水印时，先拆分或提取页面，处理后再合并。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="docu.watermark.guide.row5Scene">输出、限制与下载</td>
+                            <td data-i18n="docu.watermark.guide.row5Effect">仅接受 PDF，最大 200MB，无固定页数上限；每页按 1.8 倍渲染并以 JPEG 0.9 写入新 PDF，文件名以 helpoke- 加原文件名保存。</td>
+                            <td data-i18n="docu.watermark.guide.row5Tip">输出会失去文本层并可能增大；高分辨率、多页文档耗时且占内存，请保留原件。</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="docu.watermark.guide.tipsTitle">兼顾可读性与标识</h4>
+                    <ul>
+                        <li data-i18n="docu.watermark.guide.tip1">浅灰、较低透明度和适中字号通常比大面积深色平铺更适合阅读；先检查正文和表格是否被遮挡。</li>
+                        <li data-i18n="docu.watermark.guide.tip2">水印会直接画进页面图像，不是独立可编辑图层；若后续要改文字或位置，请回到原 PDF 重新生成。</li>
+                        <li data-i18n="docu.watermark.guide.tip3">本地处理不会上传文件，但水印不能证明版权、身份或文档未被篡改；敏感文件仍需控制原件和访问权限。</li>
+                    </ul>
+                    <h4 data-i18n="docu.watermark.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="docu.watermark.guide.mistake1">以为支持 Word：当前 .docx 上传分支已注释停用，需先自行转换为 PDF。</li>
+                        <li data-i18n="docu.watermark.guide.mistake2">以为可只给指定页加水印：当前没有页码范围，所有页面都会添加；预览也只显示前 2 页。</li>
+                        <li data-i18n="docu.watermark.guide.mistake3">以为原正文仍可选中复制：整页渲染并转成 JPEG 后，文本层通常已经丢失。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header><h3 data-i18n="docu.watermark.guide.relatedTitle">签署与整理 PDF</h3></header>
+                <div class="info-content">
+                    <p data-i18n="docu.watermark.guide.relatedIntro">可配合以下现有工具完成后续处理。</p>
+                    <ul class="related-tools">
+                        <li><a href="/docu/signature/" data-i18n="docu.watermark.guide.rel1">添加视觉签名</a></li>
+                        <li><a href="/docu/blurr/" data-i18n="docu.watermark.guide.rel2">整页模糊敏感信息</a></li>
+                        <li><a href="/docu/compress/" data-i18n="docu.watermark.guide.rel3">压缩 PDF 体积</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="docu.watermark.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
+</div>
 
 
         <!-- Footer component container -->
@@ -367,7 +429,7 @@
     </main>
 
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="script.js?v=1f1d154766" defer></script>

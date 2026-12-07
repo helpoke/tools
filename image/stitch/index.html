@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -24,7 +24,7 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
     <title>图片拼接工具 - 在线免费合并图片</title>
     <meta property="og:title" content="图片拼接工具 - 在线免费合并图片">
@@ -44,7 +44,7 @@
     <link rel="alternate" hreflang="x-default" href="https://helpoke.com/image/stitch/">
 
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <link rel="stylesheet" href="styles.css?v=42148598bf">
     <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=ce6f72d6b4">
@@ -348,34 +348,23 @@
                         <li data-i18n="image.stitch.problem1">
                             聊天记录截图需要拼成长图方便分享、电商产品多角度图需要拼成一张方便展示、教程步骤图需要纵向排列方便阅读——在这些场景中，一张长图比多张散图更实用、更易传播。但手机自带的拼接功能往往只支持
                             2-3 张图，且有尺寸限制。</li>
-                        <li data-i18n="image.stitch.problem2">
-                            本工具支持无限数量的图片拼接——纵向拼接（上下排列）和横向拼接（左右排列）两种模式。可设置间距（0-100px）、背景颜色、圆角大小。所有操作在浏览器中完成，支持高分辨率输出。
-                        </li>
+                        <li data-i18n="image.stitch.problem2">本工具最多拼接 10 张图片，支持纵向（上下排列）和横向（左右排列）两种模式，可设置 0~50px 间距、背景颜色、是否保持宽高比以及是否统一尺寸。没有圆角设置；结果在浏览器本地合成为 PNG。</li>
                         <li data-i18n="image.stitch.problem3">
                             拖拽排序功能让你随时调整图片顺序——上传后如果不满意排列顺序，直接拖动缩略图调整。预览区域实时更新拼接效果，确认满意后一键下载高清长图。</li>
                     </ul>
                     <h4 data-i18n="image.stitch.formatTitle">拼接模式与参数</h4>
                     <ul>
-                        <li data-i18n="image.stitch.formatJpg">
-                            <strong>纵向拼接：</strong>图片从上到下依次排列——最常见的模式，适合聊天记录、教程步骤、产品详情等场景。所有图片宽度自动统一为最宽图片的宽度（等比缩放），高度保持各自比例。
-                        </li>
-                        <li data-i18n="image.stitch.formatPng">
-                            <strong>横向拼接：</strong>图片从左到右依次排列——适合对比图（如处理前后对比）、时间线、产品多角度展示等场景。所有图片高度自动统一为最高图片的高度（等比缩放），宽度保持各自比例。
-                        </li>
+                        <li data-i18n="image.stitch.formatJpg"><strong>纵向拼接：</strong>图片从上到下排列。勾选“保持宽高比”时，所有图片会等比缩放到最宽图片的宽度并水平居中；不勾选时按原始尺寸绘制，画布宽度取最大值。</li>
+                        <li data-i18n="image.stitch.formatPng"><strong>横向拼接：</strong>图片从左到右排列。勾选“保持宽高比”时，所有图片会等比缩放到最高图片的高度并垂直居中；不勾选时按原始尺寸绘制，画布高度取最大值。</li>
                         <li data-i18n="image.stitch.formatWebp"><strong>WebP：</strong>支持拼接输入，可与 JPG、PNG、BMP
                             等其他格式的图片混合拼接，工具自动统一处理不同格式的解码和色彩空间转换。不同格式的图片在拼接结果中保持各自的色彩特性，互不影响。</li>
                     </ul>
                     <h4 data-i18n="image.stitch.featuresTitle">拼接引擎的技术实现</h4>
                     <ul>
-                        <li data-i18n="image.stitch.featureOnline"><strong>Canvas 合成：</strong>创建一个足够大的画布（总宽度 =
-                            最大图片宽度，总高度 = 所有图片高度之和 + 间距），然后使用 drawImage 将每张图片按计算好的坐标绘制到画布上。</li>
-                        <li data-i18n="image.stitch.featurePreview">
-                            <strong>实时预览：</strong>每次上传图片、删除图片、调整顺序或修改参数后，预览区域立即更新。预览使用缩略图渲染，下载时使用原始分辨率——确保输出质量。
-                        </li>
-                        <li data-i18n="image.stitch.featureExport"><strong>圆角处理：</strong>可选为每张图片添加圆角（0-50px）。圆角通过
-                            Canvas 的 clip() 方法实现——先绘制圆角矩形路径，再裁剪后绘制图片。圆角区域外的部分透明（PNG 输出）或填充背景色（JPG 输出）。</li>
-                        <li data-i18n="image.stitch.featureSecurity"><strong>高分辨率输出：</strong>拼接后的图片分辨率可能非常大（比如 10 张
-                            1080p 图片纵向拼接，输出高度超过 10000px）。Canvas 对最大尺寸有限制——如果超出限制，工具会自动缩小到浏览器支持的最大尺寸。</li>
+                        <li data-i18n="image.stitch.featureOnline"><strong>Canvas 合成：</strong>画布尺寸由方向、缩放方式、所有图片的宽高以及间距共同决定；随后先用背景色填满，再用 drawImage 按顺序绘制并居中。</li>
+                        <li data-i18n="image.stitch.featurePreview"><strong>点击后生成预览：</strong>上传、删除或排序不会自动重新拼接；修改参数后同样需要点击“开始拼接”。预览是结果图在页面中的缩放显示，下载使用画布的实际像素尺寸。</li>
+                        <li data-i18n="image.stitch.featureExport"><strong>间距、对齐与背景色：</strong>间距范围为 0~50px，图片在交叉轴方向居中，空白区域使用所选背景色。工具不提供圆角、边框或阴影，输出也不是 JPG。</li>
+                        <li data-i18n="image.stitch.featureSecurity"><strong>大画布限制：</strong>拼接结果可能非常高或非常宽，而浏览器对 Canvas 面积和边长有上限。当前实现不会自动缩小超大画布；如果生成失败或画布为空，请先缩小原图或减少拼接数量。</li>
                     </ul>
                 </div>
             </article>
@@ -411,8 +400,8 @@
                         </li>
                         <li data-i18n="image.stitch.usageSettings2"><strong>拼接间距：</strong>调整图片之间的间距（0-50像素）。</li>
                         <li data-i18n="image.stitch.usageSettings3"><strong>背景颜色：</strong>选择拼接后的背景颜色。</li>
-                        <li data-i18n="image.stitch.usageSettings4"><strong>保持宽高比：</strong>勾选后保持图片原始宽高比。</li>
-                        <li data-i18n="image.stitch.usageSettings5"><strong>统一尺寸：</strong>勾选后将所有图片调整为统一尺寸。</li>
+                        <li data-i18n="image.stitch.usageSettings4"><strong>保持宽高比：</strong>勾选后，纵向拼接按画布宽度等比缩放，横向拼接按画布高度等比缩放；关闭后图片按原始像素绘制，可能在画布中留下背景色空白。</li>
+                        <li data-i18n="image.stitch.usageSettings5"><strong>统一图片尺寸：</strong>勾选后，所有图片会被绘制为所选图片中的最大宽度和最大高度，可能拉伸变形；该模式优先于“保持宽高比”。</li>
                     </ul>
                     <h4 data-i18n="image.stitch.usageStitchTitle">执行拼接</h4>
                     <ul>
@@ -451,14 +440,14 @@
                     <h4 data-i18n="image.stitch.notesSettingsTitle">拼接设置指南</h4>
                     <ul>
                         <li data-i18n="image.stitch.noteSettings1">至少选择 2 张图片才能进行拼接，最多支持 10 张。</li>
-                        <li data-i18n="image.stitch.noteSettings2">勾选“保持宽高比”时，不同尺寸的图片会自动缩放以保持比例，可能产生空白区域。</li>
-                        <li data-i18n="image.stitch.noteSettings3">勾选“统一图片尺寸”时，所有图片会被缩放至相同大小，适合需要整齐排列的场景。</li>
-                        <li data-i18n="image.stitch.noteSettings4">间距设置大于 0 时，记得同时设置背景色，否则间距区域为透明。</li>
+                        <li data-i18n="image.stitch.noteSettings2">勾选“保持宽高比”时，图片会沿拼接方向等比缩放，一般不会因为比例失真；关闭后较小的图片保持原尺寸并居中，周围可能出现背景色空白。</li>
+                        <li data-i18n="image.stitch.noteSettings3">勾选“统一图片尺寸”后，所有图片会被拉伸到统一的最大宽度和高度，排列整齐但可能变形；如果不希望人物或文字被拉伸，请改用“保持宽高比”。</li>
+                        <li data-i18n="image.stitch.noteSettings4">画布始终会先用背景色填充，因此间距区域显示当前背景色，默认是白色；即使间距为 0，透明 PNG 的透明区域也会被背景色覆盖，不会输出透明间距。</li>
                     </ul>
                     <h4 data-i18n="image.stitch.notesFormatTitle">输出格式说明</h4>
                     <ul>
                         <li data-i18n="image.stitch.noteFormat1">JPG、PNG、WebP 等不同格式的图片可以混合拼接，无兼容性问题。</li>
-                        <li data-i18n="image.stitch.noteFormat2">PNG 透明图片拼接后仍保持透明效果，间距区域也可透明。</li>
+                        <li data-i18n="image.stitch.noteFormat2">PNG 透明图片参与拼接后不会保留透明通道：画布先被背景色填满，最终又统一编码为不透明 PNG。需要透明背景时，不应依赖本工具。</li>
                         <li data-i18n="image.stitch.noteFormat3">GIF 动态图片仅取第一帧参与拼接。</li>
                     </ul>
                     <h4 data-i18n="image.stitch.notesPerfTitle">性能提示</h4>
@@ -479,6 +468,78 @@
                         </li>
                         <li data-i18n="image.stitch.noteFaq4"><strong>拼接失败：</strong>确保至少选择了 2 张有效图片，且图片格式受支持。</li>
                     </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="image.stitch.guide.scenarioTitle">适用场景：把多张图片排成一列或一行</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="image.stitch.guide.scenarioIntro">本工具支持最多 10 张图片的纵向或横向拼接，适合聊天截图、步骤图和前后对比。它只做单行/单列排列，不支持网格、自由布局或圆角；结果统一为 PNG。</p>
+                    <h4 data-i18n="image.stitch.guide.tableTitle">拼接模式与尺寸行为</h4>
+                    <table class="info-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="image.stitch.guide.thScene">需求或设置</th>
+                                <th data-i18n="image.stitch.guide.thEffect">实际行为</th>
+                                <th data-i18n="image.stitch.guide.thTip">注意事项</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                    <tr>
+                        <td data-i18n="image.stitch.guide.row1Scene">纵向拼接 + 保持宽高比</td>
+                        <td data-i18n="image.stitch.guide.row1Effect">按最宽图片对齐</td>
+                        <td data-i18n="image.stitch.guide.row1Tip">默认勾选；每张图等比缩放到画布宽度，高度按各自比例计算，图片水平居中</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="image.stitch.guide.row2Scene">横向拼接 + 保持宽高比</td>
+                        <td data-i18n="image.stitch.guide.row2Effect">按最高图片对齐</td>
+                        <td data-i18n="image.stitch.guide.row2Tip">每张图等比缩放到画布高度，宽度按比例计算，图片垂直居中</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="image.stitch.guide.row3Scene">统一图片尺寸</td>
+                        <td data-i18n="image.stitch.guide.row3Effect">拉伸到最大宽高</td>
+                        <td data-i18n="image.stitch.guide.row3Tip">以所选图片中的最大宽度和最大高度为准，可能改变宽高比；与“保持宽高比”同时存在时优先使用统一尺寸</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="image.stitch.guide.row4Scene">关闭保持宽高比</td>
+                        <td data-i18n="image.stitch.guide.row4Effect">按原始像素绘制</td>
+                        <td data-i18n="image.stitch.guide.row4Tip">画布取最大宽度/高度，较小图片居中，周围可能露出背景色</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="image.stitch.guide.row5Scene">间距与背景色</td>
+                        <td data-i18n="image.stitch.guide.row5Effect">0~50px，默认白色</td>
+                        <td data-i18n="image.stitch.guide.row5Tip">间距区域由背景色填满；画布始终先填充背景，因此透明 PNG 和透明间距都不会保留</td>
+                    </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="image.stitch.guide.tipsTitle">拼接前的实用建议</h4>
+                    <ul>
+                        <li data-i18n="image.stitch.guide.tip1"><strong>先统一宽度或高度：</strong>长截图纵向拼接前，把各张图裁成相同宽度，可避免缩放后文字大小不一致。</li>
+                        <li data-i18n="image.stitch.guide.tip2"><strong>用“反转顺序”快速调整：</strong>拖拽可排序，也可反转；参与拼接的是顺序列表中仍被勾选的图片，至少选择 2 张。</li>
+                        <li data-i18n="image.stitch.guide.tip3"><strong>控制最终画布大小：</strong>10 张高分辨率原图可能产生上万像素的长边，超出浏览器 Canvas 限制时可能失败；建议先缩放或分批拼接。</li>
+                    </ul>
+                    <h4 data-i18n="image.stitch.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="image.stitch.guide.mistake1"><strong>以为参数会实时自动拼接：</strong>修改方向、间距、颜色或勾选状态后，需要点击“开始拼接”才会生成新预览。</li>
+                        <li data-i18n="image.stitch.guide.mistake2"><strong>以为有圆角和边框设置：</strong>本页没有圆角、描边或阴影选项；间距就是图片之间的背景色区域。</li>
+                        <li data-i18n="image.stitch.guide.mistake3"><strong>以为下载仍是 JPG/WebP 或保留透明：</strong>无论输入格式如何，下载结果都是不透明背景的 PNG；需要更小体积时可再压缩或转换。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="image.stitch.guide.relatedTitle">相关工具与教程</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="image.stitch.guide.relatedIntro">拼接前后常用到裁剪、缩放、压缩和格式转换：</p>
+                    <ul class="related-tools">
+                        <li><a href="/image/cropping/" data-i18n="image.stitch.guide.rel1">图片裁剪</a></li>
+                        <li><a href="/image/compressor/" data-i18n="image.stitch.guide.rel2">图片压缩</a></li>
+                        <li><a href="/image/convert/" data-i18n="image.stitch.guide.rel3">图片格式转换</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="image.stitch.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-06。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
                 </div>
             </article>
         </div>
@@ -510,7 +571,7 @@
     </div>
 
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="script.js?v=f4bf1d63f8" defer></script>

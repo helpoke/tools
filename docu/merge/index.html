@@ -10,9 +10,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -44,7 +44,7 @@
 
     <link rel="stylesheet" href="style.css?v=ef225eccfd">
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=ce6f72d6b4">
@@ -236,9 +236,7 @@
                     <ul>
                         <li data-i18n="docu.merge.problem1">季度报告的 4 个章节分别由不同部门编写——最终需要合并为一个完整的 PDF 文件提交给管理层。或者一份 500
                             页的合同只需要其中第 10-20 页和第 50-60 页——需要拆分提取特定页面范围。</li>
-                        <li data-i18n="docu.merge.problem2">本工具同时支持合并和拆分两种模式。合并模式：上传多个 PDF
-                            文件，拖拽调整顺序，一键合并为一个文件。拆分模式：上传一个 PDF，按页面范围提取——支持按范围提取（如 1-5,10-15）、逐页拆分（每页一个文件）或提取指定页面。
-                        </li>
+                        <li data-i18n="docu.merge.problem2">工具提供合并和拆分。合并时添加多个 PDF，用列表中的上移/下移按钮排序；拆分支持提取选中页为一个 PDF、按逗号分隔的多组范围生成多个 PDF，或每页一个文件。</li>
                         <li data-i18n="docu.merge.problem3">合并操作保持每个 PDF
                             的原始质量——不重新编码或压缩页面内容。拆分操作同样无损——提取的页面与原始文件完全一致。所有处理在浏览器中完成，文件不上传到服务器。</li>
                     </ul>
@@ -270,8 +268,7 @@
                     <ul>
                         <li data-i18n="docu.merge.usageMergeUpload"><strong>上传文件：</strong>点击上传区域选择一个或多个 PDF
                             文件——支持批量选择。</li>
-                        <li data-i18n="docu.merge.usageMergeOrder"><strong>调整顺序：</strong>拖拽文件列表中的项目调整合并顺序——顺序决定最终
-                            PDF 的页面排列。</li>
+                        <li data-i18n="docu.merge.usageMergeOrder"><strong>调整顺序：</strong>使用合并列表中的“上移/下移”按钮调整文件顺序，不支持拖拽排序；最终 PDF 按列表顺序依次添加各文件的全部页面。</li>
                         <li data-i18n="docu.merge.usageMergeRemove"><strong>删除文件：</strong>点击文件旁的删除按钮移除不需要的文件。</li>
                         <li data-i18n="docu.merge.usageMergeStart"><strong>开始合并：</strong>点击"合并"按钮——工具将所有文件按顺序合并为一个
                             PDF。</li>
@@ -337,8 +334,7 @@
                             使用了特殊的加密或字体嵌入方式——尝试用其他工具先转换为标准 PDF。</li>
                         <li data-i18n="docu.merge.noteFaq2"><strong>Q: 能合并不同尺寸的页面吗？</strong>A: 可以——每页保持原始尺寸。A4 和
                             Letter 可以混合，但打印时可能需要调整。</li>
-                        <li data-i18n="docu.merge.noteFaq3"><strong>Q: 逐页拆分后能打包下载吗？</strong>A: 可以——拆分完成后自动打包为 ZIP
-                            文件下载。</li>
+                        <li data-i18n="docu.merge.noteFaq3"><strong>Q: 逐页拆分后能打包下载吗？</strong>A: 可以逐个下载；当结果多于一个文件时，页面会显示“下载 ZIP”按钮，点击后才打包为 helpoke_split_时间戳.zip，并非处理后自动下载 ZIP。</li>
                         <li data-i18n="docu.merge.noteFaq4"><strong>Q: 能提取 PDF 中的图片吗？</strong>A:
                             本工具只处理页面级别的合并/拆分——不支持提取页面中的嵌入图片。</li>
                         <li data-i18n="docu.merge.noteFaq5"><strong>Q: 合并顺序能撤销吗？</strong>A: 可以——拖拽调整顺序，随时可以恢复原始顺序。
@@ -346,7 +342,72 @@
                     </ul>
                 </div>
             </article>
-        </div>
+                    <article class="info-details">
+                <header><h3 data-i18n="docu.merge.guide.scenarioTitle">保留页对象的合并与拆分</h3></header>
+                <div class="info-content">
+                    <p data-i18n="docu.merge.guide.scenarioIntro">适合合并多份 PDF、提取选中页、按范围分组或逐页拆分。实现通过 pdf-lib 复制页对象，不把页面渲染成图片；但重新保存仍可能不保留书签、表单、链接或其他文档级数据。</p>
+                    <h4 data-i18n="docu.merge.guide.tableTitle">三种拆分方式与下载</h4>
+                    <table class="info-table">
+                        <thead><tr>
+                            <th data-i18n="docu.merge.guide.thScene">场景</th>
+                            <th data-i18n="docu.merge.guide.thEffect">实际效果</th>
+                            <th data-i18n="docu.merge.guide.thTip">操作建议</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr>
+                            <td data-i18n="docu.merge.guide.row1Scene">合并多个 PDF</td>
+                            <td data-i18n="docu.merge.guide.row1Effect">至少需要两个文件，按列表顺序复制全部页面；使用上移/下移排序，没有拖拽排序。每个文件上限 200MB，可多次添加。</td>
+                            <td data-i18n="docu.merge.guide.row1Tip">合并前检查列表顺序和页数；总大小没有单独的固定上限，但受浏览器内存限制。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="docu.merge.guide.row2Scene">提取选中页面</td>
+                            <td data-i18n="docu.merge.guide.row2Effect">在缩略图中点选页面，所有选中页按原顺序组成一个 PDF；至少选择一页。</td>
+                            <td data-i18n="docu.merge.guide.row2Tip">只想抽出散页并放在同一文件时使用此模式，不要选择“按范围拆分”。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="docu.merge.guide.row3Scene">按范围拆分</td>
+                            <td data-i18n="docu.merge.guide.row3Effect">如 1-3,4-6,7 会生成三个 PDF，每组保留输入范围内的页序；无效、反向或越界范围会导致无法执行。</td>
+                            <td data-i18n="docu.merge.guide.row3Tip">范围用逗号分隔，页码从 1 开始；每组是一个独立下载项。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="docu.merge.guide.row4Scene">逐页拆分与 ZIP</td>
+                            <td data-i18n="docu.merge.guide.row4Effect">每页生成一个 PDF；结果可逐个下载，多于一个文件时可手动点击 ZIP 按钮打包，不会自动开始 ZIP 下载。</td>
+                            <td data-i18n="docu.merge.guide.row4Tip">页面很多时会生成大量文件并占用内存，建议先小范围测试。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="docu.merge.guide.row5Scene">文本层与输出文件</td>
+                            <td data-i18n="docu.merge.guide.row5Effect">复制页对象不会主动栅格化，正文通常仍可搜索、复制；合并输出 helpoke_merged_时间戳.pdf，拆分输出 helpoke_split_时间戳…pdf。</td>
+                            <td data-i18n="docu.merge.guide.row5Tip">加密、损坏或含不受支持结构的 PDF 可能失败；重要文档处理后应检查链接、表单和书签。</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="docu.merge.guide.tipsTitle">控制顺序与结果</h4>
+                    <ul>
+                        <li data-i18n="docu.merge.guide.tip1">合并列表的顺序就是最终页序；调整顺序或增删文件后，应重新生成结果，旧下载不会自动更新。</li>
+                        <li data-i18n="docu.merge.guide.tip2">“提取选中页面”只产生一个文件，“按范围拆分”才会按逗号分组产生多个文件。</li>
+                        <li data-i18n="docu.merge.guide.tip3">合并和拆分都在浏览器本地完成，但大文件、多文件和大量输出会占用内存，完成后及时下载并关闭页面。</li>
+                    </ul>
+                    <h4 data-i18n="docu.merge.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="docu.merge.guide.mistake1">尝试拖拽排序：当前列表只提供上移、下移按钮。</li>
+                        <li data-i18n="docu.merge.guide.mistake2">把范围框当成页码提取列表：在按范围模式中，每个逗号分组会生成独立 PDF。</li>
+                        <li data-i18n="docu.merge.guide.mistake3">认为原书签、目录、表单和链接一定会随页面保留：页对象复制不等于完整保留所有文档级数据。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header><h3 data-i18n="docu.merge.guide.relatedTitle">进一步整理 PDF</h3></header>
+                <div class="info-content">
+                    <p data-i18n="docu.merge.guide.relatedIntro">合并或拆分后，可继续使用以下工具。</p>
+                    <ul class="related-tools">
+                        <li><a href="/docu/filter/" data-i18n="docu.merge.guide.rel1">按关键词或页码筛选页面</a></li>
+                        <li><a href="/docu/compress/" data-i18n="docu.merge.guide.rel2">压缩 PDF 体积</a></li>
+                        <li><a href="/docu/rotate/" data-i18n="docu.merge.guide.rel3">旋转或翻转页面</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="docu.merge.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
+</div>
 
 
         <div id="footer-container">
@@ -368,7 +429,7 @@
 
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="script.js?v=36463add38" defer></script>
 </body>

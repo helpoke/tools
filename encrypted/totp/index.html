@@ -11,9 +11,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
     script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://*.googlesyndication.com https://*.doubleclick.net https://*.googleadservices.com https://*.adtrafficquality.google https://*.cloudflareinsights.com https://*.google.com; 
@@ -48,7 +48,7 @@
     <script src="/common/js/ads.js?v=dfd522d58c" async></script>
     <style>
         @import '/common/css/style.css?v=eba2470d7b';
-        @import '/common/css/utils.css?v=9a85e39f1f';
+        @import '/common/css/utils.css?v=31945d77ee';
         @import '/common/css/i18n.css?v=11aac644e3';
     </style>
     <link rel="stylesheet" href="style.css?v=118887e383">
@@ -149,15 +149,12 @@
                 <div class="info-content">
                     <h4 data-i18n="encrypted.totp.problemsTitle">为什么需要 TOTP</h4>
                     <ul>
-                        <li data-i18n="encrypted.totp.problem1">仅依赖密码的账户容易被盗号。TOTP（Time-based One-Time
-                            Password）在密码基础上增加“动态口令”这一第二因素，即使密码泄露，攻击者没有密钥也无法生成有效口令。</li>
-                        <li data-i18n="encrypted.totp.problem2">本工具兼容 Google Authenticator、Microsoft
-                            Authenticator 等主流应用标准，支持 Base32 密钥和 SHA-1/SHA-256/SHA-512 算法。</li>
+                        <li data-i18n="encrypted.totp.problem1">仅依赖静态密码的账户在密码泄露、钓鱼或凭证填充后面临更高风险。TOTP（Time-based One-Time Password，RFC 6238）在密码之外增加基于共享密钥的动态口令因素，有助于降低仅凭密码登录的风险，但不能防范钓鱼、设备失陷或服务端验证漏洞。</li>
+                        <li data-i18n="encrypted.totp.problem2">本工具按 RFC 6238/RFC 4226 的 HMAC 截断方式生成口令，支持 Base32 密钥、SHA-1/SHA-256/SHA-512、6/8 位和 30/60 秒周期。只有密钥、时间、算法、位数、周期及服务端实现一致时，结果才应与验证器匹配。页面不扫描二维码、不导入 otpauth 链接，也不向服务端验证口令。</li>
                     </ul>
                     <h4 data-i18n="encrypted.totp.featuresTitle">核心功能</h4>
                     <ul>
-                        <li data-i18n="encrypted.totp.featureStandard"><strong>标准兼容：</strong>遵循 RFC 6238 / RFC
-                            4226，与常见身份验证器应用结果一致。</li>
+                        <li data-i18n="encrypted.totp.featureStandard"><strong>标准算法：</strong>使用 Web Crypto HMAC 和动态截断；是否与某个服务一致取决于双方参数及时钟，而不是仅看“兼容”名称。</li>
                         <li data-i18n="encrypted.totp.featureAlgorithms"><strong>多算法：</strong>支持
                             SHA-1、SHA-256、SHA-512。</li>
                         <li data-i18n="encrypted.totp.featureDigits"><strong>可配置：</strong>6 位或 8 位口令，30 秒或 60
@@ -175,11 +172,10 @@
                 <div class="info-content">
                     <h4 data-i18n="encrypted.totp.usageStepTitle">使用步骤</h4>
                     <ul>
-                        <li data-i18n="encrypted.totp.usageSecret"><strong>输入密钥：</strong>从服务提供的二维码或文本中获取 Base32
-                            密钥。</li>
+                        <li data-i18n="encrypted.totp.usageSecret"><strong>输入密钥：</strong>从服务的“无法扫码/手动输入”区域复制 Base32 文本。本页不解析二维码或完整 otpauth:// 链接；空格和末尾填充会被清理，其他非法字符会提示错误。</li>
                         <li data-i18n="encrypted.totp.usageConfig"><strong>配置参数：</strong>通常默认 SHA-1、6 位、30
                             秒即可兼容大多数服务。</li>
-                        <li data-i18n="encrypted.totp.usageGenerate"><strong>生成口令：</strong>工具会自动按周期刷新动态口令。</li>
+                        <li data-i18n="encrypted.totp.usageGenerate"><strong>生成并刷新：</strong>点击“生成动态口令”后按当前周期刷新。修改算法、位数或周期后，应再次点击生成，让新参数用于后续计算和倒计时。</li>
                         <li data-i18n="encrypted.totp.usageCopy"><strong>复制使用：</strong>在登录界面粘贴当前口令完成二次验证。</li>
                     </ul>
                     <h4 data-i18n="encrypted.totp.notesSecurityTitle">安全建议</h4>
@@ -198,9 +194,7 @@
                 <div class="info-content">
                     <h4 data-i18n="encrypted.totp.scenariosTitle">典型应用场景</h4>
                     <ul>
-                        <li data-i18n="encrypted.totp.scenario2FA">
-                            <strong>账户二次验证：</strong>为邮箱、网银、社交媒体、云服务等账户开启 2FA，即使密码泄露，攻击者也无法登录。
-                        </li>
+                        <li data-i18n="encrypted.totp.scenario2FA"><strong>账户二次验证：</strong>为支持 TOTP 的账户生成当前口令，作为密码之外的第二因素；实际安全效果还取决于服务端限流、恢复流程和防钓鱼措施。</li>
                         <li data-i18n="encrypted.totp.scenarioDevDebug">
                             <strong>开发者调试：</strong>在实现 TOTP 登录流程时，使用本工具验证自己生成的口令是否正确，排查密钥或参数配置问题。
                         </li>
@@ -213,10 +207,7 @@
                     </ul>
                     <h4 data-i18n="encrypted.totp.techAdvantagesTitle">技术优势</h4>
                     <ul>
-                        <li data-i18n="encrypted.totp.techAdvantageStandard">
-                            <strong>标准兼容：</strong>遵循 RFC 6238 / RFC 4226，与 Google Authenticator、Microsoft
-                            Authenticator 等主流应用结果一致。
-                        </li>
+                        <li data-i18n="encrypted.totp.techAdvantageStandard"><strong>本地标准计算：</strong>按 RFC 4226/6238 生成 HOTP/TOTP 数值，可用于对照标准实现；不保证所有服务的自定义参数或验证窗口都相同。</li>
                         <li data-i18n="encrypted.totp.techAdvantageParams">
                             <strong>参数可调：</strong>支持 SHA-1/SHA-256/SHA-512、6/8 位口令、30/60 秒周期，适配不同服务配置。
                         </li>
@@ -238,8 +229,7 @@
                             可以。只要时间同步，多台设备会生成相同的口令。但注意保管好密钥，任何持有密钥的人都能生成有效口令。</li>
                         <li data-i18n="encrypted.totp.noteFaq3"><strong>Q: TOTP 密钥泄露后能撤销吗？</strong>A: TOTP
                             本身不支持撤销——它是离线算法，不依赖服务端实时生成。密钥泄露后需要在服务端重新绑定新密钥，旧密钥将失效。</li>
-                        <li data-i18n="encrypted.totp.noteFaq4"><strong>Q: 6 位和 8 位口令哪个更安全？</strong>A: 8 位口令有 1 亿种组合（6
-                            位仅 100 万种），安全冗余更高。但大多数服务使用 6 位，30 秒窗口内暴力破解 6 位口令的概率也极低。</li>
+                        <li data-i18n="encrypted.totp.noteFaq4"><strong>Q: 6 位和 8 位口令哪个更安全？</strong>A: 在相同验证窗口和限流条件下，8 位数字的猜测空间更大。但实际账户安全主要由服务端尝试次数限制、告警和恢复流程决定，不能只凭位数判断“无法暴力破解”。</li>
                     </ul>
                 </div>
             </article>
@@ -251,9 +241,9 @@
                     <p data-i18n="encrypted.totp.privacyIntro">TOTP 生成器完全在浏览器本地运行：您输入的 Base32 密钥仅用于在本机计算动态口令，不会上传到任何服务器，也不会写入持久化存储，无需账号即可使用，且不留存任何生成记录。</p>
                     <h4 data-i18n="encrypted.totp.privacyTitle">我们如何保护您的数据</h4>
                     <ul>
-                        <li data-i18n="encrypted.totp.privacyPoint1"><strong>纯前端本地计算：</strong>动态口令由浏览器基于当前时间和您输入的密钥实时算出（HMAC 运算在本地完成），整个过程没有任何网络请求参与。</li>
-                        <li data-i18n="encrypted.totp.privacyPoint2"><strong>密钥不上传、不留存：</strong>Base32 密钥只存在于当前页面的内存中，不会被发送到服务器或记录到日志；但请注意，密钥本身等同于您的第二重密码，请务必自行妥善保管。</li>
-                        <li data-i18n="encrypted.totp.privacyPoint3"><strong>口令即时刷新即弃：</strong>每个 6/8 位动态口令只在页面上临时显示，随周期自动刷新覆盖，历史口令不被保存，关闭页面后所有数据即刻清除。</li>
+                        <li data-i18n="encrypted.totp.privacyPoint1"><strong>本地计算：</strong>HMAC 在浏览器中执行，生成口令的脚本没有主动上传密钥。页面仍可能加载站点脚本、样式或广告资源；这些请求不应被理解为密钥计算请求。</li>
+                        <li data-i18n="encrypted.totp.privacyPoint2"><strong>不主动持久化：</strong>脚本没有把密钥写入 localStorage、Cookie 或生成历史，也没有主动上报代码。但浏览器表单恢复、扩展、调试工具或公共设备仍可能保留输入，密钥应按密码同级敏感信息对待。</li>
+                        <li data-i18n="encrypted.totp.privacyPoint3"><strong>刷新显示：</strong>新口令会覆盖页面上的旧口令，脚本不保存历史记录；但输入框中的密钥不会随口令刷新自动清空，关闭页面后也无法替浏览器清理所有表单或内存残留。</li>
                         <li data-i18n="encrypted.totp.privacyPoint4"><strong>无账号无追踪：</strong>本工具不要求登录或注册，我们不会收集与您身份相关的信息，也不会将任何使用数据用于广告投放或用户画像。</li>
                     </ul>
                     <h4 data-i18n="encrypted.totp.privacyFaqTitle">隐私常见问题</h4>
@@ -264,7 +254,72 @@
                     </ul>
                 </div>
             </article>
-        </div>
+                    <article class="info-details">
+                <header><h3 data-i18n="encrypted.totp.guide.scenarioTitle">适用场景：临时取码与 TOTP 参数排查</h3></header>
+                <div class="info-content">
+                    <p data-i18n="encrypted.totp.guide.scenarioIntro">本页接收一个 Base32 共享密钥，使用本机时间计算并显示当前 TOTP，可复制口令。它不扫描二维码、不解析 otpauth://、不管理多个账户、不保存密钥，也不验证服务端登录是否成功。</p>
+                    <h4 data-i18n="encrypted.totp.guide.tableTitle">输入、参数与实际行为</h4>
+                    <table class="info-table">
+                        <thead><tr>
+                            <th data-i18n="encrypted.totp.guide.thScene">项目</th>
+                            <th data-i18n="encrypted.totp.guide.thEffect">实际行为</th>
+                            <th data-i18n="encrypted.totp.guide.thTip">注意事项</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr>
+                            <td data-i18n="encrypted.totp.guide.row1Scene">Base32 密钥</td>
+                            <td data-i18n="encrypted.totp.guide.row1Effect">忽略空白、转大写并去掉末尾 = 后解码；非法字符会报错</td>
+                            <td data-i18n="encrypted.totp.guide.row1Tip">粘贴服务提供的手动密钥，不要把整条 otpauth 链接当作密钥</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="encrypted.totp.guide.row2Scene">算法与位数</td>
+                            <td data-i18n="encrypted.totp.guide.row2Effect">HMAC-SHA-1/256/512，生成 6 位或 8 位数字，不足位数前补零</td>
+                            <td data-i18n="encrypted.totp.guide.row2Tip">必须与服务端设置一致；SHA-256 并不意味着服务一定采用</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="encrypted.totp.guide.row3Scene">时间周期</td>
+                            <td data-i18n="encrypted.totp.guide.row3Effect">可选 30 或 60 秒，计数器为 floor(Unix 秒数 / period)</td>
+                            <td data-i18n="encrypted.totp.guide.row3Tip">校准本机时间；页面不会模拟历史时间或输入时间偏移</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="encrypted.totp.guide.row4Scene">自动刷新与复制</td>
+                            <td data-i18n="encrypted.totp.guide.row4Effect">生成后按周期更新并显示倒计时；复制只复制当前口令</td>
+                            <td data-i18n="encrypted.totp.guide.row4Tip">修改参数后重新点击生成；倒计时不是服务端剩余有效时间的保证</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="encrypted.totp.guide.row5Scene">开发对照</td>
+                            <td data-i18n="encrypted.totp.guide.row5Effect">可用于比较同一密钥和时刻的标准 TOTP 输出</td>
+                            <td data-i18n="encrypted.totp.guide.row5Tip">不提供 HOTP 计数器、验证窗口、二维码生成或批量测试接口</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="encrypted.totp.guide.tipsTitle">安全使用与排查建议</h4>
+                    <ul>
+                        <li data-i18n="encrypted.totp.guide.tip1">优先使用专用验证器保存长期密钥；在公共或不受信任设备上临时输入后，应按服务流程重新绑定密钥。</li>
+                        <li data-i18n="encrypted.totp.guide.tip2">口令不匹配时，依次核对密钥是否多复制字符、本机时间、算法、位数和周期；不要反复尝试登录以免触发限流。</li>
+                        <li data-i18n="encrypted.totp.guide.tip3">TOTP 不能替代防钓鱼和账户恢复安全；不要把当前口令或共享密钥发给声称可代验证的人。</li>
+                    </ul>
+                    <h4 data-i18n="encrypted.totp.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="encrypted.totp.guide.mistake1">以为扫码或粘贴 otpauth 链接即可：本页只有密钥输入框，不能从二维码图片或 URL 中提取 issuer、account 和 secret。</li>
+                        <li data-i18n="encrypted.totp.guide.mistake2">以为倒计时结束前一定可登录：服务端可能有不同时间步、允许窗口、一次性使用限制或时钟误差。</li>
+                        <li data-i18n="encrypted.totp.guide.mistake3">把 TOTP 当成可撤销的加密令牌：算法本身不负责撤销；泄露后需要在账户设置中删除旧第二因素并绑定新密钥。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header><h3 data-i18n="encrypted.totp.guide.relatedTitle">相关工具</h3></header>
+                <div class="info-content">
+                    <p data-i18n="encrypted.totp.guide.relatedIntro">需要生成随机密码、计算 HMAC 或检查 JWT 结构时：</p>
+                    <ul class="related-tools">
+                        <li><a href="/encrypted/pwd/" data-i18n="encrypted.totp.guide.rel1">随机密码生成</a></li>
+                        <li><a href="/encrypted/hmac/" data-i18n="encrypted.totp.guide.rel2">HMAC 计算器</a></li>
+                        <li><a href="/encrypted/token/" data-i18n="encrypted.totp.guide.rel3">JWT Token 解析</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="encrypted.totp.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
+</div>
 
         <div id="footer-container">
             <footer class="footer">
@@ -284,7 +339,7 @@
     </main>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="script.js?v=4dc84d6ec4" defer></script>
 </body>

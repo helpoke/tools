@@ -11,9 +11,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -45,7 +45,7 @@
 
     <link rel="stylesheet" href="style.css?v=ca6bbbc93a">
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <link rel="stylesheet" href="../lib/katex/katex.min.css?v=717bc9ae78">
     <script src="/common/js/i18n/i18n.js?v=b42b7d305f" defer></script>
@@ -227,9 +227,7 @@
                         <li data-i18n="docu.markdown.problem1">Word
                             的格式工具栏分散注意力——写文章时不断用鼠标选择字体、字号、颜色，打断了写作思路。Markdown 用简洁的语法标记格式——**加粗**、*斜体*、#
                             标题——双手不需要离开键盘，专注于内容本身而非排版。</li>
-                        <li data-i18n="docu.markdown.problem2">本工具提供完整的 Markdown
-                            编辑环境——左侧编辑器实时预览右侧渲染效果。支持三种视图模式：纯编辑、分屏（左编辑右预览）、纯预览。工具栏提供常用格式按钮——标题、加粗、斜体、引用、代码块、表格、链接、图片等。
-                        </li>
+                        <li data-i18n="docu.markdown.problem2">页面左侧是渲染预览，右侧是 Markdown 编辑器；支持仅编辑、编辑加预览、仅预览三种视图。工具栏可插入标题、加粗、斜体、删除线、高亮、引用、代码、公式、列表、链接、图片和表格等常用语法。</li>
                         <li data-i18n="docu.markdown.problem3">支持数学公式（KaTeX）、任务列表、删除线、高亮等扩展语法。导出支持 Markdown 源文件、HTML
                             文件和 PDF 文件三种格式。自动保存功能确保内容不会丢失——刷新页面后自动恢复上次编辑的内容。</li>
                     </ul>
@@ -264,8 +262,7 @@
                         <li data-i18n="docu.markdown.usageEdit2">
                             <strong>工具栏：</strong>使用工具栏按钮快速插入格式——标题、加粗、斜体、引用、代码、表格等。
                         </li>
-                        <li data-i18n="docu.markdown.usageEdit3"><strong>快捷键：</strong>Ctrl+B 加粗、Ctrl+I 斜体、Ctrl+K
-                            链接——常用格式一键插入。</li>
+                        <li data-i18n="docu.markdown.usageEdit3"><strong>编辑快捷键：</strong>当前编辑器仅拦截 Tab 键并插入两个空格，未实现 Ctrl+B、Ctrl+I 或 Ctrl+K 等格式快捷键；加粗、斜体和链接请使用工具栏按钮。</li>
                     </ul>
                     <h4 data-i18n="docu.markdown.usageViewTitle">视图切换</h4>
                     <ul>
@@ -309,8 +306,7 @@
                     </ul>
                     <h4 data-i18n="docu.markdown.notesFileTitle">文件说明</h4>
                     <ul>
-                        <li data-i18n="docu.markdown.noteFile1"><strong>打开文件：</strong>支持打开 .md 和 .txt
-                            文件——文件内容加载到编辑器中。</li>
+                        <li data-i18n="docu.markdown.noteFile1"><strong>打开文件：</strong>支持打开 .md、.markdown 和 .txt 文件，内容会载入编辑器；未设置显式文件大小限制，超大文件仍可能影响浏览器响应。</li>
                         <li data-i18n="docu.markdown.noteFile2"><strong>编码格式：</strong>文件读写使用 UTF-8
                             编码——确保中文等多字节字符正确显示。</li>
                     </ul>
@@ -339,7 +335,72 @@
                         data-i18n="docu.markdown.confirmOk">确认清空</button>
                 </div>
             </div>
-        </div>
+                    <article class="info-details">
+                <header><h3 data-i18n="docu.markdown.guide.scenarioTitle">写作、预览与导出</h3></header>
+                <div class="info-content">
+                    <p data-i18n="docu.markdown.guide.scenarioIntro">适合在浏览器中撰写 README、说明文档、笔记和简单报告。编辑器使用内置解析器覆盖常用 Markdown 扩展；它不是完整的桌面 Markdown 发行版，复杂排版和外部图片应先预览。</p>
+                    <h4 data-i18n="docu.markdown.guide.tableTitle">输入、辅助功能与导出</h4>
+                    <table class="info-table">
+                        <thead><tr>
+                            <th data-i18n="docu.markdown.guide.thScene">场景</th>
+                            <th data-i18n="docu.markdown.guide.thEffect">实际效果</th>
+                            <th data-i18n="docu.markdown.guide.thTip">操作建议</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr>
+                            <td data-i18n="docu.markdown.guide.row1Scene">编辑与预览</td>
+                            <td data-i18n="docu.markdown.guide.row1Effect">输入后约 120ms 更新预览；支持三种视图，分屏时按滚动比例同步。左侧为预览，右侧为编辑器。</td>
+                            <td data-i18n="docu.markdown.guide.row1Tip">复杂嵌套列表、表格、脚注和公式请以实际预览为准，不要假设与其他平台完全一致。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="docu.markdown.guide.row2Scene">本地打开与自动保存</td>
+                            <td data-i18n="docu.markdown.guide.row2Effect">可打开 .md、.markdown、.txt；内容在停止输入约 500ms 后写入 localStorage，视图模式也会保存。没有显式文件大小或页数限制。</td>
+                            <td data-i18n="docu.markdown.guide.row2Tip">清理浏览器数据或使用无痕窗口可能丢失草稿；重要内容请下载 .md 文件。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="docu.markdown.guide.row3Scene">下载 Markdown / HTML</td>
+                            <td data-i18n="docu.markdown.guide.row3Effect">Markdown 按钮保存当前源文本，HTML 按钮生成带样式的独立文档；下载内容会加 UTF-8 BOM，文件名含当天日期。</td>
+                            <td data-i18n="docu.markdown.guide.row3Tip">HTML 中的 KaTeX 样式可能依赖 CDN；离线分发前请检查公式和资源是否正常。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="docu.markdown.guide.row4Scene">导出 PDF</td>
+                            <td data-i18n="docu.markdown.guide.row4Effect">使用 html2canvas 将排版结果截图、切片并放入 A4 PDF，页边距固定；输出本质上是 JPEG 页面图像，文字通常不可选择或搜索。</td>
+                            <td data-i18n="docu.markdown.guide.row4Tip">长文档、超高代码块和复杂公式导出较慢；导出后逐页检查是否有裁切或空白。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="docu.markdown.guide.row5Scene">图片与外部资源</td>
+                            <td data-i18n="docu.markdown.guide.row5Effect">图片通过 Markdown 地址加载；PDF 导出会等待图片，超过约 3 秒仍未加载的图片可能被透明占位图替代，跨域资源也可能受浏览器限制。</td>
+                            <td data-i18n="docu.markdown.guide.row5Tip">重要图片建议使用可公开访问且允许跨域的地址，或导出前确认已加载。</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="docu.markdown.guide.tipsTitle">可靠写作习惯</h4>
+                    <ul>
+                        <li data-i18n="docu.markdown.guide.tip1">Tab 只插入两个空格；没有 Ctrl+B/I/K 格式快捷键，工具栏是插入格式的主要方式。</li>
+                        <li data-i18n="docu.markdown.guide.tip2">内置解析器会先转义 HTML，支持标题、列表、代码、表格、任务、脚注、公式等常用语法，但不应视为完整 CommonMark/GFM 合规实现。</li>
+                        <li data-i18n="docu.markdown.guide.tip3">自动保存只针对当前浏览器，不是云端版本历史；打开本地文件后也会覆盖当前编辑内容并触发保存。</li>
+                    </ul>
+                    <h4 data-i18n="docu.markdown.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="docu.markdown.guide.mistake1">把 PDF 导出当作保留文本层的排版引擎：它更接近“把预览截图分页放进 PDF”。</li>
+                        <li data-i18n="docu.markdown.guide.mistake2">以为支持所有 Markdown 平台扩展：解析器只实现现有规则，复杂结构和平台专属语法可能不同。</li>
+                        <li data-i18n="docu.markdown.guide.mistake3">只依赖 localStorage 保存重要稿件：缓存清理、浏览器差异和存储失败都可能使草稿丢失。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header><h3 data-i18n="docu.markdown.guide.relatedTitle">导出后的文档处理</h3></header>
+                <div class="info-content">
+                    <p data-i18n="docu.markdown.guide.relatedIntro">若导出为 PDF，可继续使用以下本站工具。</p>
+                    <ul class="related-tools">
+                        <li><a href="/docu/merge/" data-i18n="docu.markdown.guide.rel1">合并与拆分 PDF</a></li>
+                        <li><a href="/docu/compress/" data-i18n="docu.markdown.guide.rel2">压缩 PDF</a></li>
+                        <li><a href="/docu/signature/" data-i18n="docu.markdown.guide.rel3">添加视觉签名</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="docu.markdown.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
+</div>
 
 
         <div id="footer-container">
@@ -361,7 +422,7 @@
 
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="../lib/html2canvas.min.js?v=4917b15ac8" defer></script>
     <script src="../lib/jspdf.umd.min.js?v=beba25408f" defer></script>

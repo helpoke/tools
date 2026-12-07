@@ -10,9 +10,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -47,7 +47,7 @@
     <script src="/common/js/ads.js?v=dfd522d58c" async></script>
     <style>
         @import '/common/css/style.css?v=eba2470d7b';
-        @import '/common/css/utils.css?v=9a85e39f1f';
+        @import '/common/css/utils.css?v=31945d77ee';
         @import '/common/css/i18n.css?v=11aac644e3';
     </style>
     <style>
@@ -576,7 +576,7 @@
         <div class="info-section">
             <article class="info-details">
                 <header>
-                    <h3 data-i18n="tool.color-picker.infoIntro">颜色选择器：从色轮到代码的精确色彩转换</h3>
+                    <h3 data-i18n="tool.color-picker.infoIntro">颜色选择器：HEX、RGB 与 HSL 同步转换</h3>
                 </header>
                 <div class="info-content">
                     <h4 data-i18n="tool.color-picker.problemsTitle">颜色表示法的"方言"问题</h4>
@@ -584,33 +584,23 @@
                         <li data-i18n="tool.color-picker.problem1">设计师在 Photoshop 里用 HSL 调色，前端工程师在 CSS 里写
                             HEX，Python 脚本需要 RGB 元组，Java 的 Color 类需要 0-255
                             整数——同一种颜色在不同工具和语言中有完全不同的表示方式。手动转换不仅繁琐，还容易出错——把 #3B82F6 手动转成 RGB 是多少？大多数人算不对。</li>
-                        <li data-i18n="tool.color-picker.problem2">
-                            本工具提供全方位的颜色选择与转换功能：可视化色轮取色、HEX/RGB/HSL/HSV/CMYK 五种格式实时互转、CSS
-                            渐变生成器、调色板提取工具。在色轮上点击任意位置，五种格式的颜色值同时更新——不需要手动输入或计算。</li>
-                        <li data-i18n="tool.color-picker.problem3">支持从 HEX
-                            值反向选色——输入一个颜色代码，色轮自动定位到对应位置。也支持随机生成和谐配色方案（互补色、三色组、四色组、类似色）——帮助设计师快速找到协调的色彩搭配。</li>
+                        <li data-i18n="tool.color-picker.problem2">本工具提供 HEX、RGB、HSL 三种格式同步互转，支持原生颜色选择器、预设色板、数值输入和分别/全部复制。界面没有 HSV、CMYK 或 Alpha 透明度控制。</li>
+                        <li data-i18n="tool.color-picker.problem3">可直接输入 HEX、RGB 或 HSL 数值，也可打开系统颜色选择器或点击预设色板。当前没有随机配色、渐变生成、颜色历史或图片像素提取。</li>
                     </ul>
-                    <h4 data-i18n="tool.color-picker.formatTitle">五种颜色格式的技术背景</h4>
+                    <h4 data-i18n="tool.color-picker.formatTitle">三种受支持的颜色格式</h4>
                     <ul>
-                        <li data-i18n="tool.color-picker.formatHex"><strong>HEX：</strong>支持该格式的完整处理功能。</li>
-                        <li data-i18n="tool.color-picker.formatRgb"><strong>RGB：</strong>支持该格式的完整处理功能。</li>
-                        <li data-i18n="tool.color-picker.formatHsl"><strong>HSL：</strong>支持该格式的完整处理功能。</li>
+                        <li data-i18n="tool.color-picker.formatHex"><strong>HEX：</strong>输入框不含 #，接受 3 位或 6 位十六进制；复制时自动添加 #，不支持 Alpha 通道。</li>
+                        <li data-i18n="tool.color-picker.formatRgb"><strong>RGB：</strong>三个通道均为 0~255 的整数，复制为 rgb(r, g, b)。</li>
+                        <li data-i18n="tool.color-picker.formatHsl"><strong>HSL：</strong>H 为 0~360，S 和 L 为 0~100；复制为 hsl(h, s%, l%)。</li>
                     </ul>
                     <h4 data-i18n="tool.color-picker.featuresTitle">核心功能详解</h4>
                     <ul>
-                        <li data-i18n="tool.color-picker.featureOnline"><strong>可视化色轮：</strong>在 HSL
-                            色轮上点击或拖动取色——色轮外圈是色相（H），内部是饱和度（S）和亮度（L）的二维平面。比输入数字更直观——看到什么颜色就点什么位置。</li>
-                        <li data-i18n="tool.color-picker.featurePreview">
-                            <strong>五色值同步：</strong>选择任何颜色后，HEX、RGB、HSL、HSV、CMYK
-                            五种格式同时显示并支持一键复制。修改任一格式的值，其他格式自动同步更新。
-                        </li>
+                        <li data-i18n="tool.color-picker.featureOnline"><strong>原生颜色选择器：</strong>点击色块打开浏览器/系统颜色选择器；选择后 HEX、RGB、HSL 字段和预览同步更新。这里不是图片像素吸管。</li>
+                        <li data-i18n="tool.color-picker.featurePreview"><strong>三色值同步：</strong>HEX、RGB、HSL 任意一组有效输入都会更新其他格式。HSL 取整后再转回 RGB 可能有轻微误差；没有 HSV/CMYK 转换。</li>
                         <li data-i18n="tool.color-picker.featureExport"><strong>CSS
                                 渐变生成器：</strong>选择两种或多种颜色，自动生成 linear-gradient 或 radial-gradient 的 CSS
                             代码。实时预览渐变效果，支持调整角度和颜色停靠点。</li>
-                        <li data-i18n="tool.color-picker.featureSecurity">
-                            <strong>和谐配色方案：</strong>基于色轮角度关系自动生成配色——互补色（180° 对角）、三色组（120° 等分）、四色组（90°
-                            等分）、类似色（±30° 邻近）。帮助快速找到协调的色彩搭配。
-                        </li>
+                        <li data-i18n="tool.color-picker.featureSecurity"><strong>预设色板：</strong>页面提供一组常用颜色，点击即可应用；不会根据色轮角度自动生成互补色、三色组或四色组。</li>
                     </ul>
                 </div>
             </article>
@@ -629,13 +619,11 @@
                     </ul>
                     <h4 data-i18n="tool.color-picker.usageHexTitle">二、HEX格式</h4>
                     <ul>
-                        <li data-i18n="tool.color-picker.usageHex1"><strong>十六进制：</strong>以#开头，由6位十六进制数字组成（0-9,
-                            A-F）。</li>
-                        <li data-i18n="tool.color-picker.usageHex2"><strong>输入方式：</strong>直接输入6位颜色值，自动转换为大写。
-                        </li>
+                        <li data-i18n="tool.color-picker.usageHex1"><strong>十六进制：</strong>字段本身不显示 #，有效值为 3 位或 6 位十六进制数字（0-9、A-F）；复制结果会带 #。</li>
+                        <li data-i18n="tool.color-picker.usageHex2"><strong>输入方式：</strong>可直接输入 6 位颜色值，字母会自动转为大写；达到有效长度后同步其他格式。</li>
                         <li data-i18n="tool.color-picker.usageHex3"><strong>简写支持：</strong>支持3位简写（如#FFF），自动扩展为6位。
                         </li>
-                        <li data-i18n="tool.color-picker.usageHex4"><strong>复制：</strong>点击"复制"按钮复制完整HEX值。</li>
+                        <li data-i18n="tool.color-picker.usageHex4"><strong>复制：</strong>点击“复制”复制带 # 的完整 6 位 HEX 值；输入 3 位简写时会自动展开。</li>
                     </ul>
                     <h4 data-i18n="tool.color-picker.usageRgbTitle">三、RGB格式</h4>
                     <ul>
@@ -669,8 +657,7 @@
                         <li data-i18n="tool.color-picker.usageConvert1">
                             <strong>实时转换：</strong>修改任意格式的值，其他格式自动同步更新。
                         </li>
-                        <li data-i18n="tool.color-picker.usageConvert2"><strong>互相转换：</strong>三种格式完全等价，可以任意转换。
-                        </li>
+                        <li data-i18n="tool.color-picker.usageConvert2"><strong>转换边界：</strong>HEX 与 RGB 可逐值对应；RGB 与 HSL 经数学换算并取整，往返转换可能有轻微色差，并非所有显示值都完全可逆。</li>
                         <li data-i18n="tool.color-picker.usageConvert3">
                             <strong>复制全部：</strong>点击"复制全部格式"按钮一次性复制三种格式。
                         </li>
@@ -709,10 +696,8 @@
                             的每两位就是 RGB 一个通道的十六进制值。#FF0000 = RGB(255, 0, 0)。</li>
                         <li data-i18n="tool.color-picker.noteFormat2"><strong>RGB 与 HSL：</strong>需要数学转换——HSL
                             的色相由 RGB 三通道中最大值和最小值的差决定，饱和度和亮度由最大值和最小值的和决定。</li>
-                        <li data-i18n="tool.color-picker.noteFormat3"><strong>RGB 与 CMYK：</strong>CMYK
-                            是减色模型（油墨吸收光线），RGB 是加色模型（屏幕发射光线）。两者不能完美对应——某些鲜艳的 RGB 颜色在 CMYK 中无法精确再现。</li>
-                        <li data-i18n="tool.color-picker.noteFormat4"><strong>色域限制：</strong>屏幕显示的是 sRGB 色域，CMYK
-                            印刷色域不同——屏幕上看到的颜色和实际印刷效果可能有差异。重要项目建议打样确认。</li>
+                        <li data-i18n="tool.color-picker.noteFormat3"><strong>RGB 与 CMYK：</strong>CMYK 是印刷减色模型，RGB 是屏幕加色模型，两者不能简单无损互换。本页不提供 CMYK 数值或分色；印刷转换应使用带色彩管理的专业软件。</li>
+                        <li data-i18n="tool.color-picker.noteFormat4"><strong>色域限制：</strong>本页只处理 sRGB 范围的屏幕颜色，不提供 CMYK 色域警告、纸张 ICC 配置或油墨总量控制。</li>
                     </ul>
                     <h4 data-i18n="tool.color-picker.notesInputTitle">输入验证</h4>
                     <ul>
@@ -726,9 +711,79 @@
                             不同设备的屏幕色域和色彩校准不同——同一颜色在 iPhone 和 Android 上可能有差异。设计时以 sRGB 标准为准。</li>
                         <li data-i18n="tool.color-picker.noteFaq2"><strong>Q: 能输入颜色名称吗？</strong>A: 当前版本不支持 CSS
                             颜色名称（如 red、blue）。请直接输入 HEX 或 RGB 值。</li>
-                        <li data-i18n="tool.color-picker.noteFaq3"><strong>Q: 渐变色代码在旧浏览器中不生效？</strong>A: CSS
-                            gradient 需要添加浏览器前缀（-webkit-, -moz-）。现代浏览器（2020 年后）已不需要前缀。</li>
+                        <li data-i18n="tool.color-picker.noteFaq3"><strong>Q: 为什么复制失败？</strong>A: 复制使用 navigator.clipboard，需要安全上下文和浏览器权限。可检查页面是否为 HTTPS/localhost、是否允许剪贴板访问，或手动选中字段复制。</li>
                     </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.color-picker.guide.scenarioTitle">适用场景：在 HEX、RGB、HSL 之间同步转换</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="tool.color-picker.guide.scenarioIntro">本页提供原生颜色选择器、预设色板和三组数值输入。修改任意格式后，其他字段与预览会同步更新；支持 3 位或 6 位 HEX，以及 RGB/HSL 数值输入。没有 HSV、CMYK、透明度通道、历史记录或图片取色。</p>
+                    <h4 data-i18n="tool.color-picker.guide.tableTitle">格式范围与复制结果</h4>
+                    <table class="info-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="tool.color-picker.guide.thScene">项目</th>
+                                <th data-i18n="tool.color-picker.guide.thEffect">实际行为</th>
+                                <th data-i18n="tool.color-picker.guide.thTip">注意事项</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                    <tr>
+                        <td data-i18n="tool.color-picker.guide.row1Scene">HEX</td>
+                        <td data-i18n="tool.color-picker.guide.row1Effect">输入 3 位或 6 位十六进制，最大 6 个字符；复制时加 #</td>
+                        <td data-i18n="tool.color-picker.guide.row1Tip">3 位会展开为 6 位；不支持 #RGBA 或 #RRGGBBAA 透明度</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="tool.color-picker.guide.row2Scene">RGB</td>
+                        <td data-i18n="tool.color-picker.guide.row2Effect">R/G/B 均为 0~255 的整数</td>
+                        <td data-i18n="tool.color-picker.guide.row2Tip">输入过程中会 clamp 到范围；复制格式为 rgb(r, g, b)，没有 alpha 参数</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="tool.color-picker.guide.row3Scene">HSL</td>
+                        <td data-i18n="tool.color-picker.guide.row3Effect">H 为 0~360，S/L 为 0~100（界面按百分比显示）</td>
+                        <td data-i18n="tool.color-picker.guide.row3Tip">复制格式为 hsl(h, s%, l%)；HSL 与 RGB 通过算法转换，可能存在取整误差</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="tool.color-picker.guide.row4Scene">预设与复制</td>
+                        <td data-i18n="tool.color-picker.guide.row4Effect">提供常用色板；可分别复制 HEX/RGB/HSL，或一次复制三行</td>
+                        <td data-i18n="tool.color-picker.guide.row4Tip">复制依赖 Clipboard API；在非安全上下文或权限受限时可能失败</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="tool.color-picker.guide.row5Scene">图片取色 / HSV / CMYK</td>
+                        <td data-i18n="tool.color-picker.guide.row5Effect">本页不提供</td>
+                        <td data-i18n="tool.color-picker.guide.row5Tip">需要从图片像素取色请使用图片取色器；需要印刷 CMYK 时应使用专业设计软件做色彩转换</td>
+                    </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="tool.color-picker.guide.tipsTitle">保持颜色一致的建议</h4>
+                    <ul>
+                        <li data-i18n="tool.color-picker.guide.tip1"><strong>复制完整格式：</strong>HEX 复制结果带 #，RGB/HSL 带函数名，可直接用于 CSS；只需要十六进制数字时可手动去掉 #。</li>
+                        <li data-i18n="tool.color-picker.guide.tip2"><strong>注意 HSL 取整：</strong>RGB 转 HSL 后字段会四舍五入为整数，再转回 RGB 可能与原值相差 1~2 个色阶；需要精确品牌色时以 HEX/RGB 为准。</li>
+                        <li data-i18n="tool.color-picker.guide.tip3"><strong>印刷另做校色：</strong>本页只处理屏幕 sRGB 颜色，不提供 CMYK 油墨分色、色域警告或纸张模拟。</li>
+                    </ul>
+                    <h4 data-i18n="tool.color-picker.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="tool.color-picker.guide.mistake1"><strong>以为支持 HSV 和 CMYK 五格式互转：</strong>当前界面和复制结果都只有 HEX、RGB、HSL 三种。</li>
+                        <li data-i18n="tool.color-picker.guide.mistake2"><strong>以为可以调整透明度：</strong>没有 Alpha 通道，也不会生成 rgba()、hsla() 或 8 位 HEX 透明度。</li>
+                        <li data-i18n="tool.color-picker.guide.mistake3"><strong>以为这是图片吸管工具：</strong>只能选择颜色和输入数值，不能读取上传图片中的像素；图片取色需使用专门页面。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.color-picker.guide.relatedTitle">相关工具与教程</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="tool.color-picker.guide.relatedIntro">需要从图片取色、替换背景或配置图表配色时：</p>
+                    <ul class="related-tools">
+                        <li><a href="/image/eyedropper/" data-i18n="tool.color-picker.guide.rel1">图片取色器</a></li>
+                        <li><a href="/image/backcolor/" data-i18n="tool.color-picker.guide.rel2">图片背景色切换</a></li>
+                        <li><a href="/tool/chart/" data-i18n="tool.color-picker.guide.rel3">数据图表</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="tool.color-picker.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
                 </div>
             </article>
         </div>
@@ -754,7 +809,7 @@
 
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script>
         var updating = false;

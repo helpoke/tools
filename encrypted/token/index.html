@@ -3,16 +3,16 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="description" content="在线Token工具, JWT解析验证, Token随机生成, JWT生成签名, 支持JWT完整解码与过期校验, 离线工具保护数据安全。本地处理保护隐私。">
+    <meta name="description" content="在线 Token 工具，支持 JWT 解析、HS256/HS384/HS512 签名验证与生成、随机 Token 批量生成及时间声明检查。JWT Payload 仅做 Base64URL 解码，不是加密。">
     <meta name="keywords" content="JWT解析, JWT验证, Token生成, 随机Token, JWT生成, JWT签名, JWT在线解码, 免费Token工具">
     <meta name="author" content="余一叶知秋尽">
     <link rel="icon" href="/common/img/helpoke.webp" type="image/x-icon">
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -27,7 +27,7 @@
     <meta name="robots" content="index, follow">
     <title>Token在线工具 - JWT解析、Token生成、JWT签名</title>
     <meta property="og:title" content="Token在线工具 - JWT解析、Token生成、JWT签名">
-    <meta property="og:description" content="在线Token工具, JWT解析验证, Token随机生成, JWT生成签名, 支持JWT完整解码与过期校验, 离线工具保护数据安全">
+    <meta property="og:description" content="在线 Token 工具，支持 JWT 解析、HS256/HS384/HS512 签名验证与生成、随机 Token 批量生成及时间声明检查。JWT Payload 仅做 Base64URL 解码，不是加密。">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://helpoke.com/encrypted/token/">
     <meta property="og:site_name" content="Helpoke">
@@ -36,7 +36,7 @@
     <meta property="og:image" content="https://helpoke.com/common/img/helpoke.webp">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="Token在线工具 - JWT解析、Token生成、JWT签名">
-    <meta name="twitter:description" content="在线Token工具, JWT解析验证, Token随机生成, JWT生成签名, 支持JWT完整解码与过期校验, 离线工具保护数据安全">
+    <meta name="twitter:description" content="在线 Token 工具，支持 JWT 解析、HS256/HS384/HS512 签名验证与生成、随机 Token 批量生成及时间声明检查。JWT Payload 仅做 Base64URL 解码，不是加密。">
     <meta name="twitter:image" content="https://helpoke.com/common/img/helpoke.webp">
     <link rel="canonical" href="https://helpoke.com/encrypted/token/">
     <link rel="alternate" hreflang="zh" href="https://helpoke.com/encrypted/token/">
@@ -48,7 +48,7 @@
     <script src="./lib/crypto-js.min.js?v=cff55dc178" defer></script>
     <script src="/common/js/i18n/i18n.js?v=b42b7d305f" defer></script>
 
-    <link rel="stylesheet" href="style.css?v=a5fed10db6">
+    <link rel="stylesheet" href="style.css?v=0af801ea92">
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
@@ -334,9 +334,7 @@
                                 eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c
                                 ——这段三段式字符串就是 JWT（JSON Web Token）。它是现代 Web 应用中最常用的认证方式——用户登录后服务器签发 JWT，客户端每次请求携带此
                                 Token 证明身份。</li>
-                            <li data-i18n="encrypted.token.problem2">本工具提供三大功能：JWT 解析（粘贴 Token 自动解码
-                                Header/Payload/Signature，验证签名有效性）、随机 Token 生成（自定义长度、字符集、格式）、JWT 生成（设置 Secret 和
-                                Payload，选择签名算法，生成完整 JWT）。</li>
+                            <li data-i18n="encrypted.token.problem2">本工具提供 JWT 解析、HS256/384/512 签名验证与生成，以及随机 Token 生成。随机 Token 可设置长度、数量和字符集；格式单选框当前不会改变输出编码。</li>
                             <li data-i18n="encrypted.token.problem3">JWT 调试是开发者最常遇到的场景——收到一个 Token
                                 但不确定它包含什么信息、是否过期、签名是否正确。本工具的可视化解析界面将 JWT 的三段结构清晰展示——Header 的算法、Payload
                                 的声明（claims）、Signature 的验证状态一目了然。</li>
@@ -346,16 +344,12 @@
                             <li data-i18n="encrypted.token.formatJWT"><strong>JWT 结构：</strong>三段 Base64URL
                                 编码用点号分隔——Header.Payload.Signature。Header 声明算法（如 HS256），Payload 包含声明（iss/sub/exp
                                 等），Signature 用 Secret 对前两段签名。</li>
-                            <li data-i18n="encrypted.token.formatToken"><strong>随机
-                                    Token：</strong>纯随机字符串——可自定义长度（8-256 位）、字符集（大写/小写/数字/符号）和格式（原始/UUID/Hex）。用于 API
-                                Key、Session ID、CSRF Token 等场景。</li>
+                            <li data-i18n="encrypted.token.formatToken"><strong>随机 Token：</strong>长度 8~256，可勾选大小写、数字和符号，使用 crypto.getRandomValues 取随机字节。界面虽有原始/Hex/Base64 选项，但当前脚本始终输出原始字符集字符串，也不生成 UUID 格式。</li>
                         </ul>
                         <h4 data-i18n="encrypted.token.featuresTitle">核心功能</h4>
                         <ul>
-                            <li data-i18n="encrypted.token.featureOnline"><strong>JWT 解析：</strong>粘贴 JWT 自动解码——显示
-                                Header（算法/类型）、Payload（所有声明，时间戳自动转为可读格式）、Signature（验证签名有效性）。</li>
-                            <li data-i18n="encrypted.token.featurePreview"><strong>随机 Token
-                                    生成：</strong>自定义长度、字符集和格式——一键生成安全的随机 Token。支持批量生成多个。</li>
+                            <li data-i18n="encrypted.token.featureOnline"><strong>JWT 解析：</strong>显示 Header、Payload、Signature 和常见时间声明；点击解析后执行，并非粘贴即自动解码。无 Secret 时只解析内容，不验证签名。</li>
+                            <li data-i18n="encrypted.token.featurePreview"><strong>随机 Token 生成：</strong>使用 crypto.getRandomValues 和字符集取模映射，支持批量生成；输出格式选项暂未实现 Hex/Base64 转换，也不保证全局唯一。</li>
                             <li data-i18n="encrypted.token.featureExport"><strong>JWT 生成：</strong>设置
                                 Secret、选择算法（HS256/HS384/HS512）、填写 Payload 声明——生成完整的签名 JWT。</li>
                             <li data-i18n="encrypted.token.featureSecurity">
@@ -382,21 +376,17 @@
                                 HS256）和 typ（类型，固定为 JWT）。</li>
                             <li data-i18n="encrypted.token.usageJwtPayload"><strong>Payload
                                     解析：</strong>显示所有声明——iss（签发者）、sub（主题）、exp（过期时间）、iat（签发时间）等。时间戳自动转为人类可读格式。</li>
-                            <li data-i18n="encrypted.token.usageJwtTime"><strong>时间验证：</strong>自动检查 exp（是否过期）和
-                                nbf（是否生效）——显示当前时间与 Token 有效期的对比。</li>
+                            <li data-i18n="encrypted.token.usageJwtTime"><strong>时间提示：</strong>exp 与当前时间比较，iat/nbf 在未来时显示警告；这是浏览器本地的简单状态检查，不校验时区以外的服务器时钟偏差、完整 claims 或吊销状态。</li>
                             <li data-i18n="encrypted.token.usageJwtSignature"><strong>签名验证：</strong>用 Secret 重新计算
                                 Signature 并与 Token 中的 Signature 对比——匹配说明 Token 未被篡改。</li>
                         </ul>
                         <h4 data-i18n="encrypted.token.usageTokenTitle">随机 Token 生成</h4>
                         <ul>
-                            <li data-i18n="encrypted.token.usageTokenLength"><strong>设置长度：</strong>Token 长度 8-256
-                                位——API Key 建议 32 位以上，Session ID 建议 64 位以上。</li>
+                            <li data-i18n="encrypted.token.usageTokenLength"><strong>设置长度：</strong>Token 长度为 8~256 个字符，不是位数；数量输入范围为 1~50。脚本使用随机字节对字符集长度取模，可能有轻微模偏差。</li>
                             <li data-i18n="encrypted.token.usageTokenCount">
                                 <strong>字符集：</strong>勾选大写（A-Z）、小写（a-z）、数字（0-9）、符号（!@#$）——至少选择一种。
                             </li>
-                            <li data-i18n="encrypted.token.usageTokenCharset">
-                                <strong>格式选择：</strong>原始格式（纯随机字符串）、UUID 格式（8-4-4-4-12）、Hex 格式（仅十六进制字符）。
-                            </li>
+                            <li data-i18n="encrypted.token.usageTokenCharset"><strong>格式选择的实际状态：</strong>界面显示纯文本、Hex、Base64，但当前生成函数没有读取该选项，三种选择都会输出相同形式的原始字符串；也没有 UUID 格式。</li>
                             <li data-i18n="encrypted.token.usageTokenFormat"><strong>批量生成：</strong>设置生成数量——一次生成多个
                                 Token，适合批量创建测试数据。</li>
                             <li data-i18n="encrypted.token.usageTokenClick"><strong>点击生成：</strong>Token 立即生成并显示。
@@ -456,8 +446,7 @@
                         </ul>
                         <h4 data-i18n="encrypted.token.notesJwtTitle">JWT 注意</h4>
                         <ul>
-                            <li data-i18n="encrypted.token.noteJwt1"><strong>HS256 vs RS256：</strong>HS256
-                                使用对称密钥（同一个 Secret 签名和验证），RS256 使用非对称密钥（私钥签名，公钥验证）——微服务间通信用 RS256 更安全。</li>
+                            <li data-i18n="encrypted.token.noteJwt1"><strong>HS256 与 RS256：</strong>HS256 使用同一 Secret 进行 HMAC 签名和验证；RS256 使用私钥签名、公钥验证。本页只实现 HS256/384/512，不提供 RS256 验证。</li>
                             <li data-i18n="encrypted.token.noteJwt2"><strong>Token 大小：</strong>JWT 随每个 HTTP
                                 请求发送——Payload 越大，网络开销越高。保持 Payload 精简，只包含必要声明。</li>
                             <li data-i18n="encrypted.token.noteJwt3"><strong>存储位置：</strong>JWT 存储在 localStorage 易受
@@ -499,9 +488,79 @@
                                 是否正确——Secret 区分大小写。也检查算法是否匹配（HS256 vs HS512）。</li>
                             <li data-i18n="encrypted.token.noteFaq4"><strong>Q: JWT 和 Session 有什么区别？</strong>A:
                                 Session 存储在服务端（需要数据库），JWT 存储在客户端（无状态）。JWT 适合分布式系统和微服务。</li>
-                            <li data-i18n="encrypted.token.noteFaq5"><strong>Q: 生成的 Token 安全吗？</strong>A: 使用浏览器原生
-                                crypto.getRandomValues() 生成——密码学安全随机数，不可预测。</li>
+                            <li data-i18n="encrypted.token.noteFaq5"><strong>Q: 生成的 Token 安全吗？</strong>A: 随机字节来自 crypto.getRandomValues，但字符映射存在轻微模偏差，且唯一性、传输和存储仍需业务系统保证。JWT Secret 的安全同样取决于使用方式。</li>
                         </ul>
+                    </div>
+                </article>
+                <article class="info-details">
+                    <header>
+                        <h3 data-i18n="encrypted.token.guide.scenarioTitle">适用场景：本地调试 JWT 与生成测试用随机字符串</h3>
+                    </header>
+                    <div class="info-content">
+                        <p data-i18n="encrypted.token.guide.scenarioIntro">本页包含 JWT 解析、HS256/384/512 签名验证与生成，以及随机 Token 批量生成。JWT 的 Header 和 Payload 仅做 Base64URL 解码，不是加密；时间检查只覆盖 exp、iat、nbf 的简单状态。随机 Token 使用 crypto.getRandomValues，但当前“原始/Hex/Base64”格式选项未参与输出转换。</p>
+                        <h4 data-i18n="encrypted.token.guide.tableTitle">三个工具的真实能力</h4>
+                        <table class="info-table">
+                            <thead>
+                                <tr>
+                                    <th data-i18n="encrypted.token.guide.thScene">功能</th>
+                                    <th data-i18n="encrypted.token.guide.thEffect">实际行为</th>
+                                    <th data-i18n="encrypted.token.guide.thTip">注意事项</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            <tr>
+                                <td data-i18n="encrypted.token.guide.row1Scene">JWT 解析</td>
+                                <td data-i18n="encrypted.token.guide.row1Effect">解析三段式 Header、Payload、Signature，展示标准时间声明</td>
+                                <td data-i18n="encrypted.token.guide.row1Tip">无 Secret 时可查看内容但不验证签名；不会校验 iss/aud 的可信值或检查吊销列表</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="encrypted.token.guide.row2Scene">JWT 签名验证</td>
+                                <td data-i18n="encrypted.token.guide.row2Effect">仅支持 HMAC-SHA256/384/512；自动模式从 Header 的 alg 选择算法</td>
+                                <td data-i18n="encrypted.token.guide.row2Tip">不支持 RS256/ES256；比较为普通字符串相等，也没有完整的 JWT 库级 claims 校验</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="encrypted.token.guide.row3Scene">JWT 生成</td>
+                                <td data-i18n="encrypted.token.guide.row3Effect">可填写 iss/sub/aud/jti、iat/nbf/exp 和自定义 JSON claims</td>
+                                <td data-i18n="encrypted.token.guide.row3Tip">exp 按当前时间加指定分钟数；自定义 JSON 可覆盖前面的同名字段；仅用于开发测试</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="encrypted.token.guide.row4Scene">随机 Token</td>
+                                <td data-i18n="encrypted.token.guide.row4Effect">长度 8~256，数量输入 1~50，按勾选字符集逐字符取随机字节</td>
+                                <td data-i18n="encrypted.token.guide.row4Tip">使用取模映射字符，可能有轻微模偏差；数量未在脚本中再次校验，应遵守界面范围</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="encrypted.token.guide.row5Scene">输出格式与复制</td>
+                                <td data-i18n="encrypted.token.guide.row5Effect">提供纯文本/Hex/Base64 单选项，以及单个和全部复制</td>
+                                <td data-i18n="encrypted.token.guide.row5Tip">当前脚本始终输出所选字符集组成的原始字符串，三种格式选项不会改变结果</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                        <h4 data-i18n="encrypted.token.guide.tipsTitle">安全使用建议</h4>
+                        <ul>
+                            <li data-i18n="encrypted.token.guide.tip1"><strong>不要在 Payload 放秘密：</strong>Base64URL 只是编码，任何人拿到 Token 都能读取；密码、密钥、完整个人信息不应写入 claims。</li>
+                            <li data-i18n="encrypted.token.guide.tip2"><strong>服务端仍须完整验证：</strong>本页的签名匹配和时间提示不能替代服务端对算法白名单、签名、exp/nbf、iss/aud、吊销状态及权限的检查。</li>
+                            <li data-i18n="encrypted.token.guide.tip3"><strong>生产密钥不要粘贴到公共页面：</strong>虽然此页没有上传逻辑，生产 Secret 仍应只由可信后端保管；调试后清空输入并使用低权限测试密钥。</li>
+                        </ul>
+                        <h4 data-i18n="encrypted.token.guide.mistakesTitle">常见误区</h4>
+                        <ul>
+                            <li data-i18n="encrypted.token.guide.mistake1"><strong>以为支持 RS256 等非对称算法：</strong>生成和验证都只有 HS256/384/512；粘贴 RS256 Token 后自动验证会按 HMAC 逻辑处理，不能据此判断其真实签名有效。</li>
+                            <li data-i18n="encrypted.token.guide.mistake2"><strong>以为 Hex/Base64 按钮会转码：</strong>界面存在选项，但 generateTokens() 未读取 format 来转换输出；需要特定编码时请另行处理。</li>
+                            <li data-i18n="encrypted.token.guide.mistake3"><strong>把“未过期”当成“已认证”：</strong>exp 正常只说明时间声明未过期，不代表签名、签发者、受众、权限或吊销状态均可信。</li>
+                        </ul>
+                    </div>
+                </article>
+                <article class="info-details">
+                    <header>
+                        <h3 data-i18n="encrypted.token.guide.relatedTitle">相关工具</h3>
+                    </header>
+                    <div class="info-content">
+                        <p data-i18n="encrypted.token.guide.relatedIntro">需要 UUID、HMAC 或测试密码时：</p>
+                        <ul class="related-tools">
+                            <li><a href="/encrypted/uuid/" data-i18n="encrypted.token.guide.rel1">UUID 生成器</a></li>
+                            <li><a href="/encrypted/hmac/" data-i18n="encrypted.token.guide.rel2">HMAC 计算</a></li>
+                            <li><a href="/encrypted/pwd/" data-i18n="encrypted.token.guide.rel3">随机密码生成</a></li>
+                        </ul>
+                        <p class="content-meta" data-i18n="encrypted.token.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
                     </div>
                 </article>
             </div>
@@ -527,7 +586,7 @@
 
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="script.js?v=32c26a3e07" defer></script>
 

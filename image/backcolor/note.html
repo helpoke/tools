@@ -3,19 +3,19 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="description" content="在线图片背景色替换工具，支持多种预设颜色和自定义颜色，调整容差实现精准背景识别。本地处理保护隐私。">
-    <meta name="keywords" content="图片背景色切换, 背景色替换, 图片背景修改, 在线图片处理, 背景色工具">
+    <meta name="description" content="图片背景色切换工具说明：基于肤色掩码识别人像区域并保留，将其余像素覆盖为所选纯色；浏览器本地处理，输出不透明 PNG。">
+    <meta name="keywords" content="图片背景色切换, 背景色替换, 图片背景修改, 人像换底色, 肤色掩码">
     <meta name="author" content="Helpoke">
     <link rel="icon" href="/common/img/helpoke.webp" type="image/x-icon">
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
 
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="index, follow">
-    <title>图片背景色切换工具 - 图片背景色智能替换 | Helpoke 助点站</title>
-    <meta property="og:title" content="图片背景色切换工具 - 图片背景色智能替换 | Helpoke 助点站">
-    <meta property="og:description" content="图片背景色切换工具说明，在线图片背景色替换工具，支持多种预设颜色和自定义颜色，调整容差实现精准背景识别">
+    <title>图片背景色切换工具说明 | Helpoke 助点站</title>
+    <meta property="og:title" content="图片背景色切换工具说明 | Helpoke 助点站">
+    <meta property="og:description" content="图片背景色切换工具说明：基于肤色掩码识别人像区域并保留，将其余像素覆盖为所选纯色；浏览器本地处理，输出不透明 PNG。">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://helpoke.com/image/backcolor/note.html">
     <meta property="og:site_name" content="Helpoke">
@@ -23,8 +23,8 @@
     <meta property="og:locale:alternate" content="en_US">
     <meta property="og:image" content="https://helpoke.com/common/img/helpoke.webp">
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="图片背景色切换工具 - 图片背景色智能替换 | Helpoke 助点站">
-    <meta name="twitter:description" content="图片背景色切换工具说明，在线图片背景色替换工具，支持多种预设颜色和自定义颜色，调整容差实现精准背景识别">
+    <meta name="twitter:title" content="图片背景色切换工具说明 | Helpoke 助点站">
+    <meta name="twitter:description" content="图片背景色切换工具说明：基于肤色掩码识别人像区域并保留，将其余像素覆盖为所选纯色；浏览器本地处理，输出不透明 PNG。">
     <meta name="twitter:image" content="https://helpoke.com/common/img/helpoke.webp">
     <link rel="canonical" href="https://helpoke.com/image/backcolor/note.html">
     <link rel="alternate" hreflang="zh" href="https://helpoke.com/image/backcolor/note.html">
@@ -39,31 +39,31 @@
                 "name": "为什么替换后的图片边缘会有颜色残留？",
                 "acceptedAnswer": {
                     "@type": "Answer",
-                    "text": "这通常是因为背景色与前景色之间存在过渡区域。解决方法：尝试调整容差值，适当增大容差可以覆盖边缘的过渡像素；如果效果仍不理想，可以尝试使用图片编辑软件进行精细处理，或重新拍摄图片时确保背景色更加均匀。"
+                    "text": "边缘残留通常来自三个方面：一是肤色掩码的固定阈值和轻微模糊无法精确识别发丝、眼镜等精细边缘；二是暖色背景（如木色、砖墙）被误当成肤色保留；三是 JPG 压缩在边缘产生的噪点。没有可调整的有效容差。建议换用背景更干净的原图、裁剪主体或使用专业抠图工具处理精细边缘。"
                 }
             },
             {
                 "@type": "Question",
-                "name": "容差值应该如何设置？",
+                "name": "哪些图片适合用这个工具？",
                 "acceptedAnswer": {
                     "@type": "Answer",
-                    "text": "容差值的设置取决于图片的具体情况：背景色非常均匀时，容差设为10-20即可；背景存在轻微渐变或阴影时，容差设为20-35较为合适；背景颜色复杂时，可能需要设为35-50，但需注意避免误替换前景区域。建议从小值开始逐步调整，观察效果后再决定。"
+                    "text": "本工具基于肤色掩码识别人像，适合证件照、职业形象照等有人物主体的照片。如果图片中没有肤色像素（如产品图、风景、宠物），工具会把整张图覆盖成纯色，应改用专门的抠图或背景移除工具。深色皮肤、复杂光影或浅色衣物容易误判。"
                 }
             },
             {
                 "@type": "Question",
-                "name": "工具支持透明背景的图片吗？",
+                "name": "工具支持生成透明背景吗？",
                 "acceptedAnswer": {
                     "@type": "Answer",
-                    "text": "工具支持处理透明背景的PNG图片。上传透明背景图片后，工具会将透明区域视为背景进行替换。但需要注意的是，如果前景主体本身包含透明部分，替换时可能会影响这些区域。"
+                    "text": "不支持。输出始终是不透明 PNG，背景会填充为所选颜色。如需透明抠图，请使用支持 Alpha 通道的专业背景移除工具。"
                 }
             },
             {
                 "@type": "Question",
-                "name": "处理后的图片会损失质量吗？",
+                "name": "图片处理后会损失质量吗？",
                 "acceptedAnswer": {
                     "@type": "Answer",
-                    "text": "工具采用无损处理方式，不会对图片的像素信息造成损失。处理后的图片会保持原有的分辨率和画质。但如果原始图片本身质量较低，替换背景后可能会更加明显地暴露原图的缺陷。"
+                    "text": "工具使用 Canvas 2D getImageData/putImageData 读写像素，本身不会主动降低分辨率。但肤色掩码是固定阈值处理，精细边缘（发丝、眼镜）可能出现缺口或残留，这属于算法边界而非格式压缩损失。处理后的 PNG 是无损格式，保存的是算法输出结果。"
                 }
             },
             {
@@ -71,7 +71,7 @@
                 "name": "可以批量处理多张图片吗？",
                 "acceptedAnswer": {
                     "@type": "Answer",
-                    "text": "目前工具仅支持单张图片处理。如果需要批量处理多张图片，建议依次上传处理，或使用其他批量处理工具。我们正在开发批量处理功能，敬请期待。"
+                    "text": "当前工具仅支持单张处理。需要批量处理时请逐张上传并保存结果；若只是统一格式和尺寸，可先用图像压缩或转换工具整理素材，再换底。"
                 }
             },
             {
@@ -79,7 +79,7 @@
                 "name": "为什么上传的图片显示为黑色或无法处理？",
                 "acceptedAnswer": {
                     "@type": "Answer",
-                    "text": "这可能是由于图片格式不兼容或浏览器不支持该图片的编码方式。建议尝试使用常用的图片格式（JPG、PNG、WebP），并使用Chrome、Firefox等现代浏览器。如果问题仍然存在，可能是图片本身存在损坏，建议重新获取图片文件。"
+                    "text": "这通常是浏览器不支持该图片的编码方式，或图片文件损坏。建议尝试常用格式（JPG、PNG、WebP），并使用 Chrome、Firefox、Edge 等现代浏览器。若问题持续，重新获取图片文件。"
                 }
             }
         ]
@@ -108,135 +108,126 @@
         }
 
         header {
-            background: linear-gradient(90deg, #10B981 0%, #059669 100%);
-            color: white;
-            padding: 50px 30px;
             text-align: center;
-            border-radius: 15px;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, var(--bg-secondary), var(--bg-primary));
+            border-radius: 12px;
             margin-bottom: 30px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
         }
 
-        h1 {
-            font-size: 2.5rem;
-            margin-bottom: 15px;
+        header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            color: var(--text-primary);
         }
 
-        .subtitle {
-            font-size: 1.2rem;
-            opacity: 0.9;
+        header .subtitle {
+            font-size: 1.1em;
+            color: var(--text-secondary);
             margin-bottom: 20px;
         }
 
         .back-link {
-            display: inline-block;
-            padding: 8px 20px;
-            background: rgba(255, 255, 255, 0.2);
-            color: white;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            margin: 0 5px;
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
             text-decoration: none;
-            border-radius: 20px;
-            transition: background 0.3s;
-            margin: 0 10px;
+            border-radius: 6px;
+            transition: background 0.2s;
         }
 
         .back-link:hover {
-            background: rgba(255, 255, 255, 0.3);
+            background: var(--border-color);
         }
 
         .content-wrapper {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 30px;
-            margin-bottom: 30px;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
         }
 
         .info-section {
-            background: var(--bg-card);
-            padding: 35px;
-            border-radius: 15px;
-            box-shadow: var(--box-shadow);
+            background: var(--bg-secondary);
+            padding: 25px;
+            border-radius: 10px;
             border: 1px solid var(--border-color);
         }
 
         .info-section h2 {
-            color: #059669;
-            margin-bottom: 20px;
-            padding-bottom: 12px;
-            border-bottom: 3px solid #059669;
-            font-size: 1.5rem;
+            font-size: 1.4em;
+            color: var(--accent-color);
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--border-color);
         }
 
         .info-section h3 {
-            color: var(--primary-color);
-            margin: 25px 0 15px;
-            font-size: 1.2rem;
+            font-size: 1.15em;
+            color: var(--text-primary);
+            margin: 18px 0 10px;
         }
 
         .info-section p {
-            font-size: 1.05rem;
-            margin-bottom: 15px;
-            text-indent: 2em;
-        }
-
-        .info-section ul {
-            padding-left: 30px;
-            margin-bottom: 15px;
-        }
-
-        .info-section li {
-            margin-bottom: 10px;
-            font-size: 1.02rem;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
         }
 
         .feature-list {
             display: flex;
             flex-wrap: wrap;
-            gap: 12px;
+            gap: 10px;
+            margin: 15px 0;
         }
 
         .feature-tag {
             background: var(--bg-tertiary);
-            color: #059669;
-            padding: 6px 15px;
+            color: var(--accent-color);
+            padding: 6px 14px;
             border-radius: 20px;
-            font-size: 0.95rem;
+            font-size: 0.9em;
+            border: 1px solid var(--border-color);
         }
 
         .warning-box {
             background: var(--bg-tertiary);
-            border-left: 4px solid var(--warning-color);
+            border-left: 4px solid var(--accent-color);
             padding: 15px 20px;
-            margin: 20px 0;
+            margin: 15px 0;
             border-radius: 0 8px 8px 0;
-            border-top: 1px solid var(--border-color);
-            border-right: 1px solid var(--border-color);
-            border-bottom: 1px solid var(--border-color);
         }
 
         .warning-box p {
-            margin-bottom: 0 !important;
-            text-indent: 0 !important;
+            margin-bottom: 8px;
+            font-weight: bold;
         }
 
-        @media (max-width: 768px) {
-            .content-wrapper {
-                grid-template-columns: 1fr;
-            }
+        .warning-box ul {
+            padding-left: 20px;
+        }
 
-            h1 {
-                font-size: 1.8rem;
-            }
+        .warning-box li {
+            margin-bottom: 6px;
+            color: var(--text-secondary);
+        }
 
-            .info-section,
-            .tool-section,
-            .related-tools {
-                padding: 20px;
-            }
+        footer {
+            text-align: center;
+            padding: 30px 20px;
+            color: var(--text-secondary);
+            font-size: 0.9em;
+            border-top: 1px solid var(--border-color);
+        }
+
+        @media (max-width: 600px) {
+            header h1 { font-size: 1.5em; }
+            .note-container { padding: 10px; }
         }
     </style>
-
-    <link rel="stylesheet" href="styles.css?v=1f41d60bd7">
-    <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
     <link rel="stylesheet" href="/common/css/note.css?v=3e7f4a22ac">
     <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=ce6f72d6b4">
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
@@ -246,8 +237,8 @@
 <body>
     <div class="note-container">
         <header>
-            <h1>图片背景色切换工具 - 图片背景色智能替换</h1>
-            <p class="subtitle">一键替换图片背景颜色，支持多种预设颜色和自定义颜色，智能背景识别技术</p>
+            <h1>图片背景色切换工具说明</h1>
+            <p class="subtitle">基于肤色掩码识别人像区域并保留，将其余像素覆盖为所选纯色</p>
             <a href="/" class="back-link"><i class="fas fa-home"></i> 返回首页</a>
             <a href="index.html" class="back-link"><i class="fas fa-tools"></i> 使用工具</a>
         </header>
@@ -255,94 +246,77 @@
         <div class="content-wrapper">
             <div class="info-section">
                 <h2>关于图片背景色切换</h2>
-                <p>图片背景色切换工具是一款基于浏览器端图像处理技术的在线工具，专门用于快速替换图片中的背景颜色。它采用先进的色彩相似度算法和边缘检测技术，可以智能识别并分离图片中的前景主体与背景区域，实现精准的背景色替换。无论是电商产品摄影、证件照处理，还是设计素材优化，这款工具都能帮助您在几分钟内完成专业级的背景色调整。
+                <p>图片背景色切换工具是一款纯浏览器端的在线图像处理工具，专门用于给有人物主体的照片替换背景颜色。它不依赖云端服务，图像数据在本地完成解码、像素计算和导出，全程不上传到服务器。
                 </p>
-                <p>工具的核心技术原理是通过分析图片中每个像素的颜色值，计算其与目标背景色的相似度，从而确定哪些像素属于背景区域。通过调整容差参数，用户可以灵活控制背景识别的精确程度：容差值越小，只替换与原背景色完全一致的像素；容差值越大，则会包含颜色相近的区域，适合处理渐变背景或色彩过渡的场景。这种智能化的处理方式大大提高了背景替换的效率和准确性。
+                <p>它采用<strong>肤色掩码算法</strong>——在 YCrCb、RGB、HSV 三个色彩空间中联合判断每个像素是否属于皮肤或相近肤色区域，将判定为前景的像素保留，其余区域覆盖为用户选择的目标颜色。这不是通用语义分割，也不是按四角像素采样替换背景；它只对<strong>画面里有人物主体</strong>的图片有效。
                 </p>
-                <p>值得一提的是，所有图像处理操作均在浏览器本地完成，无需将图片上传到服务器。这意味着您可以安全地处理任何敏感图片，包括个人证件照、商业机密图片等，完全不用担心数据泄露的风险。工具支持
-                    JPG、PNG、WebP、GIF、BMP 等多种常见图片格式，兼容性强，使用便捷。</p>
+                <p>输出固定为不透明 PNG，内置 8 种预设颜色和自定义取色器。处理速度取决于图片分辨率和设备性能，一张 1080p 照片通常在几秒内完成。
+                </p>
 
                 <h2>操作步骤详解</h2>
-                <h3>第一步：导入待处理图片</h3>
-                <p>点击上传区域或直接拖拽图片到指定位置。工具支持 JPG、PNG、WebP、GIF、BMP 等多种常见图片格式。上传后，图片会在预览区域显示，方便您查看和确认。</p>
+                <h3>第一步：载入原图</h3>
+                <p>点击上传区域或拖拽图片到指定位置。支持浏览器能够解码的 JPG、PNG、WebP、GIF、BMP 等格式。上传后工具会读取整张图片的像素并建立原图数据；动态 GIF 只处理第一帧。</p>
 
-                <h3>第二步：选择背景颜色</h3>
-                <p>在颜色选择区域，您可以从预设的 8 种常用颜色中选择，包括白色、黑色、红色、绿色、蓝色等。如果预设颜色不能满足您的需求，还可以点击自定义颜色按钮，通过颜色选择器精确设置您想要的背景颜色。</p>
+                <h3>第二步：选择目标背景色</h3>
+                <p>从 8 种预设颜色中选择（白、黑、红、绿、蓝、黄、品红、青），或通过自定义取色器输入任意 HEX 值。证件照常见选择：白底用 #FFFFFF 或微灰白、蓝底用 #438EDB 或接近色。</p>
 
-                <h3>第三步：调整背景检测容差</h3>
-                <p>通过拖动容差滑块，可以调整背景识别的范围。容差值越小，识别范围越精确，只替换与原背景颜色完全一致的区域；容差值越大，识别范围越广，可以替换颜色相近的区域。建议根据图片实际情况调整，以获得最佳效果。
-                </p>
-
-                <h3>第四步：应用并下载</h3>
-                <p>点击"应用背景替换"按钮，工具会自动处理图片并在预览区域显示替换后的效果。确认满意后，点击"下载结果图片"即可将修改后的图片保存到本地。处理后的图片会保持原有的图片格式和分辨率，确保输出质量。</p>
+                <h3>第三步：应用与下载</h3>
+                <p>点击"应用背景替换"按钮，工具会按当前颜色重新生成整张结果图。耗时取决于分辨率和设备，处理大图时请保持页面打开。确认效果满意后下载，文件名包含所选颜色的十六进制值。</p>
+                <p><em>注意：当前版本容差滑块未参与实际像素计算，页面上的该控件已隐藏。效果主要取决于原图中肤色与背景的自然对比。</em></p>
             </div>
 
             <div class="info-section">
-                <h2>实战场景</h2>
-                <p><strong>电商卖家：</strong>快速更换产品图片背景颜色，打造统一风格的商品展示页面，提升店铺视觉效果。</p>
-                <p><strong>设计师：</strong>在设计过程中需要为素材更换不同背景色，快速预览各种配色方案，提高设计效率。</p>
-                <p><strong>证件照处理：</strong>将证件照背景更换为白色、蓝色或红色，满足不同证件的要求。</p>
-                <p><strong>社交媒体运营：</strong>为配图更换背景色，使图片在社交媒体上更加醒目和吸引人。</p>
-                <p><strong>普通用户：</strong>日常图片处理需求，如更换照片背景、调整图片整体色调等。</p>
+                <h2>适用场景</h2>
+                <p><strong>证件照处理：</strong>将证件照背景更换为白色、蓝色或红色，满足不同证件的要求。证件照通常背景干净、肤色清晰，是本工具的最佳适用场景。</p>
+                <p><strong>职业形象照 / 社交媒体头像：</strong>为形象照或头像更换品牌色、纯色背景，提升视觉一致性。</p>
+                <p><strong>设计师快速预览：</strong>在设计过程中为素材快速替换背景色，预览不同配色方案的整体感觉。</p>
+                <p><strong>不适用场景：</strong>产品图、风景、宠物、食物等<strong>没有明显肤色像素</strong>的图片——工具会把整张图覆盖成纯色，应改用专门的抠图或背景移除工具。</p>
 
-                <h2>核心功能亮点</h2>
+                <h2>核心功能</h2>
                 <div class="feature-list">
-                    <span class="feature-tag">本地处理，保护隐私</span>
-                    <span class="feature-tag">支持多种图片格式</span>
-                    <span class="feature-tag">8种预设颜色</span>
-                    <span class="feature-tag">自定义颜色选择</span>
-                    <span class="feature-tag">可调背景检测容差</span>
-                    <span class="feature-tag">实时预览效果</span>
-                    <span class="feature-tag">一键下载结果</span>
+                    <span class="feature-tag">本地处理，不上传服务器</span>
+                    <span class="feature-tag">支持 JPG / PNG / WebP / GIF / BMP</span>
+                    <span class="feature-tag">8 种预设颜色</span>
+                    <span class="feature-tag">自定义 HEX 取色</span>
+                    <span class="feature-tag">纯浏览器端 Canvas 实现</span>
+                    <span class="feature-tag">不透明 PNG 输出</span>
                     <span class="feature-tag">无需安装软件</span>
                 </div>
-                <p>工具的核心优势在于智能背景识别技术。通过调整容差值，您可以精确控制背景替换的范围，确保前景主体不受影响。无论是简单的纯色背景还是复杂的渐变背景，都能得到满意的处理效果。</p>
+                <p>核心优势是<strong>纯本地处理</strong>——用 Canvas 2D 的 getImageData / putImageData 读写像素，从上传到下载全程不产生网络请求，适合处理含个人信息的证件照或内部截图。它不是通用抠图，对非人像图片无效。</p>
 
                 <div class="warning-box">
-                    <p><strong>注意事项：</strong></p>
+                    <p><strong>使用建议：</strong></p>
                     <ul>
-                        <li>背景颜色过于复杂或与前景颜色相近时，可能会影响替换效果</li>
-                        <li>建议使用背景颜色相对单一的图片，以获得最佳替换效果</li>
-                        <li>容差值设置过大可能会误替换前景区域，需谨慎调整</li>
-                        <li>处理期间请勿关闭浏览器或刷新页面，以免数据丢失</li>
-                        <li>GIF 动态图片仅处理第一帧，如需处理完整动图请使用其他工具</li>
+                        <li>优先使用背景干净、肤色清晰、光线均匀的人像照片</li>
+                        <li>暖色衣物、木质墙面、砖红色背景可能被当成肤色而保留</li>
+                        <li>深色皮肤、强光影或逆光下肤色判定可能不稳，先用小图试效果</li>
+                        <li>发丝、眼镜、半透明边缘可能有残留或生硬，精细处理建议用专业工具</li>
+                        <li>输出固定为不透明 PNG，需要透明背景请改用抠图工具</li>
                     </ul>
                 </div>
 
-                <h2>实战案例：电商产品图片背景优化</h2>
-                <p>小王是一名淘宝卖家，经营着一家手工饰品店。他拍摄了一批产品照片，但由于拍摄环境限制，所有照片的背景都是白色的，显得单调乏味。他希望将部分产品的背景改为浅灰色或米色，以突出产品的质感和层次感。</p>
-                <p><strong>使用步骤：</strong></p>
-                <ol>
-                    <li>小王将需要处理的产品图片上传到工具中，共15张照片。</li>
-                    <li>对于金属材质的饰品，他选择浅灰色作为新背景色，设置容差值为20，这样可以精确替换白色背景而不影响金属的光泽。</li>
-                    <li>对于布艺材质的饰品，他选择米色作为背景色，设置容差值为35，因为布艺产品边缘可能存在轻微的阴影过渡。</li>
-                    <li>处理完成后，小王发现有几张图片的边缘存在轻微的颜色残留，他微调了容差值并重新处理，最终获得满意的效果。</li>
-                    <li>将处理后的图片下载并应用到店铺中，产品展示效果焕然一新，顾客反馈明显提升。</li>
-                </ol>
-                <p><strong>效果对比：</strong>处理前，所有产品都在白色背景上，缺乏层次感；处理后，不同材质的产品搭配不同色调的背景，整体视觉效果更加专业和高级，有效提升了商品的吸引力和购买转化率。</p>
+                <h2>实战案例：证件照换底</h2>
+                <p>小李刚拍了一张白底证件照，求职简历需要蓝底版本。他打开本工具，上传照片、选择蓝色（#438EDB）、点击应用。几秒后得到一张蓝底证件照，面部和衣物保留完整，背景均匀。放大检查发现额头边缘有轻微残留——这是原图背景与肤色交界处的过渡色被误判，裁剪时裁掉该边缘即可。最终效果简历可用，省去了重新拍照或手动抠图。</p>
 
                 <h2>FAQ 常见问题</h2>
 
                 <h3>Q1：为什么替换后的图片边缘会有颜色残留？</h3>
-                <p>这通常是因为背景色与前景色之间存在过渡区域。解决方法：尝试调整容差值，适当增大容差可以覆盖边缘的过渡像素；如果效果仍不理想，可以尝试使用图片编辑软件进行精细处理，或重新拍摄图片时确保背景色更加均匀。
-                </p>
+                <p>边缘残留通常来自三个方面：一是肤色掩码的固定阈值和轻微模糊无法精确识别发丝、眼镜等精细边缘；二是暖色背景（如木色、砖墙）被误当成肤色保留；三是 JPG 压缩在边缘产生的噪点。没有可调整的有效容差。建议换用背景更干净的原图、裁剪主体或使用专业抠图工具处理精细边缘。</p>
 
-                <h3>Q2：容差值应该如何设置？</h3>
-                <p>容差值的设置取决于图片的具体情况：背景色非常均匀时，容差设为10-20即可；背景存在轻微渐变或阴影时，容差设为20-35较为合适；背景颜色复杂时，可能需要设为35-50，但需注意避免误替换前景区域。建议从小值开始逐步调整，观察效果后再决定。
-                </p>
+                <h3>Q2：哪些图片适合用这个工具？</h3>
+                <p>适合证件照、职业形象照等有人物主体、肤色清晰的照片。如果图片中没有肤色像素（产品图、风景、宠物），工具会把整张图覆盖成纯色，应改用抠图或背景移除工具。深色皮肤、浅色衣物（米色、卡其）容易误判。</p>
 
-                <h3>Q3：工具支持透明背景的图片吗？</h3>
-                <p>工具支持处理透明背景的PNG图片。上传透明背景图片后，工具会将透明区域视为背景进行替换。但需要注意的是，如果前景主体本身包含透明部分，替换时可能会影响这些区域。</p>
+                <h3>Q3：工具支持生成透明背景吗？</h3>
+                <p>不支持。输出始终是不透明 PNG，背景会填充为所选颜色。如需透明抠图，请使用支持 Alpha 通道的专业背景移除工具。</p>
 
                 <h3>Q4：处理后的图片会损失质量吗？</h3>
-                <p>工具采用无损处理方式，不会对图片的像素信息造成损失。处理后的图片会保持原有的分辨率和画质。但如果原始图片本身质量较低，替换背景后可能会更加明显地暴露原图的缺陷。</p>
+                <p>Canvas 2D 读写像素不会主动降低分辨率。但肤色掩码是固定阈值处理，精细边缘（发丝、眼镜）可能出现缺口或残留，这属于算法边界而非格式压缩损失。输出 PNG 是无损格式。</p>
 
                 <h3>Q5：可以批量处理多张图片吗？</h3>
-                <p>目前工具仅支持单张图片处理。如果需要批量处理多张图片，建议依次上传处理，或使用其他批量处理工具。我们正在开发批量处理功能，敬请期待。</p>
+                <p>当前仅支持单张处理。批量时请逐张上传保存；若只需统一格式尺寸，可先压缩或转换素材再换底。</p>
 
                 <h3>Q6：为什么上传的图片显示为黑色或无法处理？</h3>
-                <p>这可能是由于图片格式不兼容或浏览器不支持该图片的编码方式。建议尝试使用常用的图片格式（JPG、PNG、WebP），并使用Chrome、Firefox等现代浏览器。如果问题仍然存在，可能是图片本身存在损坏，建议重新获取图片文件。
-                </p>
+                <p>通常是浏览器不支持该图片的编码方式，或文件损坏。建议使用 JPG、PNG、WebP 格式，Chrome / Firefox / Edge 等现代浏览器。若持续失败，重新获取原图。</p>
             </div>
         </div>
 
@@ -350,31 +324,30 @@
             <h2>最佳实践建议</h2>
             <div class="warning-box">
                 <ul>
-                    <li><strong>保留原图备份：</strong>图像处理多为有损操作，处理前请备份原始文件。</li>
-                    <li><strong>按需选择格式：</strong>照片用 JPG / WebP，透明图用 PNG，动画用 GIF / WebP。</li>
-                    <li><strong>控制批量规模：</strong>单次处理图片数量不宜过多，避免浏览器内存不足。</li>
-                    <li><strong>注意隐私安全：</strong>虽然本工具本地处理，但仍建议在可信设备上操作敏感图片。</li>
-                    <li><strong>避免重复压缩：</strong>重复有损压缩会累积画质损失，尽量从原图一次性处理到位。</li>
+                    <li><strong>先用小图验收：</strong>先用缩小版或裁剪区域检查面部、衣物、背景空隙和边缘，满意后再处理原图，避免大图计算等待。</li>
+                    <li><strong>对号入座选工具：</strong>人像换底用本工具，商品图/风景抠图用专门的背景移除工具，不要互相替代。</li>
+                    <li><strong>接受算法边界：</strong>肤色掩码不是语义分割，发丝、眼镜、衣物轮廓可能处理不好。需要精细边缘请准备手动修补。</li>
+                    <li><strong>输出后用压缩工具收尾：</strong>PNG 体积通常较大，发布到网页前可用图片压缩工具减小体积；有损转换可能再次损失边缘质量。</li>
+                    <li><strong>处理敏感图片：</strong>证件照、内部截图等建议在无痕窗口处理，用完关闭即可清除；确认下载文件位置避免被同步。</li>
                 </ul>
             </div>
-        </div>
 
-        <div id="note-footer-container" data-tool-title="开始使用图片背景色切换工具" data-tool-url="index.html"
-            data-btn-color="#10B981"></div>
-
-        <div class="related-tools">
             <h2>相关工具</h2>
-            <div class="tool-links">
-                <a href="../compressor/index.html" class="tool-link">图像批量压缩工具</a>
-                <a href="../cropping/index.html" class="tool-link">图片裁剪工具</a>
-                <a href="../watermark/index.html" class="tool-link">图片水印添加工具</a>
-                <a href="../edit/index.html" class="tool-link">图片旋转与模糊工具</a>
-            </div>
+            <p>图片换底后通常还需要裁剪、压缩、格式转换等收尾操作，以下工具配合使用效果更佳：</p>
+            <ul style="padding-left: 20px; color: var(--text-secondary);">
+                <li><a href="/image/cropping/">图像裁剪与调整</a> — 裁去多余边角、修正构图</li>
+                <li><a href="/image/compressor/">图片压缩</a> — 减小 PNG 体积，适合网页发布</li>
+                <li><a href="/image/convert/">图片格式转换</a> — 转换为 JPG / WebP，需再次接受有损压缩</li>
+                <li><a href="/image/edit/">图像编辑器</a> — 微调亮度、对比度，或对残留边缘做精细修补</li>
+                <li><a href="/image/watermark-add/">图片水印添加</a> — 为成品添加品牌水印</li>
+            </ul>
         </div>
-    </div>
 
-    <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
-    <script src="script.js?v=b221df8907" defer></script>
+        <footer>
+            <p>内容由 Helpoke 技术团队撰写与维护 · 最后更新：2026-12-07</p>
+            <p>发现错误或有建议？欢迎 <a href="/contact/">联系我们</a></p>
+        </footer>
+    </div>
 </body>
 
 </html>

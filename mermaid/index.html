@@ -11,9 +11,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -44,7 +44,7 @@
     <link rel="alternate" hreflang="x-default" href="https://helpoke.com/mermaid/">
 
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <link rel="stylesheet" href="style.css?v=0d4d562427">
     <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=ce6f72d6b4">
@@ -196,9 +196,7 @@ flowchart LR
                             等图形工具画的流程图、架构图确实好看，但修改成本极高——拖拽对齐半天，改一个节点又要重新排版。更麻烦的是，这些工具生成的二进制文件无法纳入 Git
                             版本管理，团队协作时经常出现"你的图和我看到的不一样"的混乱。Mermaid 的出现解决了这个矛盾——它用纯文本语法定义图表，代码即图表，修改文字就能更新图形，天然支持
                             diff 和版本控制。</li>
-                        <li data-i18n="tool.mermaid.intro.problem2">本工具是一个完整的 Mermaid 在线工作台：左侧是基于 CodeMirror 6
-                            的代码编辑器（语法高亮、自动换行、全屏），右侧是实时预览区（修改代码后 300ms 自动重新渲染）。支持流程图、时序图、状态图、类图、ER 图、饼图、甘特图、用户旅程图共 8
-                            种图表类型。内置电商场景示例——从订单流程到用户旅程，点击即可查看复杂图表示例。</li>
+                        <li data-i18n="tool.mermaid.intro.problem2"><strong>编辑器与示例：</strong>左侧是普通 textarea 代码输入框，并未集成 CodeMirror；右侧在输入事件后立即调用渲染，没有 300ms 防抖。支持流程图、时序图、状态图、类图、ER 图、饼图、甘特图、用户旅程图，并提供自定义与电商示例。</li>
                         <li data-i18n="tool.mermaid.intro.problem3">
                             所有渲染和导出都在浏览器本地完成——你的系统架构图、数据库设计、业务流程不会上传到任何服务器。渲染结果可导出为 PNG（2倍分辨率，适合文档插入）或
                             SVG（矢量无损，适合网页嵌入和印刷）。GitHub、GitLab、Notion、Typora 等平台已原生支持 Mermaid
@@ -214,14 +212,10 @@ flowchart LR
                     </ul>
                     <h4 data-i18n="tool.mermaid.intro.coreTitle">工作台功能</h4>
                     <ul>
-                        <li data-i18n="tool.mermaid.intro.core1"><strong>实时预览引擎：</strong>代码修改后 300ms
-                            防抖自动重新渲染——既保证即时反馈，又避免频繁输入导致的渲染风暴。语法错误时预览区显示错误位置和原因（精确到行号），帮助快速定位拼写错误或未闭合的括号。支持 10
-                            种主题色切换，一键改变图表视觉风格。</li>
+                        <li data-i18n="tool.mermaid.intro.core1"><strong>预览与主题：</strong>输入后立即重新渲染，也可在编辑框中按 Ctrl/Cmd+Enter 手动触发；语法错误会显示 Mermaid 返回的信息，但不保证精确到行号。预览区提供 10 个颜色主题圆点。</li>
                         <li data-i18n="tool.mermaid.intro.core2"><strong>交互导航：</strong>大型图表（50+
                             节点）难免超出屏幕。滚轮缩放（10%-500%）+ 鼠标拖拽平移，可以自由浏览图表的任意区域。全屏模式隐藏所有 UI 元素，只保留图表本身，适合演示和截图。</li>
-                        <li data-i18n="tool.mermaid.intro.core3"><strong>双格式导出：</strong>PNG 使用 Canvas 光栅化，默认 2
-                            倍分辨率（Retina 级别），适合插入 Word/PPT/邮件。SVG 直接输出矢量文件，无论放大多少倍都不失真，适合网页嵌入、印刷设计、导入 Figma 进一步编辑。
-                        </li>
+                        <li data-i18n="tool.mermaid.intro.core3"><strong>PNG 导出：</strong>“下载”按钮只生成 PNG：深拷贝 SVG 后用 html2canvas 栅格化，通常使用 2 倍尺寸，饼图为 3 倍，背景为白色；当前没有 SVG 文件导出按钮。</li>
                         <li data-i18n="tool.mermaid.intro.core4">
                             <strong>数据安全：</strong>纯前端渲染，无网络传输。绘制的架构图、数据库设计、业务流程始终在本地浏览器中，不会被上传或缓存到任何服务器。关闭标签页即彻底清除。
                         </li>
@@ -417,7 +411,72 @@ flowchart LR
 
 
         <!-- 自定义提示框 -->
-        <div id="toast" class="toast"></div>
+        <div id="toast" class="toast">            <article class="info-details">
+                <header><h3 data-i18n="tool.mermaid.guide.scenarioTitle">适用场景：用文本快速绘制并导出图表</h3></header>
+                <div class="info-content">
+                    <p data-i18n="tool.mermaid.guide.scenarioIntro">适合编写流程图、时序图、状态图、类图、ER 图、饼图、甘特图和用户旅程图，并把当前图形保存为 PNG。编辑器是普通文本框，输入即渲染，不提供 CodeMirror 的语法高亮或自动补全，也没有 SVG 下载、自动保存和多人协作。</p>
+                    <h4 data-i18n="tool.mermaid.guide.tableTitle">编辑、预览、缩放与导出的真实行为</h4>
+                    <table class="info-table">
+                        <thead><tr>
+                            <th data-i18n="tool.mermaid.guide.thScene">项目</th>
+                            <th data-i18n="tool.mermaid.guide.thEffect">实际行为</th>
+                            <th data-i18n="tool.mermaid.guide.thTip">注意事项</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr>
+                            <td data-i18n="tool.mermaid.guide.row1Scene">代码编辑</td>
+                            <td data-i18n="tool.mermaid.guide.row1Effect">在左侧 textarea 输入 Mermaid 文本，input 事件会立即调用渲染；Ctrl/Cmd+Enter 可手动渲染，Ctrl/Cmd+L 会清空。</td>
+                            <td data-i18n="tool.mermaid.guide.row1Tip">没有 300ms 防抖、语法高亮或行号跳转。大图表连续输入可能卡顿；清空或刷新前请自行复制保存源码。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.mermaid.guide.row2Scene">示例与主题</td>
+                            <td data-i18n="tool.mermaid.guide.row2Effect">图表类型和电商示例按钮会替换编辑器内容并立即渲染；上方 10 个圆点会重新初始化主题并渲染，输入中的 init 指令也可能影响样式。</td>
+                            <td data-i18n="tool.mermaid.guide.row2Tip">切换示例会覆盖当前代码且没有确认或撤销快照。主题圆点主要调整部分节点和连线，复杂图表的配色不一定完全一致。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.mermaid.guide.row3Scene">预览导航</td>
+                            <td data-i18n="tool.mermaid.guide.row3Effect">普通预览中的 SVG 支持滚轮缩放和左键拖动；右上角放大按钮打开覆盖层，覆盖层滚轮可继续放大，最大约 5 倍，并可拖动和平移。</td>
+                            <td data-i18n="tool.mermaid.guide.row3Tip">这是页面内覆盖层，不是浏览器原生全屏；不同图表的自适应宽度策略不同，大型甘特图、ER 图可能需要滚动或在覆盖层查看。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.mermaid.guide.row4Scene">PNG 下载</td>
+                            <td data-i18n="tool.mermaid.guide.row4Effect">点击“下载”后克隆当前 SVG，计算边界并用 html2canvas 生成白色背景 PNG；默认缩放因子通常为 2，饼图为 3，文件名包含图表类型和时间戳。</td>
+                            <td data-i18n="tool.mermaid.guide.row4Tip">导出的是位图，不是 SVG。外部字体、特殊样式、跨域内容或超大图形可能导致 canvas 渲染失败；可简化图表、稍后重试或改用系统截图。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.mermaid.guide.row5Scene">复制、错误与隐私</td>
+                            <td data-i18n="tool.mermaid.guide.row5Effect">“复制”调用 Clipboard API；失败时需手动选择文本。渲染错误会在预览区显示 Mermaid 消息。编辑、布局和 PNG 生成由本页脚本在浏览器中完成。</td>
+                            <td data-i18n="tool.mermaid.guide.row5Tip">复制权限可能要求 HTTPS 或用户授权，错误消息不保证给出行号。工具不持久化代码，但浏览器表单恢复、剪贴板、下载记录和扩展仍可能留下副本。</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="tool.mermaid.guide.tipsTitle">使用建议</h4>
+                    <ul>
+                        <li data-i18n="tool.mermaid.guide.tip1">先用小示例确认图表类型和语法，再逐步增加节点；节点文本含空格、标点或特殊字符时使用引号，并保持 flowchart、sequenceDiagram 等关键字的大小写。</li>
+                        <li data-i18n="tool.mermaid.guide.tip2">维护文档时同时保存 .mmd 源代码与 PNG：源码便于版本比较和后续修改，PNG 适合直接插入不支持 Mermaid 的文档；粘贴到其他平台前还要核对其 Mermaid 版本。</li>
+                        <li data-i18n="tool.mermaid.guide.tip3">图表过大或导出失败时，先减少节点、缩短标签、切换 TD/LR 方向或拆成多张子图；处理内部系统名称和表结构后，也要妥善管理剪贴板与下载文件。</li>
+                    </ul>
+                    <h4 data-i18n="tool.mermaid.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="tool.mermaid.guide.mistake1">把这里当成 CodeMirror 编辑器：实际只有普通 textarea，没有 Mermaid 语法高亮、自动补全或专用全屏编辑模式。</li>
+                        <li data-i18n="tool.mermaid.guide.mistake2">以为停止输入 300ms 后才渲染或错误一定精确到行：代码在每次 input 时立即渲染，错误位置取决于 Mermaid 返回的信息。</li>
+                        <li data-i18n="tool.mermaid.guide.mistake3">以为“下载”会同时提供 PNG 和 SVG：当前只导出 PNG，而且导出可能受 canvas 栅格化限制；需要矢量图时应另行从 SVG 源码转换，不能声称本页已有 SVG 下载。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header><h3 data-i18n="tool.mermaid.guide.relatedTitle">相关工具</h3></header>
+                <div class="info-content">
+                    <p data-i18n="tool.mermaid.guide.relatedIntro">需要数据图表、检查 XML 或编写 Markdown 文档时，可以搭配：</p>
+                    <ul class="related-tools">
+                        <li><a href="/tool/chart/" data-i18n="tool.mermaid.guide.rel1">数据转图表</a></li>
+                        <li><a href="/dev/xml/" data-i18n="tool.mermaid.guide.rel2">XML 格式化</a></li>
+                        <li><a href="/docu/markdown/" data-i18n="tool.mermaid.guide.rel3">Markdown 编辑器</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="tool.mermaid.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
+</div>
         <!-- Footer component container -->
         <div id="footer-container">
             <footer class="footer">
@@ -437,7 +496,7 @@ flowchart LR
     </main>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="script.js?v=baece89dd8" defer></script>
     <script src="example.js?v=c1c15c5d9e" defer></script>

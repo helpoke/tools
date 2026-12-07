@@ -10,9 +10,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -46,7 +46,7 @@
 
     <script src="/common/js/ads.js?v=dfd522d58c" async></script>
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <link rel="stylesheet" href="style.css?v=298e27e30d">
     <script type="application/ld+json">
@@ -201,9 +201,7 @@
                             ——这串"天书"匹配的是邮箱地址。正则表达式（Regular
                             Expression）是文本搜索和替换的终极工具——几乎所有编程语言、文本编辑器、命令行工具都支持它。但正则的语法极其晦涩，一个括号漏写就可能导致整个匹配失败。
                         </li>
-                        <li data-i18n="dev.regex.problem2">
-                            本工具提供可视化的正则表达式测试环境——输入正则表达式和测试文本，工具实时高亮所有匹配结果，显示匹配位置、捕获组内容和匹配统计。支持 JavaScript 和
-                            Python 两种正则语法。</li>
+                        <li data-i18n="dev.regex.problem2">本页使用浏览器的 JavaScript RegExp 解析和执行表达式，不支持切换到 Python 正则引擎。输入后约 300 毫秒自动匹配，可查看高亮、匹配次数、起始位置、长度及完整匹配和编号捕获组；不会显示命名捕获组对象。</li>
                         <li data-i18n="dev.regex.problem3">内置 12 个常用正则预设——邮箱、手机号、URL、IP
                             地址、身份证号、中文字符等——一键加载，不需要从零编写。还提供正则语法速查表——字符类、量词、锚点、分组、断言——方便随时查阅。</li>
                     </ul>
@@ -212,7 +210,7 @@
                         <li data-i18n="dev.regex.formatRegex"><strong>通用语法：</strong>正则表达式由字面字符和元字符组成。^ 匹配开头，$
                             匹配结尾，. 匹配任意字符，* 匹配 0 次或多次，+ 匹配 1 次或多次，? 匹配 0 次或 1 次，[] 匹配字符集，() 分组捕获，| 表示或。</li>
                         <li data-i18n="dev.regex.formatJs"><strong>JavaScript 语法：</strong>支持 /pattern/flags
-                            字面量语法。常用标志：g（全局匹配）、i（忽略大小写）、m（多行模式）。支持命名捕获组 (?<name>...) 和前后瞻 (?=...) / (?!...)。
+                            字面量语法。常用标志：g（全局匹配）、i（忽略大小写）、m（多行模式）。支持命名捕获组 (?&lt;name&gt;...) 和前后瞻 (?=...) / (?!...)。
                         </li>
                         <li data-i18n="dev.regex.formatPython"><strong>Python 风格参考：</strong>虽然浏览器环境使用 JavaScript
                             正则引擎，但本工具的语法速查表同时标注了 Python re
@@ -226,9 +224,7 @@
                         <li data-i18n="dev.regex.featurePreview">
                             <strong>匹配详情：</strong>每个匹配结果显示起始位置、结束位置和匹配内容。捕获组单独列出——方便提取子匹配。
                         </li>
-                        <li data-i18n="dev.regex.featureExport">
-                            <strong>搜索替换：</strong>输入正则表达式和替换文本，工具执行全局替换并显示替换后结果——支持 $1、$2 等反向引用。
-                        </li>
+                        <li data-i18n="dev.regex.featureExport"><strong>搜索替换：</strong>在独立替换页执行 JavaScript String.replace，支持 $1、$2、$$ 等替换引用。是否替换全部由 g 标志决定；未勾选 g 时通常只替换首个匹配，结果只会显示在页面中，不提供下载。</li>
                         <li data-i18n="dev.regex.featureSecurity">
                             <strong>纯前端处理：</strong>所有正则匹配在浏览器中完成——测试文本不上传到服务器。
                         </li>
@@ -251,8 +247,7 @@
                         </li>
                         <li data-i18n="dev.regex.guideRealtime"><strong>实时匹配：</strong>匹配结果自动高亮显示——每个匹配用不同颜色标记。
                         </li>
-                        <li data-i18n="dev.regex.guideDetails"><strong>查看详情：</strong>匹配列表显示每个匹配的起始位置、结束位置和匹配内容。
-                        </li>
+                        <li data-i18n="dev.regex.guideDetails"><strong>查看详情：</strong>匹配列表显示每个匹配的起始位置和长度，而不是结束位置；同时列出完整匹配及第 1、2…编号捕获组，未参与捕获的组会单独标识。</li>
                         <li data-i18n="dev.regex.guideLocate"><strong>定位匹配：</strong>点击匹配列表中的某项，测试文本自动滚动到对应位置。
                         </li>
                     </ul>
@@ -286,7 +281,7 @@
                             <strong>锚点：</strong>^（开头）、$（结尾）、\b（单词边界）、\B（非单词边界）。
                         </li>
                         <li data-i18n="dev.regex.syntaxGroup"><strong>分组：</strong>(...)（捕获组）、(?:...)（非捕获组）、(?
-                            <name>...)（命名捕获组）。
+                            &lt;name&gt;...)（命名捕获组）。
                         </li>
                         <li data-i18n="dev.regex.syntaxAlternation"><strong>选择：</strong>|（或）——如 cat|dog 匹配 cat 或
                             dog。优先级最低，需要时用括号分组。</li>
@@ -348,11 +343,76 @@
                         <li data-i18n="dev.regex.faqPartialMatch"><strong>Q: 匹配结果不完整？</strong>A:
                             可能是贪婪/惰性量词的问题——.* 会匹配到最后一个可能位置，.*? 匹配到第一个。根据需求选择。</li>
                         <li data-i18n="dev.regex.faqReplaceIssue"><strong>Q: 替换结果不对？</strong>A: 检查反向引用编号——$1
-                            对应第一个捕获组。如果用了命名捕获组，可以用 $<name> 引用。</li>
+                            对应第一个捕获组。如果用了命名捕获组，可以用 $&lt;name&gt; 引用。</li>
                     </ul>
                 </div>
             </article>
-        </div>
+                    <article class="info-details">
+                <header><h3 data-i18n="dev.regex.guide.scenarioTitle">适用场景与边界</h3></header>
+                <div class="info-content">
+                    <p data-i18n="dev.regex.guide.scenarioIntro">适合用 JavaScript 正则快速测试文本、查看编号捕获组并做替换；不能模拟 Python、Java、PCRE 或 sed 的全部语法，也不能据此验证邮箱、手机号等预设在真实业务中的合法性。</p>
+                    <h4 data-i18n="dev.regex.guide.tableTitle">匹配、标志与替换的真实行为</h4>
+                    <table class="info-table">
+                        <thead><tr>
+                            <th data-i18n="dev.regex.guide.thScene">参数</th>
+                            <th data-i18n="dev.regex.guide.thEffect">实际效果</th>
+                            <th data-i18n="dev.regex.guide.thTip">注意事项</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr>
+                            <td data-i18n="dev.regex.guide.row1Scene">表达式与标志</td>
+                            <td data-i18n="dev.regex.guide.row1Effect">直接把输入字符串传给 new RegExp(pattern, flags)，不需要填写两侧斜杠。</td>
+                            <td data-i18n="dev.regex.guide.row1Tip">语法和可用标志以当前浏览器为准；无效表达式只显示通用语法错误。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="dev.regex.guide.row2Scene">g / i / m / s / u 快捷标志</td>
+                            <td data-i18n="dev.regex.guide.row2Effect">点击提示可向当前匹配页标志字符串添加或移除对应字符，也可以手工编辑标志。</td>
+                            <td data-i18n="dev.regex.guide.row2Tip">g 控制全局匹配，i 忽略大小写，m 改变 ^/$ 的多行行为，s 让点匹配换行，u 启用 Unicode 模式。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="dev.regex.guide.row3Scene">匹配列表</td>
+                            <td data-i18n="dev.regex.guide.row3Effect">显示匹配序号、从 0 开始的起始索引、匹配长度，以及完整匹配和编号捕获组。</td>
+                            <td data-i18n="dev.regex.guide.row3Tip">点击“定位”会滚动并突出对应高亮；这里没有单独的结束索引或命名组列表。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="dev.regex.guide.row4Scene">空匹配与无 g</td>
+                            <td data-i18n="dev.regex.guide.row4Effect">全局循环遇到空匹配时会手动推进 lastIndex，避免死循环；没有 g 或 y 时只取一个匹配。</td>
+                            <td data-i18n="dev.regex.guide.row4Tip">统计为 0 时先检查标志、大小写、换行和实际文本，不要只检查表达式本身。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="dev.regex.guide.row5Scene">替换与预设</td>
+                            <td data-i18n="dev.regex.guide.row5Effect">替换页约 300 毫秒后调用 String.replace；预设会同时填入匹配和替换页的表达式与标志。</td>
+                            <td data-i18n="dev.regex.guide.row5Tip">替换文本中的 $ 有特殊含义；要输出一个字面美元符号，应写成 $$。</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="dev.regex.guide.tipsTitle">使用建议</h4>
+                    <ul>
+                        <li data-i18n="dev.regex.guide.tip1">先用最小文本验证表达式，再逐步加入边界条件；位置索引从 0 开始，长度不等于结束索引。</li>
+                        <li data-i18n="dev.regex.guide.tip2">需要跨行匹配时检查 m 与 s 的区别：m 影响 ^/$，s 影响点号；两者不是同一个开关。</li>
+                        <li data-i18n="dev.regex.guide.tip3">把验证过的表达式移植到其他语言时，重新检查命名组、后顾、Unicode、转义和替换引用语法。</li>
+                    </ul>
+                    <h4 data-i18n="dev.regex.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="dev.regex.guide.mistake1">输入 /\d+/g 形式的完整字面量；本页表达式框只接收斜杠之间的模式，标志单独填写。</li>
+                        <li data-i18n="dev.regex.guide.mistake2">以为所有匹配和命名捕获组都会列出；没有 g 时只取一个，命名组对象也不会展示。</li>
+                        <li data-i18n="dev.regex.guide.mistake3">直接采用手机号、IP、身份证等预设做严格校验；这些预设主要用于查找，可能接受越界值或不完整格式。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header><h3 data-i18n="dev.regex.guide.relatedTitle">相关文本与进制工具</h3></header>
+                <div class="info-content">
+                    <p data-i18n="dev.regex.guide.relatedIntro">继续处理进制数值、逐行整理或批量文本转换。</p>
+                    <ul class="related-tools">
+                        <li><a href="/dev/base-convert/" data-i18n="dev.regex.guide.rel1">进制转换</a></li>
+                        <li><a href="/tool/lines/" data-i18n="dev.regex.guide.rel2">文本行处理</a></li>
+                        <li><a href="/tool/text-transform/" data-i18n="dev.regex.guide.rel3">文本转换</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="dev.regex.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
+</div>
 
         <!-- Footer component container -->
         <div id="footer-container">
@@ -373,7 +433,7 @@
 
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="script.js?v=91b07cbb3c" defer></script>
 

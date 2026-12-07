@@ -10,9 +10,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -44,7 +44,7 @@
 
     <link rel="stylesheet" href="styles.css?v=694b9a45bc">
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=ce6f72d6b4">
     <script src="/common/js/i18n/i18n.js?v=b42b7d305f" defer></script>
@@ -104,7 +104,7 @@
                 *（<b><em>所有处理完全在您本地浏览器中完成，本站绝不收集、不存储、不传播、不上传您的任何数据文件</em></b>）</p>
         </section>
         <div class="container">
-            <p class="description" data-i18n="video.compress.note"><b>注意：</b> 最大支持200MB视频文件。视频越大处理时间越长，建议先将视频裁剪到所需片段再压缩。
+            <p class="description" data-i18n="video.compress.note"><b>注意：</b> 单个视频最大支持 300MB。视频越大处理时间越长，建议先将视频裁剪到所需片段再压缩。
             </p>
 
             <div class="upload-section">
@@ -304,7 +304,7 @@
                             <strong>音频保留选项：</strong>压缩时可以选择保留或移除音频轨道。移除音频可以额外减少 10%-15% 的体积——适合制作无声背景视频、产品展示动画等场景。
                         </li>
                         <li data-i18n="video.compress.featureSecurity">
-                            <strong>原始格式保持：</strong>压缩后输出格式与输入一致（MP4→MP4，AVI→AVI）。不会改变容器格式，只重新编码内部的视频/音频流。
+                            <strong>输出格式可选：</strong>默认保留原格式（MP4→MP4，AVI→AVI），也可以主动输出 MP4（H.264）或 WebM（VP8/VP9），方便适配不同播放环境。
                         </li>
                     </ul>
                 </div>
@@ -319,10 +319,8 @@
                     <ul>
                         <li data-i18n="video.compress.upload1"><strong>选择文件：</strong>点击上传区域或拖拽视频文件。支持
                             MP4、WebM、MOV、AVI、MKV、FLV、OGV 等格式。</li>
-                        <li data-i18n="video.compress.upload2"><strong>批量上传：</strong>可同时上传多个视频（建议总大小不超过
-                            2GB）。上传后列表显示每个文件的名称、大小、时长和分辨率。</li>
-                        <li data-i18n="video.compress.upload3"><strong>文件大小建议：</strong>单个视频建议不超过
-                            500MB。超大视频（1GB+）的加载和编码时间较长，但工具本身没有文件大小限制。</li>
+                        <li data-i18n="video.compress.upload2"><strong>批量上传：</strong>可同时上传多个视频，每个文件最大 300MB。上传后列表显示名称、大小、时长和分辨率，处理时逐个排队编码。</li>
+                        <li data-i18n="video.compress.upload3"><strong>文件大小限制：</strong>超过 300MB 的文件会被拒绝。请先用裁剪工具切出需要的片段，或先降低分辨率/码率再压缩，避免浏览器内存不足。</li>
                         <li data-i18n="video.compress.upload4"><strong>格式兼容性：</strong>MP4 和 WebM 的兼容性最好。部分 AVI/MKV
                             编码可能不被浏览器原生支持，工具会尝试自动转码。</li>
                     </ul>
@@ -399,8 +397,7 @@
                     <ul>
                         <li data-i18n="video.compress.perf1"><strong>处理时间估算：</strong>一段 5 分钟的 1080p 视频，中等质量压缩通常需要
                             2-5 分钟（取决于 CPU 性能）。4K 视频可能需要 10-20 分钟。</li>
-                        <li data-i18n="video.compress.perf2"><strong>硬件加速：</strong>部分浏览器支持 WebCodecs API
-                            硬件加速编码——处理速度可以提升 2-5 倍。但目前只有 Chrome/Edge 最新版本支持。</li>
+                        <li data-i18n="video.compress.perf2"><strong>速度取决于 CPU：</strong>FFmpeg WASM 在浏览器中运行，编码速度主要看本机处理器性能。桌面版 Chrome/Edge 通常比移动端快，处理时请关闭其他占用 CPU 的程序。</li>
                         <li data-i18n="video.compress.perf3"><strong>批量处理策略：</strong>多个视频排队处理，一次只编码一个。总处理时间 ≈
                             单个视频处理时间 x 视频数量。</li>
                         <li data-i18n="video.compress.perf4">
@@ -414,8 +411,7 @@
                         </li>
                         <li data-i18n="video.compress.noteFormat2"><strong>WebM（VP8/VP9）：</strong>开源格式，压缩效率比 H.264 高
                             20%-30%，但部分旧设备（如旧版 Safari）不支持。适合网页嵌入场景。</li>
-                        <li data-i18n="video.compress.noteFormat3"><strong>原始格式保持：</strong>压缩不会改变容器格式。MP4 输入就是 MP4
-                            输出——内部编码参数变了，但文件格式不变。</li>
+                        <li data-i18n="video.compress.noteFormat3"><strong>默认保留原格式：</strong>不修改输出格式时，MP4 输入仍是 MP4 输出，只重新编码内部视频/音频流；需要统一格式时可在设置里选择 MP4 或 WebM。</li>
                     </ul>
                     <h4 data-i18n="video.compress.notesQualityTitle">画质评估建议</h4>
                     <ul>
@@ -434,11 +430,104 @@
                             提高质量等级（从"中"改为"高"），或者只降低分辨率而保持较高质量。</li>
                         <li data-i18n="video.compress.noteFaq2"><strong>Q: 为什么处理速度很慢？</strong>A: 视频编码是 CPU
                             密集型任务，浏览器端处理速度不如桌面端 FFmpeg。建议关闭其他占用 CPU 的程序。</li>
-                        <li data-i18n="video.compress.noteFaq3"><strong>Q: 能否精确控制输出文件大小？</strong>A: 使用"按目标大小"模式，输入目标
-                            MB 数。工具会自动计算所需码率。实际大小可能有 ±5% 的偏差。</li>
+                        <li data-i18n="video.compress.noteFaq3"><strong>Q: 能否精确控制输出文件大小？</strong>A: 使用“按目标大小”模式，输入 1–200MB 的目标值。工具会按时长反推码率，尽量接近目标；受编码器与素材影响，实际大小可能仍有偏差。</li>
                         <li data-i18n="video.compress.noteFaq4"><strong>Q: 支持 4K 视频处理吗？</strong>A: 支持。但 4K
                             视频处理时间较长（10-20 分钟/5 分钟视频），且内存占用大。建议先降低分辨率再压缩。</li>
                     </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="video.compress.guide.basicsTitle">压缩前先判断：体积到底从哪里来</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="video.compress.guide.intro">视频体积主要由码率、分辨率、帧率和音频共同决定。先找出最影响体积的一项，再决定参数，通常比盲目把质量拉到最低更有效。</p>
+                    <h4 data-i18n="video.compress.guide.tableTitle">四个可调项的影响</h4>
+                    <table class="info-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="video.compress.guide.tableItem">调整项</th>
+                                <th data-i18n="video.compress.guide.tableImpact">对体积的影响</th>
+                                <th data-i18n="video.compress.guide.tableQuality">对观感的影响</th>
+                                <th data-i18n="video.compress.guide.tableAdvice">建议</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td data-i18n="video.compress.guide.rowBitrateItem">码率 / 质量等级</td>
+                                <td data-i18n="video.compress.guide.rowBitrateImpact">最大</td>
+                                <td data-i18n="video.compress.guide.rowBitrateQuality">直接影响清晰度</td>
+                                <td data-i18n="video.compress.guide.rowBitrateAdvice">先选中等；仍偏大再降</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="video.compress.guide.rowResolutionItem">分辨率</td>
+                                <td data-i18n="video.compress.guide.rowResolutionImpact">大（按面积比）</td>
+                                <td data-i18n="video.compress.guide.rowResolutionQuality">小屏几乎无感</td>
+                                <td data-i18n="video.compress.guide.rowResolutionAdvice">手机观看 720p 通常足够</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="video.compress.guide.rowFpsItem">帧率</td>
+                                <td data-i18n="video.compress.guide.rowFpsImpact">中等</td>
+                                <td data-i18n="video.compress.guide.rowFpsQuality">低于 24fps 会卡顿</td>
+                                <td data-i18n="video.compress.guide.rowFpsAdvice">仅原片高于 30fps 时再降</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="video.compress.guide.rowAudioItem">移除音频</td>
+                                <td data-i18n="video.compress.guide.rowAudioImpact">约 10%</td>
+                                <td data-i18n="video.compress.guide.rowAudioQuality">不影响画面</td>
+                                <td data-i18n="video.compress.guide.rowAudioAdvice">无声展示视频可用</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="video.compress.guide.rowContainerItem">编码 / 容器</td>
+                                <td data-i18n="video.compress.guide.rowContainerImpact">中等</td>
+                                <td data-i18n="video.compress.guide.rowContainerQuality">VP9 同画质更小</td>
+                                <td data-i18n="video.compress.guide.rowContainerAdvice">兼容优先选 MP4</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="video.compress.guide.modeTitle">按质量还是按目标大小</h4>
+                    <ul>
+                        <li data-i18n="video.compress.guide.modeQuality"><strong>按质量：</strong>不确定平台限制、只想让文件小一些时使用。高/中/低分别把目标码率压到原片的约 80%/50%/30%，再叠加分辨率、帧率的影响。</li>
+                        <li data-i18n="video.compress.guide.modeSize"><strong>按目标大小：</strong>明确要求“必须小于多少 MB”时使用，可输入 1–200MB。工具按时长反推总码率，再减去音频码率得到视频码率。</li>
+                        <li data-i18n="video.compress.guide.modeNote"><strong>注意：</strong>目标值过小会导致码率不足，出现块状模糊；如果压完仍然偏大，优先降低分辨率，而不是继续压低码率。</li>
+                    </ul>
+                    <h4 data-i18n="video.compress.guide.comboTitle">三组可直接套用的参数</h4>
+                    <ul>
+                        <li data-i18n="video.compress.guide.comboWechat"><strong>微信 / QQ 发送：</strong>分辨率 75% 或原分辨率，中等质量，30fps，保留音频，输出 MP4。大多数手机聊天场景足够清晰。</li>
+                        <li data-i18n="video.compress.guide.comboWeb"><strong>网页背景 / 产品展示：</strong>分辨率 50%，中等质量，移除音频，输出 WebM 或 MP4。优先保证首屏加载速度。</li>
+                        <li data-i18n="video.compress.guide.comboArchive"><strong>归档保存：</strong>保持原分辨率与帧率，高质量，保留音频，输出 MP4。宁可文件大一些，也不要反复压缩。</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="video.compress.guide.limitsTitle">限制、常见错误与相关工具</h3>
+                </header>
+                <div class="info-content">
+                    <h4 data-i18n="video.compress.guide.limitsSubtitle">使用限制</h4>
+                    <ul>
+                        <li data-i18n="video.compress.guide.limitSize">单个文件最大 300MB，超过会被直接拒绝；批量上传时每个文件分别计算，不设总大小上限，但建议分批以控制内存。</li>
+                        <li data-i18n="video.compress.guide.limitTarget">“按目标大小”可输入 1–200MB。实际输出受编码器和素材复杂度影响，不会与目标值完全一致。</li>
+                        <li data-i18n="video.compress.guide.limitTime">编码在本地 CPU 完成，处理时间与视频时长、分辨率成正比。处理期间请勿关闭标签页或刷新页面。</li>
+                    </ul>
+                    <h4 data-i18n="video.compress.guide.mistakesTitle">五个常见错误</h4>
+                    <ul>
+                        <li data-i18n="video.compress.guide.mistake1">上传超过 300MB 的文件：会直接失败，应先裁剪片段或降低分辨率后再处理。</li>
+                        <li data-i18n="video.compress.guide.mistake2">把 30fps 视频降到 15fps：动作会明显卡顿，除非原片本来就是高帧率，否则不要降帧。</li>
+                        <li data-i18n="video.compress.guide.mistake3">目标大小设得过小：码率不足会出现色块和拖影，宁可分两段压缩，也不要一味追求最小体积。</li>
+                        <li data-i18n="video.compress.guide.mistake4">对已经压缩过的视频反复压缩：每次重编码都会叠加损失，尽量从原始素材开始。</li>
+                        <li data-i18n="video.compress.guide.mistake5">给旧设备输出 WebM：部分旧版 Safari 和播放器不支持，兼容优先请选 MP4（H.264）。</li>
+                    </ul>
+                    <ul class="related-tools">
+                        <li><a href="/video/cropping/" data-i18n="video.compress.guide.relatedCropping">视频裁剪：先切出需要的片段再压缩</a></li>
+                        <li><a href="/video/convert/" data-i18n="video.compress.guide.relatedConvert">视频格式转换：MP4 / WebM / MOV / AVI 互转</a></li>
+                        <li><a href="/video/audio/" data-i18n="video.compress.guide.relatedAudio">音频提取：单独导出视频中的声音</a></li>
+                        <li><a href="/video/gif/" data-i18n="video.compress.guide.relatedGif">视频转 GIF：截取短片段制作动图</a></li>
+                        <li><a href="/privacy/" data-i18n="video.compress.guide.relatedPrivacy">隐私说明：视频为什么不需要上传</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="video.compress.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-06。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
                 </div>
             </article>
         </div>
@@ -462,7 +551,7 @@
         </div>
     </main>
 
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>

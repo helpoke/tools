@@ -10,9 +10,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -51,7 +51,7 @@
     <script src="./lib/jsQR.min.js?v=1f76f91f97" defer></script>
     <style>
         @import '/common/css/style.css?v=eba2470d7b';
-        @import '/common/css/utils.css?v=9a85e39f1f';
+        @import '/common/css/utils.css?v=31945d77ee';
         @import '/common/css/i18n.css?v=11aac644e3';
     </style>
     <style>
@@ -585,7 +585,7 @@
                         <p style="font-size:12px;color:#94a3b8;" data-i18n="tool.qrcode.dropSupport">支持 PNG / JPG / GIF
                             / BMP</p>
                         <input type="file" id="qr-file" accept="image/*">
-                        <img id="qr-preview" style="display:none;">
+                        <img id="qr-preview" alt="生成的二维码预览" style="display:none;">
                     </div>
 
                     <button class="btn btn-outline" onclick="pasteFromClipboard()"
@@ -613,14 +613,9 @@
                 <div class="info-content">
                     <h4 data-i18n="tool.qrcode.problemsTitle">二维码比你想象的更精密</h4>
                     <ul>
-                        <li data-i18n="tool.qrcode.problem1">一个 30x30 像素的黑白方块能存储多少信息？答案是 174 个数字字符或 98 个字母——这就是
-                            QR Code 标准版本 3 的容量。二维码使用四种编码模式（数字、字母数字、字节、汉字）自动选择最紧凑的表示方式。更神奇的是，即使遮挡 30%
-                            的面积，二维码仍然可以被正确读取——这归功于 Reed-Solomon 纠错算法。</li>
-                        <li data-i18n="tool.qrcode.problem2">本工具基于 qrcode-generator 库生成标准 QR
-                            Code——支持四种纠错等级（L/M/Q/H）、自定义尺寸、前景色/背景色自定义。可以嵌入 Logo 图片到二维码中心——品牌二维码的标准做法。生成的二维码符合
-                            ISO/IEC 18004 标准，所有手机扫码应用都能识别。</li>
-                        <li data-i18n="tool.qrcode.problem3">纯前端生成——输入内容后实时预览二维码，调整参数即时更新。支持下载为 PNG 或 SVG 格式。SVG
-                            格式是矢量的，打印时不会模糊。</li>
+                        <li data-i18n="tool.qrcode.problem1">最小的二维码版本 1（21×21 个模块）就能存 41 个数字字符；最大的版本 40 在 L 级容错下可存 7089 个数字或 4296 个字母数字字符。二维码会根据内容自动选择数字、字母数字、字节或汉字模式，并用 Reed-Solomon 纠错码，即使遮挡一部分仍可能被正确读取。</li>
+                        <li data-i18n="tool.qrcode.problem2">本工具基于 qrcode-generator 库生成标准 QR Code——支持四种纠错等级（L/M/Q/H）、100–600px 自定义尺寸、前景色与背景色自定义。生成的二维码符合 ISO/IEC 18004 标准，常见手机扫码应用都能识别。</li>
+                        <li data-i18n="tool.qrcode.problem3">纯前端生成——输入内容后实时预览，调整参数即时更新；也可以切换到解析模式，上传图片识别其中的二维码。生成结果可下载为 PNG，或直接复制到剪贴板。</li>
                     </ul>
                     <h4 data-i18n="tool.qrcode.formatTitle">纠错等级与容量</h4>
                     <ul>
@@ -629,19 +624,16 @@
                     <h4 data-i18n="tool.qrcode.featuresTitle">二维码参数详解</h4>
                     <ul>
                         <li data-i18n="tool.qrcode.featureOnline">
-                            <strong>纠错等级选择：</strong>L（7%）/M（15%）/Q（25%）/H（30%）。嵌入 Logo 时建议选择 H 级——Logo
-                            遮挡了中心区域的数据，需要更高的纠错能力。
+                            <strong>纠错等级选择：</strong>L（7%）/M（15%）/Q（25%）/H（30%）。内容较长、印刷质量一般或二维码可能被遮挡时，建议选择 Q 或 H 级。
                         </li>
                         <li data-i18n="tool.qrcode.featurePreview">
-                            <strong>尺寸设置：</strong>二维码的像素尺寸（100-1000px）。屏幕显示 200-300px 足够，打印建议
-                            500px+。尺寸不影响信息容量——只影响每个"模块"（小方块）的物理大小。
+                            <strong>尺寸设置：</strong>二维码的导出像素尺寸（100–600px）。屏幕显示 260–320px 足够，打印建议 400–600px。尺寸不影响信息容量，只影响每个“模块”的物理大小与清晰度。
                         </li>
                         <li data-i18n="tool.qrcode.featureExport">
                             <strong>前景色/背景色：</strong>默认黑底白底——最高对比度，扫描最可靠。可以自定义颜色，但确保对比度足够（深色前景 +
                             浅色背景）。避免使用红+绿组合——很多扫描枪使用红光。
                         </li>
-                        <li data-i18n="tool.qrcode.featureSecurity"><strong>Logo 嵌入：</strong>上传一张图片作为 Logo
-                            叠加在二维码中心。Logo 大小建议不超过二维码面积的 20%——过大的 Logo 可能导致纠错无法恢复。</li>
+                        <li data-i18n="tool.qrcode.featureSecurity"><strong>解析已有二维码：</strong>切换到“解析二维码”，上传或粘贴截图，浏览器本地识别并显示内容，结果可一键复制，适合读取别人发来的码或核对印刷稿。</li>
                     </ul>
                 </div>
             </article>
@@ -670,8 +662,7 @@
                             400-600px 以获得更高的清晰度。
                         </li>
                         <li data-i18n="tool.qrcode.usageEcc"><strong>容错等级：</strong>选择
-                            L（7%）、M（15%）、Q（25%）、H（30%）四种容错等级。容错等级越高，二维码被部分遮挡或损坏后仍可扫描的概率越大。如果需要在二维码上叠加 Logo，建议选择
-                            H 级（30% 容错）。</li>
+                            L（7%）、M（15%）、Q（25%）、H（30%）四种容错等级。等级越高，二维码被部分遮挡或损坏后仍可扫描的概率越大；但同样版本下可存的内容会变少。</li>
                         <li data-i18n="tool.qrcode.usageFg">
                             <strong>前景色与背景色：</strong>通过颜色选择器设置二维码的前景（图案）色和背景色。建议使用深色前景+浅色背景的高对比度组合（如黑色+白色）。避免使用相近颜色——对比度不足会导致扫描困难。
                         </li>
@@ -763,14 +754,93 @@
                     </ul>
                     <h4 data-i18n="tool.qrcode.notesFaqTitle">常见问题</h4>
                     <ul>
-                        <li data-i18n="tool.qrcode.noteFaq1"><strong>Q: 二维码扫描不出来？</strong>A: 检查：1) 对比度是否足够；2)
-                            Logo 是否太大（超过 20% 面积）；3) 尺寸是否太小（打印时模块 <0.5mm）。< /li>
+                        <li data-i18n="tool.qrcode.noteFaq1"><strong>Q: 二维码扫描不出来？</strong>A: 检查：1) 对比度是否足够；2) 内容是否过长导致模块过密；3) 打印尺寸是否太小（建议边长不小于 2cm）。</li>
                         <li data-i18n="tool.qrcode.noteFaq2"><strong>Q: 能生成彩色二维码吗？</strong>A:
                             可以自定义前景色和背景色。但避免使用低对比度或红+绿组合——可能导致扫描失败。</li>
                         <li data-i18n="tool.qrcode.noteFaq3"><strong>Q: 二维码能存储多少内容？</strong>A: 最大容量约 7089 个数字字符或
                             4296 个字母字符。实际容量取决于纠错等级——H 级容量最低。</li>
                         <li data-i18n="tool.qrcode.noteFaq4"><strong>下载失败：</strong>检查浏览器下载权限设置。</li>
                     </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.qrcode.guide.scanTitle">扫码失败？先看这四个参数</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="tool.qrcode.guide.scanIntro">二维码能否扫出来，主要取决于尺寸、容错等级、颜色对比和内容长度。遇到扫不出来时，按下面顺序排查，通常比反复换扫码软件有效。</p>
+                    <table class="info-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="tool.qrcode.guide.tableParam">参数</th>
+                                <th data-i18n="tool.qrcode.guide.tableEffect">作用</th>
+                                <th data-i18n="tool.qrcode.guide.tableSuggest">建议</th>
+                                <th data-i18n="tool.qrcode.guide.tableProblem">常见问题</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td data-i18n="tool.qrcode.guide.rowSizeParam">尺寸</td>
+                                <td data-i18n="tool.qrcode.guide.rowSizeEffect">每个模块的像素大小</td>
+                                <td data-i18n="tool.qrcode.guide.rowSizeSuggest">屏幕 260–320px；打印 400–600px</td>
+                                <td data-i18n="tool.qrcode.guide.rowSizeProblem">太小会糊，放大后更糊</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="tool.qrcode.guide.rowEccParam">容错等级</td>
+                                <td data-i18n="tool.qrcode.guide.rowEccEffect">可恢复的损坏比例</td>
+                                <td data-i18n="tool.qrcode.guide.rowEccSuggest">默认 M；打印或易磨损用 Q/H</td>
+                                <td data-i18n="tool.qrcode.guide.rowEccProblem">等级越高，可存内容越少</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="tool.qrcode.guide.rowColorParam">颜色对比</td>
+                                <td data-i18n="tool.qrcode.guide.rowColorEffect">影响识别速度</td>
+                                <td data-i18n="tool.qrcode.guide.rowColorSuggest">深色前景 + 浅色背景</td>
+                                <td data-i18n="tool.qrcode.guide.rowColorProblem">低对比、红绿组合容易失败</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="tool.qrcode.guide.rowLengthParam">内容长度</td>
+                                <td data-i18n="tool.qrcode.guide.rowLengthEffect">决定矩阵密度</td>
+                                <td data-i18n="tool.qrcode.guide.rowLengthSuggest">尽量短，长 URL 用短链</td>
+                                <td data-i18n="tool.qrcode.guide.rowLengthProblem">越长模块越密，越难扫</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="tool.qrcode.guide.contentTitle">常见内容的写法</h4>
+                    <ul>
+                        <li data-i18n="tool.qrcode.guide.contentUrl"><strong>网址：</strong>直接输入完整链接，如 <code>https://helpoke.com</code>。务必带上 <code>https://</code>，否则部分扫码应用会当成普通文本。</li>
+                        <li data-i18n="tool.qrcode.guide.contentWifi"><strong>Wi-Fi：</strong>使用 <code>WIFI:T:WPA;S:网络名;P:密码;;</code> 格式，扫码后手机可直接加入网络。密码或名称含分号时需要转义。</li>
+                        <li data-i18n="tool.qrcode.guide.contentVcard"><strong>名片：</strong>使用 vCard 格式，以 <code>BEGIN:VCARD</code> 开头、<code>END:VCARD</code> 结尾，填入姓名、电话、邮箱等字段。</li>
+                        <li data-i18n="tool.qrcode.guide.contentText"><strong>电话与短信：</strong>电话用 <code>tel:+8613800000000</code>，短信用 <code>SMSTO:+8613800000000:内容</code>。</li>
+                    </ul>
+                    <h4 data-i18n="tool.qrcode.guide.printTitle">下载与印刷</h4>
+                    <ul>
+                        <li data-i18n="tool.qrcode.guide.print1">工具导出的是 PNG 位图。请按最终使用尺寸直接生成（如海报用 600px），不要把 260px 的图放大后印刷。</li>
+                        <li data-i18n="tool.qrcode.guide.print2">二维码四周需要留白（静区），不要把图案裁到边缘；印刷品建议先打样，用两台不同手机实际扫一次。</li>
+                        <li data-i18n="tool.qrcode.guide.print3">深色背景贴纸、金属表面、曲面包装都会影响识别，必要时增加尺寸或改用高容错等级。</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.qrcode.guide.mistakesTitle">五个常见错误与相关工具</h3>
+                </header>
+                <div class="info-content">
+                    <ul>
+                        <li data-i18n="tool.qrcode.guide.mistake1">把很长的活动链接直接生成二维码：模块过密，远距离或旧手机难扫。先用短链服务压缩网址。</li>
+                        <li data-i18n="tool.qrcode.guide.mistake2">在深色背景上放浅色二维码，或使用低对比的品牌配色：扫码器可能完全无法识别，黑白仍是最稳的组合。</li>
+                        <li data-i18n="tool.qrcode.guide.mistake3">把小尺寸 PNG 拉到海报大小：位图放大会模糊，应在工具里直接输入更大的尺寸重新生成。</li>
+                        <li data-i18n="tool.qrcode.guide.mistake4">以为选了 H 级就万无一失：H 级大约能恢复 30% 的损坏，大面积遮挡、折痕或污渍仍会失败。</li>
+                        <li data-i18n="tool.qrcode.guide.mistake5">用模糊、反光或严重变形的照片去解析：识别成功率会明显下降，尽量使用正对、清晰的截图或原图。</li>
+                    </ul>
+                    <ul class="related-tools">
+                        <li><a href="/tool/barcode/" data-i18n="tool.qrcode.guide.relatedBarcode">条形码生成：商品与物流场景</a></li>
+                        <li><a href="/tool/color-picker/" data-i18n="tool.qrcode.guide.relatedColor">颜色选择器：挑选高对比的前景与背景色</a></li>
+                        <li><a href="/tool/text-transform/" data-i18n="tool.qrcode.guide.relatedText">文本处理：整理要编码的内容</a></li>
+                        <li><a href="/privacy/" data-i18n="tool.qrcode.guide.relatedPrivacy">隐私说明：二维码内容为什么不需要上传</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="tool.qrcode.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-06。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
                 </div>
             </article>
         </div>
@@ -1100,7 +1170,7 @@
         window.addEventListener('i18n:languageChanged', updateCharCount);
     </script>
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
 </body>
 

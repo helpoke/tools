@@ -10,9 +10,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -44,7 +44,7 @@
 
     <link rel="stylesheet" href="style.css?v=323d704b78">
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=ce6f72d6b4">
     <script src="/common/js/i18n/i18n.js?v=b42b7d305f" defer></script>
@@ -251,8 +251,7 @@
                 <div class="info-content">
                     <h4 data-i18n="docu.signature.usageUploadTitle">上传文档</h4>
                     <ul>
-                        <li data-i18n="docu.signature.usageSelectFile"><strong>选择文件：</strong>点击上传区域选择 PDF 文件——支持
-                            PDF 和 Word 格式。</li>
+                        <li data-i18n="docu.signature.usageSelectFile"><strong>选择文件：</strong>点击上传区域选择本地 PDF；文件上限 200MB。当前文件选择器仅接受 .pdf，不支持 Word 导入或自动转换。</li>
                         <li data-i18n="docu.signature.usageFileLimit">
                             <strong>自动解析：</strong>文件上传后自动解析并渲染预览——显示总页数和文件大小。
                         </li>
@@ -264,8 +263,7 @@
                         <li data-i18n="docu.signature.usageDraw">
                             <strong>手写绘制：</strong>点击"绘制签名"按钮打开画布——用鼠标或触屏手写签名。
                         </li>
-                        <li data-i18n="docu.signature.usageUpload"><strong>上传图片：</strong>将签名照片上传——支持 PNG/JPG
-                            格式，自动去除白色背景。</li>
+                        <li data-i18n="docu.signature.usageUpload"><strong>上传图片：</strong>可选择 PNG、JPG 或 JPEG 图片，签名图片上限 5MB；工具不会自动去除白色背景。PNG 可保留透明通道，建议使用裁剪好的透明 PNG。</li>
                         <li data-i18n="docu.signature.usageLandscape">
                             <strong>横屏绘制：</strong>在移动设备上切换到横屏模式——更大的书写区域，更方便手写。
                         </li>
@@ -331,8 +329,7 @@
                     </ul>
                     <h4 data-i18n="docu.signature.notesFormatTitle">格式说明</h4>
                     <ul>
-                        <li data-i18n="docu.signature.noteFormat1"><strong>输入格式：</strong>支持 PDF 和
-                            Word（.docx）格式——Word 文件自动转换后处理。</li>
+                        <li data-i18n="docu.signature.noteFormat1"><strong>输入格式：</strong>当前仅支持 PDF（.pdf）文档，不支持 Word 或其他格式；PDF 最大 200MB，上传签名图片最大 5MB，未设置固定页数上限。</li>
                         <li data-i18n="docu.signature.noteFormat2"><strong>输出格式：</strong>输出为标准 PDF 文件——签名以透明 PNG
                             嵌入。</li>
                         <li data-i18n="docu.signature.noteFormat3"><strong>签名格式：</strong>手绘签名导出为 PNG 格式——支持透明背景。
@@ -366,7 +363,72 @@
                     </ul>
                 </div>
             </article>
-        </div>
+                    <article class="info-details">
+                <header><h3 data-i18n="docu.signature.guide.scenarioTitle">添加可见的签名图像</h3></header>
+                <div class="info-content">
+                    <p data-i18n="docu.signature.guide.scenarioIntro">适合在 PDF 指定页面放置手写或图片签名，并调整位置与大小。它叠加的是普通图像，不使用 CA 证书、数字签名或可信时间戳，也不验证签署人身份。</p>
+                    <h4 data-i18n="docu.signature.guide.tableTitle">签名来源、页面位置与下载</h4>
+                    <table class="info-table">
+                        <thead><tr>
+                            <th data-i18n="docu.signature.guide.thScene">场景</th>
+                            <th data-i18n="docu.signature.guide.thEffect">实际效果</th>
+                            <th data-i18n="docu.signature.guide.thTip">操作建议</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr>
+                            <td data-i18n="docu.signature.guide.row1Scene">绘制或横屏签名</td>
+                            <td data-i18n="docu.signature.guide.row1Effect">在画布中手写，保存时裁剪多余空白；横屏覆盖层提供更大的绘制空间，保存后可添加到当前页。</td>
+                            <td data-i18n="docu.signature.guide.row1Tip">使用鼠标、触控笔或触摸绘制；正式签署前放大检查笔画。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="docu.signature.guide.row2Scene">上传签名图片</td>
+                            <td data-i18n="docu.signature.guide.row2Effect">文件可选 PNG/JPG/JPEG，最大 5MB；代码没有白底自动抠除或透明化处理。下载 PDF 时统一按 PNG 嵌入数据，因此 JPEG 数据可能导致导出失败。</td>
+                            <td data-i18n="docu.signature.guide.row2Tip">优先使用已处理好的透明 PNG；若 JPG 导出失败，请先转换为 PNG。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="docu.signature.guide.row3Scene">放置与调整</td>
+                            <td data-i18n="docu.signature.guide.row3Effect">确认添加后，签名进入当前 PDF 页面；可拖动、缩放，并通过上一页/下一页为不同页面分别添加。</td>
+                            <td data-i18n="docu.signature.guide.row3Tip">逐页检查位置和缩放；导出坐标以原 PDF 页面尺寸计算。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="docu.signature.guide.row4Scene">保存 PDF</td>
+                            <td data-i18n="docu.signature.guide.row4Effect">下载时重新读取原始 PDF，用 pdf-lib 将各签名图像绘制到对应页，通常保留原正文文本层；输出 helpoke_signed_时间戳.pdf。</td>
+                            <td data-i18n="docu.signature.guide.row4Tip">必须至少添加一个签名；若导出失败，优先检查上传图片格式和 PDF 是否加密或损坏。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="docu.signature.guide.row5Scene">大小与隐私</td>
+                            <td data-i18n="docu.signature.guide.row5Effect">PDF 上限 200MB、签名图片上限 5MB，无固定页数上限；文件和签名在浏览器本地处理，未提供云端保存或签署记录。</td>
+                            <td data-i18n="docu.signature.guide.row5Tip">不要把本地处理等同于身份认证；重要合同的签署方式应遵循适用法律和接收方要求。</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="docu.signature.guide.tipsTitle">签署前检查</h4>
+                    <ul>
+                        <li data-i18n="docu.signature.guide.tip1">白纸黑字的 JPG/PNG 会保留白色矩形背景；需要透明效果时，请先在图像工具中去除背景并导出 PNG。</li>
+                        <li data-i18n="docu.signature.guide.tip2">“保存签名”会把绘制内容下载为 PNG，并不等于已把签名写入 PDF；仍需点击“确认添加签名”，再点击下载。</li>
+                        <li data-i18n="docu.signature.guide.tip3">视觉签名可以被复制、移动或伪造，也不提供文档篡改检测；法律效力取决于具体场景、司法辖区和签署流程。</li>
+                    </ul>
+                    <h4 data-i18n="docu.signature.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="docu.signature.guide.mistake1">把它当作 CA 数字证书签名：这里没有证书、私钥签名、身份核验或可信时间戳。</li>
+                        <li data-i18n="docu.signature.guide.mistake2">以为上传照片会自动去白底：当前代码没有该处理，且 JPG 在统一 PNG 嵌入路径下可能无法导出。</li>
+                        <li data-i18n="docu.signature.guide.mistake3">以为支持 Word：文件选择器和有效下载流程均以 PDF 为输入，Word 转换不是当前可用功能。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header><h3 data-i18n="docu.signature.guide.relatedTitle">完善文档标识与整理</h3></header>
+                <div class="info-content">
+                    <p data-i18n="docu.signature.guide.relatedIntro">以下现有工具可配合签署流程使用。</p>
+                    <ul class="related-tools">
+                        <li><a href="/docu/watermark/" data-i18n="docu.signature.guide.rel1">添加 PDF 文字水印</a></li>
+                        <li><a href="/docu/merge/" data-i18n="docu.signature.guide.rel2">合并与拆分 PDF</a></li>
+                        <li><a href="/docu/compress/" data-i18n="docu.signature.guide.rel3">压缩 PDF</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="docu.signature.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
+</div>
 
         <!-- Footer component container -->
         <div id="footer-container">
@@ -387,7 +449,7 @@
     </main>
 
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <!-- 边界检查工具模块 -->

@@ -10,9 +10,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -43,7 +43,7 @@
     <link rel="alternate" hreflang="x-default" href="https://helpoke.com/dev/pug/">
 
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <link rel="stylesheet" href="style.css?v=b8c4d4c138">
     <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=ce6f72d6b4">
@@ -174,8 +174,7 @@
                             class=\"container\"&gt;&lt;/div&gt;。但简洁的代价是缩进必须严格正确——一个空格错位就可能导致整个模板结构错误。</li>
                         <li data-i18n="dev.pug.problem2">本工具支持 Pug
                             代码的格式化、验证和压缩。格式化自动修正缩进层级，验证检查语法错误并精确定位行号，压缩去除多余空行和注释生成紧凑代码。</li>
-                        <li data-i18n="dev.pug.problem3">还支持 Pug 到 HTML 的实时编译——在输入框中编写 Pug 代码，输出框立即显示对应的 HTML。支持 Pug
-                            的变量、条件、循环、混入等高级语法。</li>
+                        <li data-i18n="dev.pug.problem3">本页没有 Pug 到 HTML 的编译输出或实时预览，也不会执行变量、条件、循环和混入；只有同一个编辑器中的 Pug 文本格式化、语法检查与简化压缩。</li>
                     </ul>
                     <h4 data-i18n="dev.pug.formatTitle">Pug 语法特点</h4>
                     <ul>
@@ -188,10 +187,8 @@
                     <ul>
                         <li data-i18n="dev.pug.featureOnline"><strong>格式化与验证：</strong>一键格式化 Pug
                             代码——自动修正缩进、对齐属性。验证模式检查语法错误并显示错误行号和列号。</li>
-                        <li data-i18n="dev.pug.featurePreview"><strong>编译预览：</strong>Pug 代码实时编译为 HTML——方便对照查看 Pug
-                            语法对应的 HTML 输出。</li>
-                        <li data-i18n="dev.pug.featureExport"><strong>压缩输出：</strong>去除空行和注释，生成紧凑的 Pug 代码——适合生产环境部署。
-                        </li>
+                        <li data-i18n="dev.pug.featurePreview"><strong>错误定位而非编译预览：</strong>校验失败时显示错误消息、行号、列号和附近代码；页面不会生成 HTML，也没有独立预览区域。</li>
+                        <li data-i18n="dev.pug.featureExport"><strong>简化压缩：</strong>先按固定 2 空格配置整理，再把连续两个及以上换行缩减为一个；不会删除 // 或 //- 注释，也不会把模板编译成 HTML。</li>
                         <li data-i18n="dev.pug.featureSecurity"><strong>纯前端处理：</strong>所有处理在浏览器中完成——模板代码不上传到服务器。
                         </li>
                     </ul>
@@ -295,7 +292,72 @@
                     </ul>
                 </div>
             </article>
-        </div>
+                    <article class="info-details">
+                <header><h3 data-i18n="dev.pug.guide.scenarioTitle">适用场景与边界</h3></header>
+                <div class="info-content">
+                    <p data-i18n="dev.pug.guide.scenarioIntro">适合检查 Pug 片段的基本语法、整理缩进和减少空行；不是完整 Pug 编译器或项目构建器，不能在此查看渲染后的 HTML、执行模板逻辑或解析 include/extends 依赖。</p>
+                    <h4 data-i18n="dev.pug.guide.tableTitle">格式化、校验与折叠行为</h4>
+                    <table class="info-table">
+                        <thead><tr>
+                            <th data-i18n="dev.pug.guide.thScene">控件</th>
+                            <th data-i18n="dev.pug.guide.thEffect">实际效果</th>
+                            <th data-i18n="dev.pug.guide.thTip">注意事项</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr>
+                            <td data-i18n="dev.pug.guide.row1Scene">格式化</td>
+                            <td data-i18n="dev.pug.guide.row1Effect">先经过本页的词法与语法检查，再调用 pugBeautify，使用固定 2 空格且不保留 Tab 缩进。</td>
+                            <td data-i18n="dev.pug.guide.row1Tip">没有缩进宽度选项，也不会编译或输出 HTML。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="dev.pug.guide.row2Scene">校验语法</td>
+                            <td data-i18n="dev.pug.guide.row2Effect">使用页面内的 pugLexer 与 pugParser 检查，并在错误面板显示行、列及源码上下文。</td>
+                            <td data-i18n="dev.pug.guide.row2Tip">这不等同于完整 Pug 编译或项目级模板验证，复杂语法和依赖需用真实构建流程复核。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="dev.pug.guide.row3Scene">压缩</td>
+                            <td data-i18n="dev.pug.guide.row3Effect">先美化，再将连续空行产生的多个换行压缩为单个换行，并去除末尾空白。</td>
+                            <td data-i18n="dev.pug.guide.row3Tip">注释和行内文本仍会保留；它不是删除注释或缩短属性的生产压缩器。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="dev.pug.guide.row4Scene">二级节点折叠</td>
+                            <td data-i18n="dev.pug.guide.row4Effect">找到最小的非零缩进作为二级层级，折叠这些行之后连续更深缩进的子块。</td>
+                            <td data-i18n="dev.pug.guide.row4Tip">不是任意层级的全部折叠；编辑内容后按钮的展开状态会复位。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="dev.pug.guide.row5Scene">示例与复制</td>
+                            <td data-i18n="dev.pug.guide.row5Effect">示例载入静态 Pug 代码并自动格式化；复制按钮复制当前编辑器中的全部文本。</td>
+                            <td data-i18n="dev.pug.guide.row5Tip">清空会移除内容和错误提示；页面没有文件上传或项目目录处理。</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="dev.pug.guide.tipsTitle">使用建议</h4>
+                    <ul>
+                        <li data-i18n="dev.pug.guide.tip1">粘贴后先校验，再格式化；出现行列提示时，同时检查上一行的标签、属性括号和缩进。</li>
+                        <li data-i18n="dev.pug.guide.tip2">团队使用 4 空格或其他风格时，不要把这里的固定 2 空格结果直接当作最终项目规范。</li>
+                        <li data-i18n="dev.pug.guide.tip3">需要 HTML 预览、变量数据、mixin、include 或 extends 时，在本地 Pug 构建流程中编译并检查。</li>
+                    </ul>
+                    <h4 data-i18n="dev.pug.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="dev.pug.guide.mistake1">寻找实时 HTML 输出或认为变量、循环已经执行；本页始终只显示 Pug 源码。</li>
+                        <li data-i18n="dev.pug.guide.mistake2">以为压缩会删除 // 和 //- 注释；当前只减少空行，不做注释清理。</li>
+                        <li data-i18n="dev.pug.guide.mistake3">把校验通过当成 include 路径、mixin 参数和运行时数据都正确；这些不在本页验证范围内。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header><h3 data-i18n="dev.pug.guide.relatedTitle">相关标记工具</h3></header>
+                <div class="info-content">
+                    <p data-i18n="dev.pug.guide.relatedIntro">继续整理 HTML、JavaScript 或 XML 标记与脚本。</p>
+                    <ul class="related-tools">
+                        <li><a href="/dev/htm5/" data-i18n="dev.pug.guide.rel1">HTML 格式化</a></li>
+                        <li><a href="/dev/js-format/" data-i18n="dev.pug.guide.rel2">JavaScript 格式化</a></li>
+                        <li><a href="/dev/xml/" data-i18n="dev.pug.guide.rel3">XML 格式化与转换</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="dev.pug.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
+</div>
 
 
         <!-- Footer component container -->
@@ -317,7 +379,7 @@
     </main>
 
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
 </body>

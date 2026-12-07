@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -37,14 +37,14 @@
     <link rel="alternate" hreflang="zh" href="https://helpoke.com/image/eyedropper/">
     <link rel="alternate" hreflang="x-default" href="https://helpoke.com/image/eyedropper/">
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <link rel="stylesheet" href="styles.css?v=548b956463">
     <link rel="icon" href="/common/img/helpoke.webp" type="image/x-icon">
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
     <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=ce6f72d6b4">
     <script src="/common/js/i18n/i18n.js?v=b42b7d305f" defer></script>
@@ -164,13 +164,10 @@
                 <div class="info-content">
                     <h4 data-i18n="image.eyedropper.problemsTitle">你看到的颜色，和真实颜色可能不一样</h4>
                     <ul>
-                        <li data-i18n="image.eyedropper.problem1">设计师看到网页上一个按钮颜色很好看，想在自己的项目里复用——截图、PS
-                            打开、吸管工具、读色值……流程太重了。前端开发想还原设计稿中的配色，对着图片猜颜色？差一个色阶整个视觉感受就变了。本工具让你在图片上任意位置点击，立即获得该像素的精确颜色值——HEX、RGB、HSL
-                            三种格式同时显示。</li>
+                        <li data-i18n="image.eyedropper.problem1">设计师看到网页上一个按钮颜色很好看，想在自己的项目里复用——截图、PS 打开、吸管工具、读色值……流程太重了。本工具让你在图片上点击任意位置，立即获得该像素的 HEX、RGB、HSL、HSV 四种颜色值。</li>
                         <li data-i18n="image.eyedropper.problem2">取色器基于 Canvas 的 getImageData API——直接从图片的像素数据中读取指定坐标的
                             RGBA 值。精度达到像素级，不存在"肉眼估算"的误差。放大镜功能让你精确定位到具体哪个像素——特别是在边缘区域，一个像素的偏差可能导致取到完全不同的颜色。</li>
-                        <li data-i18n="image.eyedropper.problem3">
-                            除了单点取色，还支持区域取色——框选一个矩形区域后，工具计算该区域内所有像素的平均颜色。这对于获取渐变背景的主色调、模糊区域的整体色彩倾向特别有用。</li>
+                        <li data-i18n="image.eyedropper.problem3">除了单点取色，工具还会在当前页面内记录最近最多 15 个不同颜色；重复取色会去重并置顶，点击历史色块可复用并复制 HEX。它不提供框选区域平均色或导出调色板文件。</li>
                     </ul>
                     <h4 data-i18n="image.eyedropper.formatTitle">三种颜色格式的应用场景</h4>
                     <ul>
@@ -181,15 +178,10 @@
                     </ul>
                     <h4 data-i18n="image.eyedropper.featuresTitle">取色器的核心功能</h4>
                     <ul>
-                        <li data-i18n="image.eyedropper.featureMagnifier"><strong>像素级放大镜：</strong>鼠标悬停在图片上时，取色点周围 8×8
-                            像素区域会以放大网格形式显示在放大镜面板中。当前取色像素以高亮边框标识，帮助在密集色彩区域中精确定位目标像素——特别适合从截图中小字体或细线条上提取准确颜色。</li>
-                        <li data-i18n="image.eyedropper.featureCopy"><strong>四格式一键复制：</strong>HEX、RGB、HSL、HSV
-                            四种颜色格式各自带有独立的复制按钮。点击即复制到剪贴板，并显示"已复制"提示。HEX 适合 CSS 代码，RGB 适合 Canvas/图像处理编程，HSL 适合直觉调色，HSV
-                            适合色彩理论分析——四种格式覆盖所有开发设计场景。</li>
-                        <li data-i18n="image.eyedropper.featureHistory"><strong>取色历史：</strong>自动记录取色历史，点击色块即可复用。</li>
-                        <li data-i18n="image.eyedropper.featureSecurity">
-                            <strong>区域平均色：</strong>框选矩形区域后计算所有像素的算术平均颜色——适合获取大面积区域的主色调。算法对每个像素的 RGB 分别求和后除以像素数量。
-                        </li>
+                        <li data-i18n="image.eyedropper.featureMagnifier"><strong>像素级放大镜：</strong>鼠标悬停时显示 11×11 的原始像素网格，每格放大绘制；当前取色像素由蓝色边框标出。靠近窗口边缘时放大镜会自动翻转到光标另一侧。</li>
+                        <li data-i18n="image.eyedropper.featureCopy"><strong>四格式一键复制：</strong>HEX、RGB、HSL、HSV 各有独立复制按钮；剪贴板 API 不可用时会降级为选中文本复制。点击大色块可直接复制 HEX。</li>
+                        <li data-i18n="image.eyedropper.featureHistory"><strong>取色历史：</strong>最多保留 15 个不同颜色，最新取色置顶；点击历史色块会设为当前颜色并复制 HEX，“清空历史”可删除全部记录。</li>
+                        <li data-i18n="image.eyedropper.featureSecurity"><strong>仅保存在内存：</strong>图片像素和取色历史只存在于当前页面，不会上传，也不会写入 localStorage 或 IndexedDB；刷新或关闭页面后即清除。</li>
                     </ul>
                 </div>
             </article>
@@ -210,8 +202,8 @@
                     <h4 data-i18n="image.eyedropper.usagePickTitle">二、取色操作</h4>
                     <ul>
                         <li data-i18n="image.eyedropper.usageHover"><strong>移动鼠标：</strong>在图片上移动鼠标，放大镜会跟随光标显示周围像素。</li>
-                        <li data-i18n="image.eyedropper.usageZoom"><strong>像素定位：</strong>放大镜中心十字所在的位置即为当前取色像素。</li>
-                        <li data-i18n="image.eyedropper.usageClick"><strong>点击锁定：</strong>点击图片中的任意位置即可吸取并锁定该位置的颜色。</li>
+                        <li data-i18n="image.eyedropper.usageZoom"><strong>像素定位：</strong>放大镜中蓝色边框的中心格即当前取色像素；网格超出图片边界的位置以灰色显示。</li>
+                        <li data-i18n="image.eyedropper.usageClick"><strong>点击取色：</strong>点击图片任意位置即可读取该像素，更新当前颜色并记入历史；这里没有单独的“锁定”开关。</li>
                     </ul>
                     <h4 data-i18n="image.eyedropper.usageCopyTitle">复制颜色值</h4>
                     <ul>
@@ -222,7 +214,7 @@
                     </ul>
                     <h4 data-i18n="image.eyedropper.usageHistoryTitle">取色历史</h4>
                     <ul>
-                        <li data-i18n="image.eyedropper.usageHistoryAuto"><strong>自动记录：</strong>每次点击取色都会自动记录到取色历史。</li>
+                        <li data-i18n="image.eyedropper.usageHistoryAuto"><strong>自动记录：</strong>每次点击取色都会尝试加入历史；相同 HEX 颜色不会重复出现，而是移到列表最前。</li>
                         <li data-i18n="image.eyedropper.usageHistoryClick"><strong>点击复用：</strong>点击历史色块可将其设为当前颜色并复制 HEX
                             值。</li>
                         <li data-i18n="image.eyedropper.usageHistoryClear"><strong>清空历史：</strong>点击“清空历史”按钮可删除全部取色记录。
@@ -269,8 +261,80 @@
                         <li data-i18n="image.eyedropper.noteFaq1"><strong>取色位置不准：</strong>借助放大镜中心十字精确定位目标像素。</li>
                         <li data-i18n="image.eyedropper.noteFaq2"><strong>复制失败：</strong>可手动选中文本复制，或检查浏览器剪贴板权限。</li>
                         <li data-i18n="image.eyedropper.noteFaq3"><strong>图片加载失败：</strong>检查图片格式是否正确或图片是否损坏。</li>
-                        <li data-i18n="image.eyedropper.noteFaq4"><strong>透明区域取色：</strong>透明像素的取色结果为该位置的合成显示颜色。</li>
+                        <li data-i18n="image.eyedropper.noteFaq4"><strong>透明区域取色：</strong>图片会先绘制在白色底上再读取像素，因此透明或半透明区域得到的是与白色混合后的 RGB 值，不包含透明通道。</li>
                     </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="image.eyedropper.guide.scenarioTitle">适用场景：从已上传图片中读取像素颜色</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="image.eyedropper.guide.scenarioIntro">本工具读取的是图片解码后的像素，而不是屏幕上任意位置的颜色。上传、拖拽或粘贴图片后，移动鼠标即可用放大网格定位，点击后显示 HEX、RGB、HSL、HSV 四种值。</p>
+                    <h4 data-i18n="image.eyedropper.guide.tableTitle">不同使用场景的注意事项</h4>
+                    <table class="info-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="image.eyedropper.guide.thScene">场景</th>
+                                <th data-i18n="image.eyedropper.guide.thEffect">是否适合</th>
+                                <th data-i18n="image.eyedropper.guide.thTip">说明</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                    <tr>
+                        <td data-i18n="image.eyedropper.guide.row1Scene">从截图、设计稿中取色</td>
+                        <td data-i18n="image.eyedropper.guide.row1Effect">适合</td>
+                        <td data-i18n="image.eyedropper.guide.row1Tip">按原图分辨率换算坐标，预览被缩放也不影响读取的像素值</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="image.eyedropper.guide.row2Scene">小字体、细线或边缘取色</td>
+                        <td data-i18n="image.eyedropper.guide.row2Effect">适合</td>
+                        <td data-i18n="image.eyedropper.guide.row2Tip">11×11 像素网格会放大光标周围区域，当前像素用蓝色边框标出</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="image.eyedropper.guide.row3Scene">获取渐变区域的平均色</td>
+                        <td data-i18n="image.eyedropper.guide.row3Effect">不支持区域平均</td>
+                        <td data-i18n="image.eyedropper.guide.row3Tip">没有框选平均色功能；可在不同位置逐点取色，再从历史记录中比较</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="image.eyedropper.guide.row4Scene">透明 PNG 的半透明区域</td>
+                        <td data-i18n="image.eyedropper.guide.row4Effect">注意白底合成</td>
+                        <td data-i18n="image.eyedropper.guide.row4Tip">读取前会先把图片绘制到白色底上，因此透明区域按白色混合后的 RGB 结果显示，不保留 Alpha</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="image.eyedropper.guide.row5Scene">吸取屏幕或其他软件中的颜色</td>
+                        <td data-i18n="image.eyedropper.guide.row5Effect">不支持</td>
+                        <td data-i18n="image.eyedropper.guide.row5Tip">只能读取已载入的图片；屏幕取色可使用系统自带吸色工具或浏览器颜色选择器</td>
+                    </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="image.eyedropper.guide.tipsTitle">取色更准确的操作建议</h4>
+                    <ul>
+                        <li data-i18n="image.eyedropper.guide.tip1"><strong>先放大定位再点击：</strong>细线、文字边缘和抗锯齿区域相邻像素差异很大，先依据放大网格确认中心格，再点击。</li>
+                        <li data-i18n="image.eyedropper.guide.tip2"><strong>善用历史记录：</strong>最近最多保留 15 个不同颜色，重复点击同一颜色会去重并移到最前；点击历史色块可设为当前色并复制 HEX。</li>
+                        <li data-i18n="image.eyedropper.guide.tip3"><strong>复制后检查格式：</strong>HEX 适合 CSS，RGB 适合 Canvas 等图像代码，HSL/HSV 适合调色分析；点击大色块也可直接复制 HEX。</li>
+                    </ul>
+                    <h4 data-i18n="image.eyedropper.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="image.eyedropper.guide.mistake1"><strong>把放大镜当成十字准星：</strong>中心蓝色边框所在格才是当前像素，放大镜显示的是 11×11 的原始像素网格。</li>
+                        <li data-i18n="image.eyedropper.guide.mistake2"><strong>以为历史记录会永久保存：</strong>历史只存在于当前页面内存中，刷新或关闭页面后清空，也不会写入 localStorage。</li>
+                        <li data-i18n="image.eyedropper.guide.mistake3"><strong>以为取到的是设计源文件的色值：</strong>JPG 压缩、截图缩放和色彩配置都可能让像素偏离原色；需要精确品牌色时，应优先使用设计稿或品牌规范中的值。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="image.eyedropper.guide.relatedTitle">相关工具与教程</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="image.eyedropper.guide.relatedIntro">取色之后，可能还需要切换背景色、添加水印或转换图片格式：</p>
+                    <ul class="related-tools">
+                        <li><a href="/tool/color-picker/" data-i18n="image.eyedropper.guide.rel1">颜色选择器</a></li>
+                        <li><a href="/image/backcolor/" data-i18n="image.eyedropper.guide.rel2">图片背景色切换</a></li>
+                        <li><a href="/image/watermark-add/" data-i18n="image.eyedropper.guide.rel3">给图片加水印</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="image.eyedropper.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-06。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
                 </div>
             </article>
         </div>
@@ -302,7 +366,7 @@
     </div>
 
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="script.js?v=b7d3e63a72" defer></script>

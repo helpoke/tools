@@ -12,9 +12,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -46,7 +46,7 @@
     <link rel="alternate" hreflang="x-default" href="https://helpoke.com/tool/csv-split/">
 
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <link rel="stylesheet" href="style.css?v=919e595baa">
     <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=ce6f72d6b4">
@@ -242,9 +242,7 @@
                     <ul>
                         <li data-i18n="tool.csvSplit.intro.core1">三种拆分依据：按固定行数、按每片体积上限（逐条累加 UTF-8
                             字节数逼近阈值）、按某一列的取值分组，取值可只出现在一个文件里，也可每片装多个取值。</li>
-                        <li data-i18n="tool.csvSplit.intro.core2">分片保留原始写法：拆分是在源文本的记录边界上定位切口，不做重新引号化，所以
-                            <code>"1,200"</code>、字段内的换行、行尾风格都和原文件一致。
-                        </li>
+                        <li data-i18n="tool.csvSplit.intro.core2">分片在记录边界定位切口并复用原始字段文本，不重新引号化；但混合或单独 CR/LF 行尾会按检测到的主要风格统一，CRLF 记录结尾的多余回车也会被正确排除。字段内换行属于同一条记录，不会被切断。</li>
                         <li data-i18n="tool.csvSplit.intro.core3">合并多份
                             CSV：自动只保留第一份表头（可关闭），列对齐支持"按列名对齐补空"和"按位置直接拼接"两种口径，可选去除完全重复的数据行，结果直接复制或下载。</li>
                     </ul>
@@ -260,8 +258,7 @@
                         <li data-i18n="tool.csvSplit.instructions.step1">
                             拆分：粘贴数据或上传文件（单个文件），选好"拆分依据"与参数，点"执行"，分片列在右下，可逐个下载或点"打包
                             ZIP"一次拿走。</li>
-                        <li data-i18n="tool.csvSplit.instructions.step2">合并：把"操作"切成"合并多个文件"，上传多份
-                            CSV（文本框里的内容会作为第一份），选择列对齐方式与是否去重，点"执行"。</li>
+                        <li data-i18n="tool.csvSplit.instructions.step2">合并：把“操作”切成“合并多个文件”，上传多份 CSV；文本框有内容时作为第一份数据，且至少需要两个数据源。选择列对齐方式、是否丢弃后续表头和是否去重后点“执行”。</li>
                         <li data-i18n="tool.csvSplit.instructions.step3">
                             需要每片都带表头就保留"每个分片都写入表头"（默认开启）；只要第一片有表头就取消勾选。合并时若各份文件本身没有表头，请取消"首行为列名"。</li>
                     </ol>
@@ -274,16 +271,14 @@
                 </header>
                 <div class="info-content">
                     <ul>
-                        <li data-i18n="tool.csvSplit.notes.note1">
-                            按体积拆分是<strong>逼近</strong>而非精确：以整条记录为单位累加，每片通常略低于上限；单条记录本身超过上限时它会独占一片，该片必然超限并在提示区计数。</li>
+                        <li data-i18n="tool.csvSplit.notes.note1">按体积拆分是估算而非严格字节保证：以整条记录为单位累加 UTF-8 长度和行尾，单条记录超限时会独占一片；未勾选“每个分片都写入表头”时，第一片仍含表头，但其表头字节可能未计入首轮体积预算。需要严格附件限制时，应下载后检查实际文件大小并留出余量。</li>
                         <li data-i18n="tool.csvSplit.notes.note2">
                             字段内含有换行的记录算<strong>一条</strong>记录，不会被切开；这类跨行记录在按行数拆分时也不会计数为多行。</li>
                         <li data-i18n="tool.csvSplit.notes.note3">按列值拆分时，取值比较前只去掉首尾空格、区分大小写、不做全半角归一；空取值统一归入一个"（空值）"文件。
                         </li>
                         <li data-i18n="tool.csvSplit.notes.note4">
                             合并的"按列名对齐"以第一份文件的列顺序为基准，后续文件多出来的列会被丢弃并在提示区列出；要保留全部列请选"按位置直接拼接"或先统一表头。</li>
-                        <li data-i18n="tool.csvSplit.notes.note5">单次处理建议不超过 200000 行、单个文件不超过 20MB，分片数上限
-                            200 片；全部在主线程同步完成，大文件会有几秒停顿。不联网、不上传，关闭页面即清除。</li>
+                        <li data-i18n="tool.csvSplit.notes.note5">拆分最多处理前 200,000 条记录（启用表头时含首行），单个上传文件限 20MB、最多生成 200 片；合并最多 50 个数据源，没有同样的 20 万行截断，但受各文件大小和浏览器内存限制。文件按 UTF-8 读取，GBK 等编码请先转换。</li>
                     </ul>
                 </div>
             </article>
@@ -304,7 +299,72 @@
                     </ul>
                 </div>
             </article>
-        </div>
+                    <article class="info-details">
+                <header><h3 data-i18n="tool.csvSplit.guide.scenarioTitle">适用场景：按记录拆分文件与按列名/位置合并</h3></header>
+                <div class="info-content">
+                    <p data-i18n="tool.csvSplit.guide.scenarioIntro">本工具在完整 CSV 记录边界上拆分文件，支持固定数据行数、估算体积和列值分组；也可把输入框与最多 50 个上传数据源合并。它按 UTF-8 读取文件，不支持 XLSX；复杂引号、编码和表头差异应先检查处理提示。</p>
+                    <h4 data-i18n="tool.csvSplit.guide.tableTitle">拆分、合并与下载的实际口径</h4>
+                    <table class="info-table">
+                        <thead><tr>
+                            <th data-i18n="tool.csvSplit.guide.thScene">项目</th>
+                            <th data-i18n="tool.csvSplit.guide.thEffect">实际行为</th>
+                            <th data-i18n="tool.csvSplit.guide.thTip">注意事项</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr>
+                            <td data-i18n="tool.csvSplit.guide.row1Scene">按行数/体积</td>
+                            <td data-i18n="tool.csvSplit.guide.row1Effect">行数只计数据行；体积按整条记录的 UTF-8 估算值和行尾累加，不切分字段内换行</td>
+                            <td data-i18n="tool.csvSplit.guide.row1Tip">体积不是磁盘文件精确大小；超大记录或首片表头可能造成超限</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.csvSplit.guide.row2Scene">按列值</td>
+                            <td data-i18n="tool.csvSplit.guide.row2Effect">键 trim 后分组且区分大小写；每片可含多个不同值，同值记录不会跨片，片内按原行序</td>
+                            <td data-i18n="tool.csvSplit.guide.row2Tip">空值统一成片；多值片文件名只使用第一个值，重名会追加序号</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.csvSplit.guide.row3Scene">表头与记录上限</td>
+                            <td data-i18n="tool.csvSplit.guide.row3Effect">默认首行是列名且每片带表头；拆分最多前 20 万条记录、200 片，超出片合并到最后一片</td>
+                            <td data-i18n="tool.csvSplit.guide.row3Tip">只第一片带表头时，后续文件不能直接各自当作带列名的表；可按需重新勾选</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.csvSplit.guide.row4Scene">合并对齐与去重</td>
+                            <td data-i18n="tool.csvSplit.guide.row4Effect">按列名以首份表头重排、缺列补空、多列丢弃；按位置保留各行字段数，可能错位；去重针对最终完整输出行</td>
+                            <td data-i18n="tool.csvSplit.guide.row4Tip">后续首行只要与基准有任一相同列名，就可能被当作表头丢弃；请查看每份文件的提示</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.csvSplit.guide.row5Scene">预览、复制与下载</td>
+                            <td data-i18n="tool.csvSplit.guide.row5Effect">分片预览最多 20 万字符，下载为完整内容；拆分时“下载结果”下载当前片，ZIP 才包含全部片；合并按钮下载完整结果</td>
+                            <td data-i18n="tool.csvSplit.guide.row5Tip">单个 CSV 和合并下载带 UTF-8 BOM；ZIP 内文本不额外加 BOM；复制大分片可能只复制截断预览</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="tool.csvSplit.guide.tipsTitle">安全拆分与合并建议</h4>
+                    <ul>
+                        <li data-i18n="tool.csvSplit.guide.tip1">分发前逐片打开并核对表头、行数、首末订单号和文件大小；按列值拆分还要确认同一业务键没有被空格或大小写拆成多组。</li>
+                        <li data-i18n="tool.csvSplit.guide.tip2">合并列顺序不同的文件时优先按列名对齐，并检查缺失列和被丢弃的额外列；没有表头的文件应取消“首行为列名”。</li>
+                        <li data-i18n="tool.csvSplit.guide.tip3">大批量导入前先用一片验证接口的编码、列数和幂等规则；保留原始文件及分片清单，以便失败重传和完整合并。</li>
+                    </ul>
+                    <h4 data-i18n="tool.csvSplit.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="tool.csvSplit.guide.mistake1">把预览截断当成文件被截断：预览中的提示不会写入下载文件，但复制按钮可能只取得当前可见预览。</li>
+                        <li data-i18n="tool.csvSplit.guide.mistake2">以为按位置合并会自动补空或校正列名：它基本按原字段顺序写出，列数不一致时可能错位；按列名模式才会重排、补空和裁剪。</li>
+                        <li data-i18n="tool.csvSplit.guide.mistake3">以为所有文件都能直接合并：上传按 UTF-8 解码，不支持 XLSX；GBK 等编码需先转换，且单文件 20MB、合并数据源数量和浏览器内存仍有限制。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header><h3 data-i18n="tool.csvSplit.guide.relatedTitle">相关工具</h3></header>
+                <div class="info-content">
+                    <p data-i18n="tool.csvSplit.guide.relatedIntro">需要转换输出格式、修复源文件编码或查找重复记录时：</p>
+                    <ul class="related-tools">
+                        <li><a href="/tool/csv/" data-i18n="tool.csvSplit.guide.rel1">CSV 数据转换</a></li>
+                        <li><a href="/tool/csv-encoding/" data-i18n="tool.csvSplit.guide.rel2">CSV 编码转换</a></li>
+                        <li><a href="/tool/duplicate-finder/" data-i18n="tool.csvSplit.guide.rel3">重复文件查找</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="tool.csvSplit.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
+</div>
 
         <!-- Footer component container -->
         <div id="footer-container">
@@ -325,9 +385,9 @@
     </main>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
-    <script src="script.js?v=37515aa095" defer></script>
+    <script src="script.js?v=b1bfe5acfd" defer></script>
 
 </body>
 

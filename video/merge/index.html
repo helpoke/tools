@@ -10,9 +10,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -44,7 +44,7 @@
 
     <link rel="stylesheet" href="styles.css?v=cbeb817938">
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <script src="../lib/ffmpeg.js?v=0606b9ff08" defer></script>
     <script src="../lib/ffmpeg-parallel.js?v=e10885553b" defer></script>
@@ -97,13 +97,12 @@
                 查看详细使用文档与 FAQ</a>
             <a href="javascript:void(0)" id="back-home-link" data-i18n-title="common.buttons.backHomeTitle"
                 data-i18n="common.buttons.backHome"><i class="fas fa-home"></i> 返回首页</a>
-            <p data-i18n="video.merge.intro">视频合并工具，支持将多个视频片段合并为一个完整视频，支持多种视频格式，保持原始画质，支持调整顺序</p>
+            <p data-i18n="video.merge.intro">视频合并工具，最多 5 个片段按顺序合成 MP4，支持统一画布、淡入淡出、背景音乐与音量调整，全部在浏览器本地处理</p>
             <p class="description" data-i18n="common.privacyNote">
                 *（<b><em>所有处理完全在您本地浏览器中完成，本站绝不收集、不存储、不传播、不上传您的任何数据文件</em></b>）</p>
         </section>
         <div class="container">
-            <p class="description" data-i18n="video.merge.note">最多上传5个视频，每个视频最大200MB。使用FFmpeg引擎进行处理，首次使用需下载约30MB引擎文件。
-            </p>
+            <p class="description" data-i18n="video.merge.note">最多上传 5 个视频，每个最大 300MB。使用 FFmpeg 引擎处理，首次使用需要加载引擎；输出为重新编码的 MP4。</p>
 
             <div class="upload-section">
                 <label for="videoUpload" class="upload-area" id="uploadArea">
@@ -242,37 +241,22 @@
                 <div class="info-content">
                     <h4 data-i18n="video.merge.problemsTitle">视频合并比想象中复杂得多</h4>
                     <ul>
-                        <li data-i18n="video.merge.problem1">
-                            把三段视频拼在一起看起来很简单——但实际操作中会遇到各种坑：分辨率不同导致画面大小不一、编码格式不同导致拼接处卡顿、音画不同步、帧率不匹配导致播放速度异常。本工具基于
-                            FFmpeg WASM 的 concat 滤镜实现智能合并——自动统一分辨率、编码格式和帧率，确保拼接后的视频流畅无缝。</li>
-                        <li data-i18n="video.merge.problem2">支持最多 20
-                            个视频合并——上传多个视频后，可以拖拽调整播放顺序。提供四种缩放模式处理不同分辨率的视频：不缩放（保持原始）、统一缩放（所有视频缩放到相同尺寸）、保持比例缩放（等比缩放到统一宽度）、自适应（根据第一个视频的尺寸自动适配）。
-                        </li>
-                        <li data-i18n="video.merge.problem3">
-                            转场效果支持——淡入淡出、左滑、右滑、上滑、下滑五种转场，让视频之间的过渡更自然。还可以添加背景音乐——上传音频文件后自动循环播放覆盖整个合并后的视频。所有处理在浏览器本地完成。
-                        </li>
+                        <li data-i18n="video.merge.problem1">不同分辨率、编码和帧率的视频直接拼接容易出现兼容问题。本工具使用 FFmpeg 逐段重新编码，再通过 concat 列表拼接；可选择是否统一画面尺寸，但没有显式统一帧率，也不承诺无损或绝对无缝。</li>
+                        <li data-i18n="video.merge.problem2">最多上传 5 个视频，可拖拽或点击调整顺序。尺寸处理有原始尺寸、统一尺寸、保持宽高比（补黑边）三种；输出分辨率可选自动、1080p、720p、480p、360p，其中自动固定使用 1280×720。</li>
+                        <li data-i18n="video.merge.problem3">当前版本实际提供淡入淡出和无转场；界面中的滑动选项没有对应的滑动滤镜，选择后仍按淡化处理。背景音乐可循环并调整 0~200% 音量，但会替换视频原声，不支持原声与音乐混音。</li>
                     </ul>
                     <h4 data-i18n="video.merge.formatTitle">合并引擎的技术实现</h4>
                     <ul>
                         <li data-i18n="video.merge.formatMp4"><strong>Concat 滤镜：</strong>FFmpeg 的 concat
                             滤镜是视频合并的核心——它将多个视频流在时间轴上首尾相连。与简单的文件拼接不同，concat 滤镜会重新编码所有视频——确保编码参数完全一致，拼接处不会出现卡顿或黑屏。
                         </li>
-                        <li data-i18n="video.merge.formatAvi">
-                            <strong>分辨率统一：</strong>当输入视频分辨率不同时，工具自动将所有视频缩放到统一尺寸。默认以第一个视频的分辨率为基准——其他视频等比缩放后填充到相同画布。
-                        </li>
-                        <li data-i18n="video.merge.formatMov">
-                            <strong>帧率统一：</strong>不同视频可能有不同帧率（24fps/30fps/60fps）。合并时统一为第一个视频的帧率——如果 30fps 和 60fps
-                            视频混合，输出为 30fps（60fps 视频丢帧到 30fps）。
-                        </li>
+                        <li data-i18n="video.merge.formatAvi"><strong>分辨率统一：</strong>选择“统一尺寸”会直接拉伸到目标宽高；选择“保持宽高比”会等比缩小并补黑边。自动分辨率固定为 1280×720，并不读取第一段视频的宽高。</li>
+                        <li data-i18n="video.merge.formatMov"><strong>帧率与编码：</strong>所有片段会重新编码为 H.264/AAC，有助于拼接兼容，但代码没有显式把不同帧率统一为第一段的帧率。混合 24/30/60fps 素材时仍建议先自行统一帧率。</li>
                     </ul>
                     <h4 data-i18n="video.merge.featuresTitle">转场与音频</h4>
                     <ul>
-                        <li data-i18n="video.merge.featureOnline">
-                            <strong>淡入淡出（Fade）：</strong>前一段视频逐渐变暗，后一段视频逐渐变亮——最经典的转场效果。持续时间可设置（默认 0.5 秒）。
-                        </li>
-                        <li data-i18n="video.merge.featurePreview">
-                            <strong>滑动转场：</strong>左滑/右滑/上滑/下滑——后一段视频从指定方向滑入覆盖前一段。适合节奏较快的视频拼接。
-                        </li>
+                        <li data-i18n="video.merge.featureOnline"><strong>淡入淡出：</strong>非首段添加片头淡入，非末段添加片尾淡出，默认持续 1 秒。它们是各片段自身的 fade 效果，不是两段画面交叠的 xfade 转场。</li>
+                        <li data-i18n="video.merge.featurePreview"><strong>滑动选项说明：</strong>界面列出左滑、右滑、上滑、下滑，但当前处理逻辑没有实现这些滑动效果；只要选择非“无转场”，都会使用淡入淡出。</li>
                         <li data-i18n="video.merge.featureExport">
                             <strong>无转场：</strong>直接硬切——前一段结束的瞬间后一段开始。适合同一场景的连续拍摄片段。
                         </li>
@@ -290,8 +274,7 @@
                 <div class="info-content">
                     <h4 data-i18n="video.merge.usageUploadTitle">上传视频</h4>
                     <ul>
-                        <li data-i18n="video.merge.usageUpload1"><strong>批量上传：</strong>点击或拖拽上传 2-20 个视频文件。支持
-                            MP4/WebM/MOV/AVI 等格式。</li>
+                        <li data-i18n="video.merge.usageUpload1"><strong>批量上传：</strong>可选择 1~5 个视频，每个不超过 300MB；支持 MP4、WebM、MOV、AVI、MKV 等浏览器和 FFmpeg 可读取的格式。</li>
                         <li data-i18n="video.merge.usageUpload2"><strong>列表管理：</strong>上传的视频以列表形式显示，每个视频显示文件名、时长和大小。
                         </li>
                         <li data-i18n="video.merge.usageUpload3"><strong>预览播放：</strong>点击播放按钮可以预览每个视频的内容。</li>
@@ -309,12 +292,9 @@
                     </ul>
                     <h4 data-i18n="video.merge.usageTransitionTitle">设置转场效果</h4>
                     <ul>
-                        <li data-i18n="video.merge.usageTransition1"><strong>选择转场类型：</strong>淡入淡出、左滑、右滑、上滑、下滑、无转场。
-                        </li>
-                        <li data-i18n="video.merge.usageTransition2"><strong>转场时长：</strong>设置转场效果的持续时间（默认 0.5
-                            秒）。时长越长过渡越柔和，但总时长增加。</li>
-                        <li data-i18n="video.merge.usageTransition3"><strong>转场影响：</strong>每个转场会消耗一定的时长——N 个视频有 N-1
-                            个转场点。10 个视频 + 0.5 秒转场 = 总时长减少 4.5 秒。</li>
+                        <li data-i18n="video.merge.usageTransition1"><strong>选择转场类型：</strong>当前实际有效的是“淡入淡出”和“无转场（直接拼接）”；滑动选项尚未实现独立的滑动动画。</li>
+                        <li data-i18n="video.merge.usageTransition2"><strong>转场时长：</strong>默认 1 秒，可填 0.1~10 秒。时长不应超过对应片段长度，否则淡化可能覆盖整个片段或导致处理异常。</li>
+                        <li data-i18n="video.merge.usageTransition3"><strong>对总时长的影响：</strong>当前 fade 后直接拼接不会像 xfade 那样让相邻片段交叠，因此不会按转场时长缩短总时长。</li>
                         <li data-i18n="video.merge.usageTransition4">
                             <strong>无转场模式：</strong>选择"无转场"时视频直接硬切——不消耗额外时长，拼接处无过渡效果。
                         </li>
@@ -323,7 +303,7 @@
                     <ul>
                         <li data-i18n="video.merge.usageMusic1"><strong>上传音频：</strong>上传 MP3/WAV/AAC 格式的音频文件。</li>
                         <li data-i18n="video.merge.usageMusic2"><strong>自动循环：</strong>音频长度不足时自动循环播放，直到覆盖整个视频。</li>
-                        <li data-i18n="video.merge.usageMusic3"><strong>音量控制：</strong>可以调整背景音乐的音量（0%-100%）。</li>
+                        <li data-i18n="video.merge.usageMusic3"><strong>音量控制：</strong>可在 0~200% 之间调整，默认 100%。超过 100% 可能产生削波失真；添加背景音乐后原视频声音会被替换。</li>
                         <li data-i18n="video.merge.usageMusic4">
                             <strong>原声处理：</strong>背景音乐会覆盖原始视频的音频——如果需要保留原声，当前版本不支持混音。
                         </li>
@@ -333,7 +313,7 @@
                         <li data-i18n="video.merge.usageOutput1">
                             <strong>缩放模式：</strong>不缩放（可能不兼容）、统一缩放、保持比例缩放、自适应。推荐"保持比例缩放"。
                         </li>
-                        <li data-i18n="video.merge.usageOutput2"><strong>输出分辨率：</strong>自动（以第一个视频为基准）或手动指定。</li>
+                        <li data-i18n="video.merge.usageOutput2"><strong>输出分辨率：</strong>“自动”固定按 1280×720 处理，不是跟随第一个视频；也可手动选择 1920×1080、1280×720、854×480 或 640×360。</li>
                         <li data-i18n="video.merge.usageOutput3"><strong>输出格式：</strong>统一输出为 MP4（H.264 +
                             AAC），确保最大兼容性。</li>
                     </ul>
@@ -353,7 +333,7 @@
                     <ul>
                         <li data-i18n="video.merge.usageDownload1"><strong>预览结果：</strong>合并后的视频可以在页面上播放预览。</li>
                         <li data-i18n="video.merge.usageDownload2"><strong>下载文件：</strong>点击下载按钮保存合并后的 MP4 文件。</li>
-                        <li data-i18n="video.merge.usageDownload3"><strong>文件命名：</strong>自动命名为 merged_时间戳.mp4。</li>
+                        <li data-i18n="video.merge.usageDownload3"><strong>文件命名：</strong>下载文件名为 helpoke_composite_时间戳.mp4，输出容器固定为 MP4。</li>
                     </ul>
                     <h4 data-i18n="video.merge.usageSceneTitle">典型应用场景</h4>
                     <ul>
@@ -386,8 +366,7 @@
                     <ul>
                         <li data-i18n="video.merge.notePerf1"><strong>处理时间：</strong>约 2-3x 总视频时长。合并的视频越多，处理时间越长。
                         </li>
-                        <li data-i18n="video.merge.notePerf2"><strong>视频数量限制：</strong>最多 20 个视频。超过 10 个时内存占用显著增加。
-                        </li>
+                        <li data-i18n="video.merge.notePerf2"><strong>视频数量限制：</strong>最多 5 个，每个最大 300MB。多段视频会产生规范化临时文件，内存占用并不只取决于最终成片大小。</li>
                         <li data-i18n="video.merge.notePerf3">
                             <strong>内存优化：</strong>工具逐个加载视频并释放前一个的内存——但转场效果需要同时保留相邻两个视频的数据。
                         </li>
@@ -405,9 +384,7 @@
                     </ul>
                     <h4 data-i18n="video.merge.notesResolutionTitle">分辨率处理</h4>
                     <ul>
-                        <li data-i18n="video.merge.noteResolution1">
-                            <strong>自动适配：</strong>默认以第一个视频的分辨率为基准。其他视频自动缩放适配。
-                        </li>
+                        <li data-i18n="video.merge.noteResolution1"><strong>自动尺寸：</strong>当前自动模式使用 1280×720；若素材是竖屏或需要保留 1080p，请手动选择合适分辨率，并注意“统一”可能拉伸画面。</li>
                         <li data-i18n="video.merge.noteResolution2">
                             <strong>黑边处理：</strong>不同宽高比的视频合并时，不匹配的区域填充黑边——不会拉伸变形。
                         </li>
@@ -419,8 +396,7 @@
                     <ul>
                         <li data-i18n="video.merge.noteAudio1"><strong>原声保留：</strong>不加背景音乐时，每段视频的原始音频完整保留。</li>
                         <li data-i18n="video.merge.noteAudio2"><strong>背景音乐覆盖：</strong>添加背景音乐后，原始音频被替换为背景音乐。</li>
-                        <li data-i18n="video.merge.noteAudio3"><strong>音频同步：</strong>转场效果同时应用于音频——淡入淡出转场时音频也淡入淡出。
-                        </li>
+                        <li data-i18n="video.merge.noteAudio3"><strong>音频与转场：</strong>当前转场只处理视频 fade，没有对音频应用对应淡入淡出；添加背景音乐时也不会保留或混合原声。</li>
                     </ul>
                     <h4 data-i18n="video.merge.notesQualityTitle">画质保障</h4>
                     <ul>
@@ -430,7 +406,7 @@
                         <li data-i18n="video.merge.noteQuality2">
                             <strong>多次合并：</strong>合并后的视频可以再次合并——但每次重新编码都会累积画质损失。建议一次性完成所有合并。
                         </li>
-                        <li data-i18n="video.merge.noteQuality3"><strong>转场质量：</strong>转场效果在编码层面实现，不会引入额外的画质损失。</li>
+                        <li data-i18n="video.merge.noteQuality3"><strong>转场与画质：</strong>片段规范化和最终合成都包含重新编码，转场处理还可能再次编码，因此不能承诺“无额外画质损失”。</li>
                     </ul>
                     <h4 data-i18n="video.merge.notesFaqTitle">常见问题</h4>
                     <ul>
@@ -445,6 +421,77 @@
                         <li data-i18n="video.merge.noteFaq5"><strong>Q: 处理时间太长怎么办？</strong>A:
                             减少视频数量、降低输出分辨率、使用无转场模式——都可以显著缩短处理时间。</li>
                     </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="video.merge.guide.scenarioTitle">适用场景：最多 5 段视频按顺序合成并可选替换音轨</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="video.merge.guide.scenarioIntro">本工具会把多个视频重新编码并拼接为 MP4，支持拖拽排序、统一画布、淡入淡出式片头片尾以及背景音乐。它不是无损的文件级合并，也没有真正的滑动转场或原声与背景音乐混音。</p>
+                    <h4 data-i18n="video.merge.guide.tableTitle">关键参数与实际行为</h4>
+                    <table class="info-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="video.merge.guide.thScene">项目</th>
+                                <th data-i18n="video.merge.guide.thEffect">实际行为</th>
+                                <th data-i18n="video.merge.guide.thTip">建议</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                    <tr>
+                        <td data-i18n="video.merge.guide.row1Scene">视频数量与大小</td>
+                        <td data-i18n="video.merge.guide.row1Effect">1~5 个，每个最大 300MB</td>
+                        <td data-i18n="video.merge.guide.row1Tip">至少可处理 1 个视频；多段素材建议先统一帧率和编码，减少兼容问题</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="video.merge.guide.row2Scene">尺寸：原始尺寸</td>
+                        <td data-i18n="video.merge.guide.row2Effect">不添加 scale 滤镜</td>
+                        <td data-i18n="video.merge.guide.row2Tip">多段分辨率不同时仍可能在拼接后出现画面尺寸变化，不建议用于严格统一的成片</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="video.merge.guide.row3Scene">尺寸：统一 / 保持比例</td>
+                        <td data-i18n="video.merge.guide.row3Effect">统一会拉伸到目标尺寸；保持比例会缩放并补黑边</td>
+                        <td data-i18n="video.merge.guide.row3Tip">目标分辨率可选自动、1080p、720p、480p、360p；“自动”实际使用 1280×720，并非跟随第一段视频</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="video.merge.guide.row4Scene">转场</td>
+                        <td data-i18n="video.merge.guide.row4Effect">仅有淡入淡出和无转场</td>
+                        <td data-i18n="video.merge.guide.row4Tip">所谓转场通过各段片头/片尾 fade 后直接拼接实现，不是 xfade 交叠；没有左滑、右滑、上滑、下滑</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="video.merge.guide.row5Scene">背景音乐与音量</td>
+                        <td data-i18n="video.merge.guide.row5Effect">循环输入音频并替换原声，音量 0~200%</td>
+                        <td data-i18n="video.merge.guide.row5Tip">添加音乐后不保留视频原声，也不能混音；不添加音乐时映射各段原有音频</td>
+                    </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="video.merge.guide.tipsTitle">让合并更顺利的建议</h4>
+                    <ul>
+                        <li data-i18n="video.merge.guide.tip1"><strong>先统一素材规格：</strong>尽可能使用相同分辨率、帧率和音频参数。工具会重新编码视频，但没有显式统一帧率，差异过大仍可能导致播放或音画问题。</li>
+                        <li data-i18n="video.merge.guide.tip2"><strong>转场时长不要超过片段长度：</strong>默认 1 秒。过短的片段应缩短淡入淡出时间，或选择无转场。</li>
+                        <li data-i18n="video.merge.guide.tip3"><strong>预留处理时间与磁盘空间：</strong>多段视频会先逐段规范化再合并，浏览器内存和虚拟文件系统占用较高；失败时减少视频数量或降低分辨率。</li>
+                    </ul>
+                    <h4 data-i18n="video.merge.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="video.merge.guide.mistake1"><strong>以为“自动”跟随第一段：</strong>当前代码中的自动目标是 1280×720；需要其他尺寸时请手动选择。</li>
+                        <li data-i18n="video.merge.guide.mistake2"><strong>以为滑动转场可用：</strong>界面虽列出滑动选项，但当前处理只区分“有转场/无转场”，有转场时统一添加淡入淡出。</li>
+                        <li data-i18n="video.merge.guide.mistake3"><strong>以为会保留原声并混入音乐：</strong>添加背景音乐后只映射音乐轨，原视频声音被替换；音量超过 100% 还可能产生削波失真。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="video.merge.guide.relatedTitle">相关工具与教程</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="video.merge.guide.relatedIntro">合并前后可能还需要编辑、提取配乐或压缩：</p>
+                    <ul class="related-tools">
+                        <li><a href="/video/edit/" data-i18n="video.merge.guide.rel1">视频编辑</a></li>
+                        <li><a href="/video/audio/" data-i18n="video.merge.guide.rel2">提取音频</a></li>
+                        <li><a href="/video/compress/" data-i18n="video.merge.guide.rel3">视频压缩</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="video.merge.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-06。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
                 </div>
             </article>
         </div>
@@ -468,10 +515,10 @@
     </main>
 
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
-    <script src="script.js?v=72aaaf77c9" defer></script>
+    <script src="script.js?v=4602761c56" defer></script>
 </body>
 
 </html>

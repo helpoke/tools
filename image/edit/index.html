@@ -10,9 +10,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -44,7 +44,7 @@
 
     <link rel="stylesheet" href="styles.css?v=1b278e66f2">
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=ce6f72d6b4">
     <script src="/common/js/i18n/i18n.js?v=b42b7d305f" defer></script>
@@ -257,23 +257,14 @@
                     <ul>
                         <li data-i18n="image.edit.problem1">旋转一张照片、调整亮度对比度、裁剪掉多余部分、加个简单的文字标注——这些"小手术"级别的编辑需求，完全不需要启动
                             Photoshop 这种重型武器。启动慢、操作复杂、导出还要选参数——为了旋转 90 度花 3 分钟等 PS 加载，得不偿失。</li>
-                        <li data-i18n="image.edit.problem2">本工具提供 8
-                            种最常用的图片编辑功能：旋转、翻转、裁剪、亮度/对比度/饱和度调节、模糊/锐化滤镜、文字标注。所有操作实时预览，所见即所得。基于 Canvas 2D API 和 CSS
-                            Filter 实现，处理速度取决于你的 CPU 性能——一张 1080p 图片的滤镜应用通常在 100ms 以内。</li>
-                        <li data-i18n="image.edit.problem3">
-                            多步操作支持——可以连续应用多个编辑操作（比如先旋转再调色再加文字），每步操作都基于上一步的结果。最终满意后一键下载。所有处理在浏览器中完成，图片不离开本地。</li>
+                        <li data-i18n="image.edit.problem2">本工具集中提供旋转、模糊、亮度、对比度、饱和度、色相、水平/垂直翻转和三种预设滤镜。调整参数后需点击“应用效果”，由 Canvas 重新绘制结果；它不包含裁剪、锐化或文字标注。</li>
+                        <li data-i18n="image.edit.problem3">最多可上传 20 张图片，并可选择只处理当前图片或同步处理全部图片。每次应用都以原图为输入、按当前全部参数重新生成，不会在上一次结果上叠加；满意后可下载当前 PNG，或把已处理图片打包为 ZIP。</li>
                     </ul>
                     <h4 data-i18n="image.edit.formatsTitle">支持格式与旋转特性</h4>
                     <ul>
-                        <li data-i18n="image.edit.formatJpg"><strong>旋转与翻转：</strong>顺时针旋转 90 度、逆时针旋转 90 度、旋转 180
-                            度、水平翻转、垂直翻转——5 种方向操作覆盖所有常见需求。旋转基于 Canvas 的 rotate() 变换，翻转基于 scale(-1, 1) 变换，都是像素级精确操作。
-                        </li>
-                        <li data-i18n="image.edit.formatPng"><strong>亮度/对比度/饱和度：</strong>三个维度的色彩调节，滑块范围 -100 到
-                            +100。亮度调节基于像素 RGB 值的线性偏移；对比度基于 S 曲线映射（中间调拉伸、暗部和高光压缩）；饱和度基于 HSL 色彩空间的 S 通道缩放。</li>
-                        <li data-i18n="image.edit.formatWebp">
-                            <strong>WebP：</strong>现代高效图片格式，支持完整处理（旋转、模糊、调色、滤镜等）。WebP 在保持与 JPG 相当画质的同时，文件体积减小
-                            25-35%。Chrome、Edge、Firefox 等现代浏览器均支持编辑和预览，是网页图片的推荐格式。
-                        </li>
+                        <li data-i18n="image.edit.formatJpg"><strong>旋转与翻转：</strong>旋转范围为 -180°~180°，并提供 -90°、+90°、180° 快捷按钮；水平翻转和垂直翻转可分别开关。旋转通过 Canvas 变换完成，非 90° 整数倍时会扩大画布并留下透明边角。</li>
+                        <li data-i18n="image.edit.formatPng"><strong>亮度/对比度/饱和度：</strong>三项范围均为 0~200%，默认 100%；色相范围为 0~360°，默认 0°。这些参数通过 Canvas filter 组合应用，并不是 -100~+100 的 HSL 滑块。</li>
+                        <li data-i18n="image.edit.formatWebp"><strong>输入格式与输出：</strong>支持读取 JPG、PNG、WebP、GIF、BMP 等浏览器可解码的图片，但处理结果统一导出为 PNG；输入 WebP 并不会得到 WebP 输出。</li>
                     </ul>
                     <h4 data-i18n="image.edit.featuresTitle">编辑操作的叠加机制</h4>
                     <ul>
@@ -293,9 +284,7 @@
                             RGB 值取反，生成底片/负片效果，用于创意设计和特殊视觉表达）。
                         </li>
                         <li data-i18n="image.edit.featureReset"><strong>重置：</strong>一键恢复所有参数到默认值，也可单独重置旋转角度。</li>
-                        <li data-i18n="image.edit.featureSecurity">
-                            <strong>重置功能：</strong>编辑过程中随时可以"重置"回到原始图片——清除所有已应用的编辑操作，从零开始。适合"改了半天觉得还是原图好"的场景。
-                        </li>
+                        <li data-i18n="image.edit.featureSecurity"><strong>本地处理：</strong>图片读取、预览和 Canvas 编码都在当前浏览器中完成，不会上传到服务器；刷新或关闭页面后，内存中的图片和处理结果会被释放。</li>
                     </ul>
                 </div>
             </article>
@@ -338,11 +327,8 @@
                         <li data-i18n="image.edit.usageApplyClick">
                             <strong>应用效果：</strong>点击“应用效果”按钮执行处理，左侧原图与右侧处理后实时对比。
                         </li>
-                        <li data-i18n="image.edit.usageApplyDownloadOne"><strong>下载单张：</strong>点击"下载单张"按钮保存当前图片。
-                        </li>
-                        <li data-i18n="image.edit.usageApplyDownloadAll">
-                            <strong>批量下载：</strong>点击"批量下载"按钮打包下载所有处理后的图片。
-                        </li>
+                        <li data-i18n="image.edit.usageApplyDownloadOne"><strong>下载单张：</strong>点击“下载单张”保存当前图片，实际文件为 PNG，并使用 .png 扩展名。</li>
+                        <li data-i18n="image.edit.usageApplyDownloadAll"><strong>批量下载：</strong>点击“批量下载”把已处理图片打包为 ZIP；包内文件同样是 PNG。</li>
                     </ul>
                     <h4 data-i18n="image.edit.usageTipsTitle">操作技巧</h4>
                     <ul>
@@ -367,7 +353,7 @@
                     </ul>
                     <h4 data-i18n="image.edit.notesEditTitle">编辑说明</h4>
                     <ul>
-                        <li data-i18n="image.edit.noteEdit1">旋转后图片会自动填充背景色（JPG填充黑色，PNG填充透明），非90°整数倍旋转时尤为明显。</li>
+                        <li data-i18n="image.edit.noteEdit1">旋转后空白边角在画布中是透明的，因为工具不会为 JPG 或 PNG 分别填充背景色；最终统一导出 PNG。非 90° 整数倍旋转时，扩大的画布和透明边角最明显。</li>
                         <li data-i18n="image.edit.noteEdit2">亮度、对比度、饱和度默认值为 100%（即不变），色相默认值为 0°，所有参数可自由叠加。</li>
                         <li data-i18n="image.edit.noteEdit3">所有效果（旋转、模糊、亮度、对比度、饱和度、色相、翻转、滤镜）可同时应用，互不限制。</li>
                         <li data-i18n="image.edit.noteEdit4">GIF 动态图片仅处理第一帧。</li>
@@ -381,14 +367,85 @@
                     </ul>
                     <h4 data-i18n="image.edit.notesFaqTitle">常见问题</h4>
                     <ul>
-                        <li data-i18n="image.edit.noteFaq1"><strong>旋转后有黑边：</strong>JPG 格式非90°旋转时填充黑色背景，PNG
-                            格式填充透明。建议使用 PNG 格式避免黑边。</li>
+                        <li data-i18n="image.edit.noteFaq1"><strong>旋转后出现边角空白：</strong>这是扩大画布后未填充背景的透明区域，不是黑边。需要纯色底时，可在导出后用图片背景色工具合成，或裁剪掉空白区域。</li>
                         <li data-i18n="image.edit.noteFaq2"><strong>效果不满意：</strong>点击"重置全部"按钮一键恢复默认值，也可单独重置某个参数。
                         </li>
                         <li data-i18n="image.edit.noteFaq3"><strong>处理失败：</strong>检查图片格式是否受支持、文件大小是否过大，建议尝试单张处理。
                         </li>
                         <li data-i18n="image.edit.noteFaq4"><strong>下载失败：</strong>检查浏览器下载权限设置，或尝试更换保存路径。</li>
                     </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="image.edit.guide.scenarioTitle">适用场景与功能边界：它能修什么，不能做什么</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="image.edit.guide.scenarioIntro">这是一个轻量的调色、旋转与滤镜工具，适合在不安装软件的情况下完成基础修图。所有参数会在点击“应用效果”后统一绘制到画布；它不是 Photoshop 式的图层编辑器，也没有裁剪、锐化或文字工具。</p>
+                    <h4 data-i18n="image.edit.guide.tableTitle">常见需求与实际支持情况</h4>
+                    <table class="info-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="image.edit.guide.thScene">需求</th>
+                                <th data-i18n="image.edit.guide.thEffect">支持情况</th>
+                                <th data-i18n="image.edit.guide.thTip">说明与建议</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                    <tr>
+                        <td data-i18n="image.edit.guide.row1Scene">旋转、翻转照片</td>
+                        <td data-i18n="image.edit.guide.row1Effect">适合</td>
+                        <td data-i18n="image.edit.guide.row1Tip">支持 -180°~180° 滑块、-90°/+90°/180° 快捷按钮，以及水平、垂直翻转；旋转后画布会扩大以容纳整张图</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="image.edit.guide.row2Scene">调整曝光、色彩</td>
+                        <td data-i18n="image.edit.guide.row2Effect">适合</td>
+                        <td data-i18n="image.edit.guide.row2Tip">亮度、对比度、饱和度范围均为 0~200%，色相为 0~360°；100% 和 0° 表示不改变对应项目</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="image.edit.guide.row3Scene">灰度、复古、反色</td>
+                        <td data-i18n="image.edit.guide.row3Effect">适合</td>
+                        <td data-i18n="image.edit.guide.row3Tip">三种预设滤镜可与模糊和调色叠加；再次选择“原图”只清除滤镜，不会重置其他参数</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="image.edit.guide.row4Scene">裁剪、改尺寸、加文字</td>
+                        <td data-i18n="image.edit.guide.row4Effect">不包含</td>
+                        <td data-i18n="image.edit.guide.row4Tip">请分别使用图片裁剪、图片缩放或图片加水印工具；本页不能框选裁剪，也不能添加文字标注</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="image.edit.guide.row5Scene">处理动态 GIF</td>
+                        <td data-i18n="image.edit.guide.row5Effect">仅第一帧</td>
+                        <td data-i18n="image.edit.guide.row5Tip">GIF 动图载入后按静态图片处理，导出也只有一帧；需要保留动画时请使用视频/GIF 相关工具</td>
+                    </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="image.edit.guide.tipsTitle">减少返工的操作顺序</h4>
+                    <ul>
+                        <li data-i18n="image.edit.guide.tip1"><strong>先确定方向，再调整色彩：</strong>先完成旋转和翻转，再调亮度、对比度与饱和度，便于观察构图和肤色。</li>
+                        <li data-i18n="image.edit.guide.tip2"><strong>小步调整并对照原图：</strong>滑块偏离 100% 越多，越容易出现过曝、死黑或色彩断层；可随时双击预览图放大检查细节。</li>
+                        <li data-i18n="image.edit.guide.tip3"><strong>批量处理前先用一张图试参数：</strong>“同步设置”默认勾选，点击应用后会处理全部已上传图片；确认效果后再批量执行，最多 20 张。</li>
+                    </ul>
+                    <h4 data-i18n="image.edit.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="image.edit.guide.mistake1"><strong>以为拖动滑块就会修改原图：</strong>滑块只改变参数和数值，必须点击“应用效果”才会生成处理后的图片。</li>
+                        <li data-i18n="image.edit.guide.mistake2"><strong>以为多次应用会叠加历史步骤：</strong>每次都以原图和当前参数重新绘制，新结果会替换当前图片的旧结果，不能逐步撤销。</li>
+                        <li data-i18n="image.edit.guide.mistake3"><strong>以为下载保留原格式：</strong>无论输入是 JPG、WebP 还是其他格式，处理结果都编码为 PNG；需要 JPG/WebP 时可再用格式转换或压缩工具。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="image.edit.guide.relatedTitle">相关工具与教程</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="image.edit.guide.relatedIntro">编辑完成后，通常还需要裁剪、调整尺寸或压缩体积。以下工具可以配合使用：</p>
+                    <ul class="related-tools">
+                        <li><a href="/image/cropping/" data-i18n="image.edit.guide.rel1">图片裁剪</a></li>
+                        <li><a href="/image/resizer/" data-i18n="image.edit.guide.rel2">图片缩放</a></li>
+                        <li><a href="/image/compressor/" data-i18n="image.edit.guide.rel3">图片压缩</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="image.edit.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-06。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
                 </div>
             </article>
         </div>
@@ -419,7 +476,7 @@
 
     <script src="/common/lib/jszip.min.js?v=f12f367798" defer></script>
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="script.js?v=db3c07f0cc" defer></script>

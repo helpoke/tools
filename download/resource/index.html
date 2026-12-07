@@ -10,9 +10,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -48,7 +48,7 @@
     <script src="/common/js/i18n/i18n.js?v=b42b7d305f" defer></script>
     <style>
         @import '/common/css/style.css?v=eba2470d7b';
-        @import '/common/css/utils.css?v=9a85e39f1f';
+        @import '/common/css/utils.css?v=31945d77ee';
         @import '/common/css/i18n.css?v=11aac644e3';
     </style>
     <style>
@@ -746,8 +746,7 @@ https://fonts.gstatic.com/s/roboto/v27/KFOmCnqEu92Fr1Mu4mxM.woff2"></textarea>
                             <strong>文件类型：</strong>JavaScript（.js）、CSS（.css）、Web
                             字体（.woff/.woff2/.ttf/.eot）——覆盖前端开发中最常用的资源类型。
                         </li>
-                        <li data-i18n="download.resource.formatResource"><strong>提取范围：</strong>解析页面 HTML 中的
-                            link（CSS/字体）、script（JS）标签的 href/src 属性——包括 CDN 链接和相对路径。</li>
+                        <li data-i18n="download.resource.formatResource"><strong>提取范围：</strong>用正则扫描 HTML 中带 src 的 .js script、带 href 的 .css link，以及 HTML 文本里 url(...) 中的字体地址；不解析外部 CSS 的二级引用，也不执行 JavaScript。相对地址不会按网页基准 URL 完整解析，加入队列前应转为绝对地址。</li>
                     </ul>
                     <h4 data-i18n="download.resource.featuresTitle">三、核心功能</h4>
                     <ul>
@@ -773,8 +772,7 @@ https://fonts.gstatic.com/s/roboto/v27/KFOmCnqEu92Fr1Mu4mxM.woff2"></textarea>
                     <ul>
                         <li data-i18n="download.resource.usageUrlInput"><strong>输入链接：</strong>每行输入一个资源文件链接——支持
                             JS/CSS/字体等任意文件类型。</li>
-                        <li data-i18n="download.resource.usageUrlSupport"><strong>CDN 支持：</strong>支持从
-                            cdnjs、unpkg、jsDelivr 等 CDN 下载——自动处理跨域请求。</li>
+                        <li data-i18n="download.resource.usageUrlSupport"><strong>CDN 与跨域：</strong>可粘贴 jsDelivr、unpkg 等允许跨域访问的资源地址；工具使用 CORS fetch，不会自动绕过限制，也不保证所有 CDN 或私有资源都能下载。</li>
                         <li data-i18n="download.resource.usageUrlFormat"><strong>自动修正：</strong>工具自动格式化不规范的
                             URL——移除前导符号、补充协议头。</li>
                     </ul>
@@ -796,8 +794,7 @@ https://fonts.gstatic.com/s/roboto/v27/KFOmCnqEu92Fr1Mu4mxM.woff2"></textarea>
                             3-5 个。</li>
                         <li data-i18n="download.resource.usageFileType"><strong>文件类型：</strong>筛选下载的资源类型——全部、仅
                             JS、仅 CSS、仅字体。</li>
-                        <li data-i18n="download.resource.usagePackZip"><strong>ZIP 打包：</strong>勾选后所有文件打包为 ZIP
-                            下载——不勾选则逐个下载。</li>
+                        <li data-i18n="download.resource.usagePackZip"><strong>ZIP 打包：</strong>勾选后，仅把成功取得的文件在全部任务结束后自动打包；取消勾选不会自动逐个保存，可使用列表中的“直接下载”由浏览器处理。</li>
                     </ul>
                     <h4 data-i18n="download.resource.usageQuickTitle">五、快速链接</h4>
                     <ul>
@@ -881,7 +878,72 @@ https://fonts.gstatic.com/s/roboto/v27/KFOmCnqEu92Fr1Mu4mxM.woff2"></textarea>
             </article>
 
 
-        </div>
+                    <article class="info-details">
+                <header><h3 data-i18n="download.resource.guide.scenarioTitle">适用场景：备份已知的 JS、CSS 与字体文件</h3></header>
+                <div class="info-content">
+                    <p data-i18n="download.resource.guide.scenarioIntro">适合把 CDN 或网页直接引用的前端资源地址批量加入队列，并将成功取得的文件打包。网页提取只是对当前 HTML 做正则扫描，不会递归分析 bundler 产物、CSS 导入或动态加载模块；跨域、混合内容、鉴权和文件名冲突都会影响结果。</p>
+                    <h4 data-i18n="download.resource.guide.tableTitle">输入、筛选与打包规则</h4>
+                    <table class="info-table">
+                        <thead><tr>
+                            <th data-i18n="download.resource.guide.thScene">项目</th>
+                            <th data-i18n="download.resource.guide.thEffect">实际行为</th>
+                            <th data-i18n="download.resource.guide.thTip">注意事项</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr>
+                            <td data-i18n="download.resource.guide.row1Scene">直接 URL 队列</td>
+                            <td data-i18n="download.resource.guide.row1Effect">每行一个地址，缺少 http:// 或 https:// 时补为 https://；点击开始后按输入顺序调度，默认并发为 3。</td>
+                            <td data-i18n="download.resource.guide.row1Tip">显式 http:// 地址在 HTTPS 页面中可能被混合内容策略拦截。并发输入框标示 1–10，但内联脚本会直接采用填写值，建议仍保持小批量。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="download.resource.guide.row2Scene">网页资源提取</td>
+                            <td data-i18n="download.resource.guide.row2Effect">直接 fetch 目标网页，再用正则查找 script[src] 中的 .js、link[href] 中的 .css，以及文本里的 ttf/woff/woff2/eot 字体 url(...)。</td>
+                            <td data-i18n="download.resource.guide.row2Tip">没有公共代理兜底，目标页必须允许浏览器读取；相对路径、单引号/双引号变体、动态标签和外部 CSS 内的字体不一定能正确处理。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="download.resource.guide.row3Scene">添加选中与快速链接</td>
+                            <td data-i18n="download.resource.guide.row3Effect">选中的提取结果会追加到 URL 文本框并按完整 URL 去重；jQuery、Vue、React、Bootstrap 快速项也是把固定版本地址追加到文本框，并非立即下载。</td>
+                            <td data-i18n="download.resource.guide.row3Tip">快速链接不会自动更新；需要其他版本时，请到官方 CDN 核对完整文件地址。相对地址建议先手动补成可访问的绝对 URL。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="download.resource.guide.row4Scene">类型筛选与文件名</td>
+                            <td data-i18n="download.resource.guide.row4Effect">仅 JS、仅 CSS、仅字体按 URL 是否以 .js、.css 或字体扩展名结尾判断；文件名取 URL 路径最后一段并去掉查询字符串。</td>
+                            <td data-i18n="download.resource.guide.row4Tip">带版本查询参数的地址可能被归为 other 并在筛选时跳过。不同目录下的同名文件会共用一个文件名，ZIP 中可能互相覆盖，建议先改名或分批下载。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="download.resource.guide.row5Scene">下载、跳过与 ZIP</td>
+                            <td data-i18n="download.resource.guide.row5Effect">fetch 成功后才保存 Blob；失败计为 failed，类型不匹配计为 skipped。勾选 ZIP 时，全部结束且至少一个成功才自动打包；不勾选不会自动逐个下载。</td>
+                            <td data-i18n="download.resource.guide.row5Tip">每行“直接下载”是浏览器链接行为，跨域时 download 属性可能被忽略，结果可能是打开而非保存。ZIP 不保留原始目录结构，大文件打包还可能耗尽内存。</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="download.resource.guide.tipsTitle">使用建议</h4>
+                    <ul>
+                        <li data-i18n="download.resource.guide.tip1">优先使用固定版本、允许 CORS 的官方 CDN 地址，并先用少量文件验证；下载和再分发 JS、CSS、字体前，应遵守各自许可证。</li>
+                        <li data-i18n="download.resource.guide.tip2">提取不到时，在开发者工具 Network 面板筛选 JS、CSS 和 Font，复制实际请求的绝对 URL；尤其留意 CSS 内部的字体、动态 import 和带查询参数的资源。</li>
+                        <li data-i18n="download.resource.guide.tip3">打包后核对条目数与文件名；存在同名资源、压缩包很大或浏览器阻止多文件下载时，改为分批处理，并用直接下载逐项补充。</li>
+                    </ul>
+                    <h4 data-i18n="download.resource.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="download.resource.guide.mistake1">以为输入任意网页地址就能镜像整站：这里不递归抓取页面、脚本、样式表及其 import，也不会保存完整目录和依赖关系。</li>
+                        <li data-i18n="download.resource.guide.mistake2">把“自动处理跨域”或“直接下载”当成绕过 CORS：读取文件内容仍要求目标服务器允许跨域；直接链接只是交给浏览器，并不保证强制另存。</li>
+                        <li data-i18n="download.resource.guide.mistake3">以为取消 ZIP 后会逐个弹出保存，或以为 ZIP 包含失败、跳过的任务：只有成功 fetch 的文件进入 filesData，取消 ZIP 后需自行使用每行的直接下载。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header><h3 data-i18n="download.resource.guide.relatedTitle">相关工具</h3></header>
+                <div class="info-content">
+                    <p data-i18n="download.resource.guide.relatedIntro">如果还需要图片、视频或其他日常开发辅助，可以搭配：</p>
+                    <ul class="related-tools">
+                        <li><a href="/download/media/" data-i18n="download.resource.guide.rel1">媒体文件下载</a></li>
+                        <li><a href="/tool/qrcode/" data-i18n="download.resource.guide.rel2">二维码生成与解析</a></li>
+                        <li><a href="/tool/timestamp/" data-i18n="download.resource.guide.rel3">时间戳转换</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="download.resource.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
+</div>
 
         <!-- Footer component container -->
         <div id="footer-container">
@@ -902,7 +964,7 @@ https://fonts.gstatic.com/s/roboto/v27/KFOmCnqEu92Fr1Mu4mxM.woff2"></textarea>
     </main>
 
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script>

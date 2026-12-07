@@ -10,9 +10,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -46,7 +46,7 @@
     <script src="/common/js/ads.js?v=dfd522d58c" async></script>
     <style>
         @import '/common/css/style.css?v=eba2470d7b';
-        @import '/common/css/utils.css?v=9a85e39f1f';
+        @import '/common/css/utils.css?v=31945d77ee';
         @import '/common/css/i18n.css?v=11aac644e3';
     </style>
     <style>
@@ -396,36 +396,25 @@
         <div class="info-section">
             <article class="info-details">
                 <header>
-                    <h3 data-i18n="tool.text-transform.infoIntro">文本转换：大小写、全半角、编码格式一键切换</h3>
+                    <h3 data-i18n="tool.text-transform.infoIntro">文本转换：英文大小写、标题格式与编程命名</h3>
                 </header>
                 <div class="info-content">
                     <h4 data-i18n="tool.text-transform.problemsTitle">文本格式问题是最容易被忽视的效率漏洞</h4>
                     <ul>
-                        <li data-i18n="tool.text-transform.problem1">用户输入的邮箱地址大小写不统一导致数据库出现重复记录、从 PDF
-                            复制的文字全角半角混杂导致代码报错、JSON 中的中文字符需要转义为 Unicode 编码——这些看似琐碎的格式问题每天都在消耗开发者和运营人员的时间。本工具集成
-                            20+ 种文本转换功能，覆盖大小写转换、全半角转换、Unicode 编码/解码、Base64 编码、URL 编码、HTML 实体编码等常见需求。</li>
-                        <li data-i18n="tool.text-transform.problem2">粘贴文本后一键转换——不需要写正则、不需要打开代码编辑器、不需要查 ASCII
-                            表。所有转换在浏览器中完成，处理速度取决于文本长度——通常 10 万字以内的转换在 100ms 内完成。</li>
-                        <li data-i18n="tool.text-transform.problem3">支持链式转换——先转全角，再转大写，再 Base64
-                            编码——每步转换基于上一步的结果。转换结果可以一键复制或直接编辑后继续转换。</li>
+                        <li data-i18n="tool.text-transform.problem1">邮箱大小写不统一、标题格式不一致、变量命名需要在 camelCase/snake_case/kebab-case 之间调整，都是常见的文本整理需求。本页提供 9 种按钮操作和字符/单词/行数统计，不包含全半角、Unicode、Base64、URL、HTML 实体或 20 多种编码转换。</li>
+                        <li data-i18n="tool.text-transform.problem2">粘贴文本后点击相应按钮即可处理，无需编写正则。转换在浏览器本地执行，结果写入可编辑的输出框；每次操作读取原始输入，适合对同一段文本分别尝试不同格式。</li>
+                        <li data-i18n="tool.text-transform.problem3">每次转换都读取原始输入并写入结果框，不会自动基于上一次结果连续处理。需要组合多个操作时，请先把结果复制回输入框；本页不包含全半角、Base64 或 URL 编码功能。</li>
                     </ul>
-                    <h4 data-i18n="tool.text-transform.formatTitle">转换功能分类</h4>
+                    <h4 data-i18n="tool.text-transform.formatTitle">九种实际转换</h4>
                     <ul>
-                        <li data-i18n="tool.text-transform.formatText"><strong>文本：</strong>支持该格式的完整处理功能。</li>
+                        <li data-i18n="tool.text-transform.formatText"><strong>支持：</strong>大写、小写、首字母大写、英文标题格式、camelCase、snake_case、kebab-case、清理空格、删除所有空白；另有清空和复制。</li>
                     </ul>
                     <h4 data-i18n="tool.text-transform.featuresTitle">各转换功能的技术细节</h4>
                     <ul>
-                        <li data-i18n="tool.text-transform.featureOnline"><strong>大小写规则：</strong>Title Case
-                            将每个单词首字母大写（hello world → Hello World）；Sentence Case 将每句首字母大写（hello world. goodbye →
-                            Hello world. Goodbye）；swapCase 将大写变小写、小写变大写。</li>
-                        <li data-i18n="tool.text-transform.featurePreview"><strong>全半角映射：</strong>全角字符的 Unicode
-                            编码 = 半角编码 + 0xFEE0。如全角"A"（U+FF21）= 半角"A"（U+0041）+ 0xFEE0。转换就是在这个数值空间做加减法。</li>
-                        <li data-i18n="tool.text-transform.featureExport"><strong>Base64 编码：</strong>将文本的 UTF-8
-                            字节序列按 6 位一组重新分组，映射到 64 个可打印字符（A-Z, a-z, 0-9, +, /）。编码后体积增加约 33%——适合在
-                            URL、JSON、邮件中传输二进制数据。</li>
-                        <li data-i18n="tool.text-transform.featureSecurity"><strong>URL 编码：</strong>将非 ASCII
-                            字符和特殊字符转换为 %XX 格式（百分号后跟两位十六进制）。如中文"你好"编码为 %E4%BD%A0%E5%A5%BD——每个中文字符编码为 3 个百分号序列。
-                        </li>
+                        <li data-i18n="tool.text-transform.featureOnline"><strong>大小写规则：</strong>首字母大写会先整体小写，再处理每个 \b\w 边界；标题格式使用简化的英文小词表。没有 Sentence Case、swapCase 或 PascalCase 专用按钮。</li>
+                        <li data-i18n="tool.text-transform.featurePreview"><strong>命名拆分：</strong>camelCase 先整体小写，主要把空格、下划线和连字符后的字符转为大写，不按原大写字母拆分；snake_case/kebab-case 还会在原大写字母前加分隔符。连续缩写和中英文混合文本可能得到意外结果。</li>
+                        <li data-i18n="tool.text-transform.featureExport"><strong>空格清理：</strong>“清理空格”去首尾空白、把空格/制表符连续段压成一个空格，并规范部分空行；“删除所有空格”才会删除包括换行在内的所有空白。</li>
+                        <li data-i18n="tool.text-transform.featureSecurity"><strong>本地与复制：</strong>文本不上传；复制按钮通过 document.execCommand 复制输出框内容，不提供文件下载或编码功能。</li>
                     </ul>
                 </div>
             </article>
@@ -437,15 +426,10 @@
                 <div class="info-content">
                     <h4 data-i18n="tool.text-transform.usageInputTitle">输入文本</h4>
                     <ul>
-                        <li data-i18n="tool.text-transform.usageInputContent">
-                            <strong>输入内容：</strong>在输入框中输入或粘贴需要转换的文本。支持中英文混合文本——大小写转换仅对英文字母生效，中文字符不受影响。实时统计面板显示字符数、单词数和行数。
-                        </li>
+                        <li data-i18n="tool.text-transform.usageInputContent"><strong>输入内容：</strong>在输入框中粘贴文本。JavaScript 大小写转换也会处理部分 Unicode 字母，并非只匹配 A-Z；中文等不受大小写影响的字符通常保留。统计随输入更新。</li>
                         <li data-i18n="tool.text-transform.usageStats"><strong>实时统计：</strong>显示字符数、单词数、行数等统计信息。
                         </li>
-                        <li data-i18n="tool.text-transform.usageBilingual">
-                            <strong>中英文支持：</strong>大小写转换仅处理英文字母（A-Z,
-                            a-z），中文、数字和标点符号保持不变。命名格式转换将中文字符视为单词分隔符，可以正确处理中英文混合的变量名。
-                        </li>
+                        <li data-i18n="tool.text-transform.usageBilingual"><strong>字符与命名边界：</strong>字符数按 UTF-16 长度计算，emoji 等可能占两个代码单元。命名转换不理解中英文语义，也不保证正确处理混合变量名；处理后应检查中文、缩写和数字。</li>
                     </ul>
                     <h4 data-i18n="tool.text-transform.usageCaseTitle">大小写转换</h4>
                     <ul>
@@ -453,14 +437,8 @@
                             "hello world" → "HELLO WORLD"。适用于 SQL 关键字、常量定义、强调文本等场景。</li>
                         <li data-i18n="tool.text-transform.usageLowercase"><strong>转小写：</strong>将所有英文字母转为小写——如
                             "HELLO WORLD" → "hello world"。适用于 URL 路径、邮箱地址、标准化处理等场景。</li>
-                        <li data-i18n="tool.text-transform.usageCapitalize">
-                            <strong>首字母大写：</strong>每个单词的首字母转为大写——如 "hello world" → "Hello
-                            World"。适用于人名、地名、标题等场景。以空格和标点作为单词分隔符。
-                        </li>
-                        <li data-i18n="tool.text-transform.usageTitle">
-                            <strong>标题格式：</strong>遵循英文标题规范——实词首字母大写，虚词（a, an, the, in, on, at, to, for, and, or,
-                            but 等）小写。适用于文章标题、书名、报告标题等正式场合。
-                        </li>
+                        <li data-i18n="tool.text-transform.usageCapitalize"><strong>首字母大写：</strong>先把全文转为小写，再将每个正则 \b\w 边界后的字符大写。它不等于只把每个空格后的单词首字母大写，已有缩写也不会保留。</li>
+                        <li data-i18n="tool.text-transform.usageTitle"><strong>标题格式：</strong>大部分单词首字母大写，句中常见英文小词按内置列表保留小写，冒号后有额外判断。它是简化规则，不保证符合 APA、Chicago 或所有出版社规范。</li>
                     </ul>
                     <h4 data-i18n="tool.text-transform.usageNamingTitle">命名格式转换</h4>
                     <ul>
@@ -479,12 +457,8 @@
                     </ul>
                     <h4 data-i18n="tool.text-transform.usageSpaceTitle">空格处理</h4>
                     <ul>
-                        <li data-i18n="tool.text-transform.usageTrim">
-                            <strong>清理空格：</strong>去除文本首尾的空白字符，将中间的连续空白字符合并为单个空格。适用于从 PDF、网页或 OCR 识别结果中复制的不规则文本。
-                        </li>
-                        <li data-i18n="tool.text-transform.usageRemoveSpaces">
-                            <strong>删除所有空格：</strong>去除文本中所有空格字符（包括空格、制表符）。适用于将多行文本压缩为单行，或生成无空格的紧凑格式。
-                        </li>
+                        <li data-i18n="tool.text-transform.usageTrim"><strong>清理空格：</strong>去除首尾空白，把连续空格或制表符合并为一个空格，并将“换行后只有空白再接换行”的部分规范为空行；不会删除所有换行。</li>
+                        <li data-i18n="tool.text-transform.usageRemoveSpaces"><strong>删除所有空白：</strong>删除空格、制表符、换行和回车等全部 \s 匹配项，因此多行文本会连成一串，而不只是去掉空格。</li>
                     </ul>
                     <h4 data-i18n="tool.text-transform.usageTipsTitle">操作技巧</h4>
                     <ul>
@@ -493,8 +467,7 @@
                         </li>
                         <li data-i18n="tool.text-transform.usageTipClear"><strong>清空文本：</strong>点击"清空"按钮清除所有内容。
                         </li>
-                        <li data-i18n="tool.text-transform.usageTipMulti"><strong>连续转换：</strong>可以多次应用不同的转换方式。
-                        </li>
+                        <li data-i18n="tool.text-transform.usageTipMulti"><strong>连续转换：</strong>每次按钮都基于原始输入，而不是上一次输出。若需链式处理，请先把结果复制回输入框。</li>
                     </ul>
                     <h4 data-i18n="tool.text-transform.usageScenariosTitle">适用场景</h4>
                     <ul>
@@ -528,15 +501,10 @@
                     </ul>
                     <h4 data-i18n="tool.text-transform.notesRulesTitle">转换规则说明</h4>
                     <ul>
-                        <li data-i18n="tool.text-transform.noteRule1">大小写转换仅对英文字母（A-Z,
-                            a-z）生效——中文字符、数字、标点符号不受影响。"你好Hello世界World" 转大写后为 "你好HELLO世界WORLD"。</li>
-                        <li data-i18n="tool.text-transform.noteRule2">
-                            命名格式转换会去除非字母数字字符（如标点、特殊符号），并以空格或特殊字符的位置作为单词分界。例如 "user-name" 转驼峰为
-                            "userName"，"first_name" 转短横线为 "first-name"。</li>
-                        <li data-i18n="tool.text-transform.noteRule3">标题格式遵循英文标题规范——冠词（a, an, the）、短介词（in, on,
-                            at, to, for, by）、连词（and, or, but）在标题中间时小写，在标题开头时大写。实词（名词、动词、形容词、副词）始终首字母大写。</li>
-                        <li data-i18n="tool.text-transform.noteRule4">
-                            命名格式转换中的"驼峰命名"默认输出小驼峰（camelCase）——首字母小写。如果需要大驼峰（PascalCase），可以先转驼峰后再手动将首字母大写。</li>
+                        <li data-i18n="tool.text-transform.noteRule1">大小写转换使用 JavaScript 原生 toUpperCase/toLowerCase，会处理 Unicode 中具有大小写映射的字符；并非只对 A-Z、a-z 生效。特定语言和地区的特殊映射仍需人工核对。</li>
+                        <li data-i18n="tool.text-transform.noteRule2">命名转换不会先删除所有标点，也不理解代码语法。它主要处理空白、连字符、下划线和大写边界；其他字符可能保留，复杂缩写可能被拆分。</li>
+                        <li data-i18n="tool.text-transform.noteRule3">标题格式只有一个简化的英文小词表，并结合词首、词尾和冒号位置判断；不是完整的 APA、Chicago 或 sentence-case 实现。</li>
+                        <li data-i18n="tool.text-transform.noteRule4">命名转换中的“驼峰命名”输出小驼峰（camelCase），首字母小写；没有 PascalCase 按钮。如需大驼峰，可在转换后手动将首字母大写。</li>
                     </ul>
                     <h4 data-i18n="tool.text-transform.notesPerfTitle">性能提示</h4>
                     <ul>
@@ -548,14 +516,83 @@
                     </ul>
                     <h4 data-i18n="tool.text-transform.notesFaqTitle">常见问题</h4>
                     <ul>
-                        <li data-i18n="tool.text-transform.noteFaq1"><strong>Q: 转换后中文变成乱码？</strong>A:
-                            检查编码方式——URL 编码应使用 UTF-8（本工具默认）。如果目标系统使用 GBK，需要额外转换。</li>
-                        <li data-i18n="tool.text-transform.noteFaq2"><strong>Q: Base64 解码失败？</strong>A:
-                            确保输入的是有效的 Base64 字符串——只包含 A-Z, a-z, 0-9, +, /, = 字符。</li>
+                        <li data-i18n="tool.text-transform.noteFaq1"><strong>Q: 为什么 emoji 或特殊字符让字符数偏多？</strong>A: 字符数直接使用 text.length，统计的是 UTF-16 代码单元而不是人类感知的字素；部分 emoji、组合字符和少见汉字会占两个或更多单元。</li>
+                        <li data-i18n="tool.text-transform.noteFaq2"><strong>Q: 能进行 Base64 或 URL 编解码吗？</strong>A: 不能，本页只做大小写、命名和空白转换。请使用站内 Base64 或 URL 编码工具，并确认输入输出编码符合目标系统。</li>
                         <li data-i18n="tool.text-transform.noteFaq3"><strong>Q: 能批量转换多个文件吗？</strong>A:
                             当前版本只能处理文本框中的内容。如需处理文件，先将文件内容复制粘贴到输入框。</li>
                         <li data-i18n="tool.text-transform.noteFaq4"><strong>内存不足：</strong>减少文本内容或分段处理。</li>
                     </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.text-transform.guide.scenarioTitle">适用场景：批量改变英文大小写和常见编程命名格式</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="tool.text-transform.guide.scenarioIntro">本页对输入文本执行一次性转换并写入结果框，支持大写、小写、首字母大写、英文标题格式、camelCase、snake_case、kebab-case，以及空格清理。它不做全半角转换、Base64、URL 编码、去重或自动链式处理。</p>
+                    <h4 data-i18n="tool.text-transform.guide.tableTitle">转换规则与边界</h4>
+                    <table class="info-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="tool.text-transform.guide.thScene">功能</th>
+                                <th data-i18n="tool.text-transform.guide.thEffect">实际行为</th>
+                                <th data-i18n="tool.text-transform.guide.thTip">注意事项</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                    <tr>
+                        <td data-i18n="tool.text-transform.guide.row1Scene">大写 / 小写</td>
+                        <td data-i18n="tool.text-transform.guide.row1Effect">调用 JavaScript toUpperCase / toLowerCase</td>
+                        <td data-i18n="tool.text-transform.guide.row1Tip">会处理 Unicode 字符，但特定语言的大小写规则可能与业务预期不同</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="tool.text-transform.guide.row2Scene">首字母大写</td>
+                        <td data-i18n="tool.text-transform.guide.row2Effect">先整体转小写，再把每个单词边界 \b\w 的首字符大写</td>
+                        <td data-i18n="tool.text-transform.guide.row2Tip">包含下划线、数字或连字符时，单词边界可能与自然语言直觉不同；不会保留原有大写缩写</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="tool.text-transform.guide.row3Scene">标题格式</td>
+                        <td data-i18n="tool.text-transform.guide.row3Effect">大部分单词首字母大写，句中常见英文小词保留小写</td>
+                        <td data-i18n="tool.text-transform.guide.row3Tip">小词表和冒号判断是简化的英文标题规则，不能替代 APA、Chicago 等具体风格指南</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="tool.text-transform.guide.row4Scene">命名格式</td>
+                        <td data-i18n="tool.text-transform.guide.row4Effect">camelCase、snake_case、kebab-case</td>
+                        <td data-i18n="tool.text-transform.guide.row4Tip">主要按空格、下划线、连字符拆分；snake_case/kebab-case 还会在原大写字母前加分隔符，camelCase 则先整体小写。复杂缩写可能被合并或拆分，需人工检查</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="tool.text-transform.guide.row5Scene">空格与统计</td>
+                        <td data-i18n="tool.text-transform.guide.row5Effect">清理首尾空白、连续空格/制表符和部分空行；删除所有空白会包含换行。统计基于原始输入</td>
+                        <td data-i18n="tool.text-transform.guide.row5Tip">字符数使用 UTF-16 length，emoji 可能计为 2；单词按空白分组；行数为换行符数加 1，空输入为 0，因此末尾换行也会增加一行</td>
+                    </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="tool.text-transform.guide.tipsTitle">避免命名转换误伤</h4>
+                    <ul>
+                        <li data-i18n="tool.text-transform.guide.tip1"><strong>先备份标识符：</strong>命名转换是纯文本替换，不理解代码语义；不要直接对整个项目源码批量执行，应只处理变量名、字段名或标题文本。</li>
+                        <li data-i18n="tool.text-transform.guide.tip2"><strong>复杂缩写单独修正：</strong>userID、APIKey、HTTPServer 等含连续大写的标识符，转换后要检查 ID、API、HTTP 是否被拆开或小写化。</li>
+                        <li data-i18n="tool.text-transform.guide.tip3"><strong>多步转换基于原文：</strong>每次按钮都读取“输入文本”而不是上一次的“转换结果”；需要链式处理时，请先把结果复制回输入框。</li>
+                    </ul>
+                    <h4 data-i18n="tool.text-transform.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="tool.text-transform.guide.mistake1"><strong>以为支持全角/半角和 Base64：</strong>这些功能不在本页；需要编码时请使用 Base64 或 URL 编码工具。</li>
+                        <li data-i18n="tool.text-transform.guide.mistake2"><strong>以为会自动连续转换：</strong>点击不同按钮不会拿上次结果继续处理，而是重新转换原始输入。</li>
+                        <li data-i18n="tool.text-transform.guide.mistake3"><strong>以为“清理空格”会删除所有换行：</strong>普通清理主要压缩首尾和行内空白，并处理部分空行；只有“删除所有空格”才用 \s+ 删除包括换行在内的所有空白。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.text-transform.guide.relatedTitle">相关工具与教程</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="tool.text-transform.guide.relatedIntro">需要按行清理、格式化文本或进行编码时：</p>
+                    <ul class="related-tools">
+                        <li><a href="/tool/lines/" data-i18n="tool.text-transform.guide.rel1">文本行处理</a></li>
+                        <li><a href="/tool/text-format/" data-i18n="tool.text-transform.guide.rel2">文本格式化</a></li>
+                        <li><a href="/encrypted/encoding-base64/" data-i18n="tool.text-transform.guide.rel3">Base64 编码</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="tool.text-transform.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
                 </div>
             </article>
         </div>
@@ -579,7 +616,7 @@
     </main>
 
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="script.js?v=1c720cd6fc" defer></script>

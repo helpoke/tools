@@ -10,9 +10,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -44,7 +44,7 @@
 
     <link rel="stylesheet" href="style.css?v=8cbcfe9704">
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <script src="/common/js/i18n/i18n.js?v=b42b7d305f" defer></script>
     <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=ce6f72d6b4">
@@ -194,8 +194,7 @@
                         <li data-i18n="docu.blurr.problem1">合同、报告、论文等 PDF
                             文档中常包含敏感信息——身份证号、银行账号、手机号、商业秘密条款。直接删除可能破坏文档排版，涂黑又过于明显。高斯模糊是最佳折中方案——信息不可读但版面结构完整保留，审阅者一眼就知道"这里有敏感内容已被处理"。
                         </li>
-                        <li data-i18n="docu.blurr.problem2">本工具支持搜索定位和手动选择两种模式——输入关键词搜索 PDF
-                            文本内容，定位到的文字区域自动标记为模糊目标；也可以直接在预览中手动框选需要模糊的区域。自定义模糊半径（强度）和页面范围，处理后的 PDF 保持原始排版不变。</li>
+                        <li data-i18n="docu.blurr.problem2">工具按页处理：关键词搜索会选中包含该词的页面，预览卡片和页码框也用于选择整页，不能框选或只模糊某个文字区域。模糊半径为 1–10px，输出时所有页面都会重新渲染。</li>
                         <li data-i18n="docu.blurr.problem3">与在线 PDF 编辑工具不同，本工具完全在浏览器中处理——PDF
                             文件不上传到任何服务器。对于包含商业机密或个人隐私的文档，这是最基本的安全保障。</li>
                     </ul>
@@ -281,12 +280,8 @@
                     <ul>
                         <li data-i18n="docu.blurr.noteProcess1"><strong>扫描版 PDF：</strong>扫描版
                             PDF（图片型）没有文本层——搜索功能无法定位内容，需要手动框选区域。</li>
-                        <li data-i18n="docu.blurr.noteProcess2">
-                            <strong>模糊不可逆：</strong>高斯模糊是信息破坏性操作——处理后的区域无法还原为原始文字。
-                        </li>
-                        <li data-i18n="docu.blurr.noteProcess3">
-                            <strong>排版保留：</strong>模糊处理只影响指定区域的像素——文档的其他内容、排版、字体完全不变。
-                        </li>
+                        <li data-i18n="docu.blurr.noteProcess2"><strong>不是可靠脱敏：</strong>模糊会改变输出页面的像素，但不等于彻底删除底层信息，也不能保证抵御还原、增强或OCR识别。原文件不会被覆盖；正式公开前仍应检查文本层、附件和元数据，必要时使用专门的涂黑或脱敏流程。</li>
+                        <li data-i18n="docu.blurr.noteProcess3"><strong>整页重建：</strong>处理时每一页都以 2 倍比例渲染并转为 JPEG 图片，再组成 PDF；即使未选中的页面也会重新编码，因此文字层、矢量图形、书签和原有清晰度可能丢失，版面尺寸则按渲染结果保留。</li>
                     </ul>
                     <h4 data-i18n="docu.blurr.notesFormatTitle">格式说明</h4>
                     <ul>
@@ -318,7 +313,72 @@
                     </ul>
                 </div>
             </article>
-        </div>
+                    <article class="info-details">
+                <header><h3 data-i18n="docu.blurr.guide.scenarioTitle">适用场景与处理边界</h3></header>
+                <div class="info-content">
+                    <p data-i18n="docu.blurr.guide.scenarioIntro">适合隐去整页内容、遮挡扫描件页面或让敏感页不适合直接阅读。它不是局部打码工具，也不是专业脱敏或内容删除工具；搜索和页码选择的最小单位都是“页”。</p>
+                    <h4 data-i18n="docu.blurr.guide.tableTitle">按任务选择设置</h4>
+                    <table class="info-table">
+                        <thead><tr>
+                            <th data-i18n="docu.blurr.guide.thScene">场景</th>
+                            <th data-i18n="docu.blurr.guide.thEffect">实际效果</th>
+                            <th data-i18n="docu.blurr.guide.thTip">操作建议</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr>
+                            <td data-i18n="docu.blurr.guide.row1Scene">搜索关键词</td>
+                            <td data-i18n="docu.blurr.guide.row1Effect">不区分大小写，按子串匹配页面文本，并选中所有命中页；没有文本层的扫描页无法据此定位。</td>
+                            <td data-i18n="docu.blurr.guide.row1Tip">搜索后逐页核对，未命中页会被取消选中；无结果时尤其不要直接导出。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="docu.blurr.guide.row2Scene">自定义页码</td>
+                            <td data-i18n="docu.blurr.guide.row2Effect">输入如 1,3,5-8，仅这些页保持选中并应用模糊；其他页仍会以未模糊图像进入新 PDF。</td>
+                            <td data-i18n="docu.blurr.guide.row2Tip">页码从 1 开始，逗号和范围可混用；也可点击预览卡片切换。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="docu.blurr.guide.row3Scene">调整模糊强度</td>
+                            <td data-i18n="docu.blurr.guide.row3Effect">滑块为 1–10px、整数步进；导出时按 2 倍渲染比例计算模糊，实际观感还受原页分辨率影响。</td>
+                            <td data-i18n="docu.blurr.guide.row3Tip">先用放大预览检查目标页，再测试导出件；不要把“看不清”当作不可恢复。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="docu.blurr.guide.row4Scene">处理扫描 PDF</td>
+                            <td data-i18n="docu.blurr.guide.row4Effect">无需文本层即可整页模糊，但不能按关键词找到页面；所有页面仍会被栅格化。</td>
+                            <td data-i18n="docu.blurr.guide.row4Tip">先逐页选中需要处理的页，并保留原始扫描件。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="docu.blurr.guide.row5Scene">保存与下载</td>
+                            <td data-i18n="docu.blurr.guide.row5Effect">浏览器本地生成新的 PDF，下载名为 helpoke_blurred_时间戳.pdf 的文件；原上传文件不被覆盖。</td>
+                            <td data-i18n="docu.blurr.guide.row5Tip">单文件上限 200MB，未设固定页数上限；大文档可能耗时或耗尽内存，完成后及时下载。</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="docu.blurr.guide.tipsTitle">使用提示</h4>
+                    <ul>
+                        <li data-i18n="docu.blurr.guide.tip1">搜索是“选中命中页”，不是高亮或标记关键词所在区域；清空搜索会重新选中全部页面。</li>
+                        <li data-i18n="docu.blurr.guide.tip2">输出页为 JPEG 图像，文字不可再搜索或复制；若只需删除部分页面，优先考虑保留页面结构的合并/拆分流程。</li>
+                        <li data-i18n="docu.blurr.guide.tip3">文件只在当前浏览器中处理，但“本地处理”不等于输出自动安全；分享前请用独立阅读器检查全部页面和附件。</li>
+                    </ul>
+                    <h4 data-i18n="docu.blurr.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="docu.blurr.guide.mistake1">把搜索命中当成只模糊关键词：实际会模糊命中页整页，并取消选择未命中页。</li>
+                        <li data-i18n="docu.blurr.guide.mistake2">把模糊 PDF 当作不可逆脱敏：原文件、文本层或其他副本仍可能泄露信息，模糊图像也可能被增强或识别。</li>
+                        <li data-i18n="docu.blurr.guide.mistake3">以为未选中的页面会原样保留：导出会重建所有页面，只是未选中页不应用模糊。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header><h3 data-i18n="docu.blurr.guide.relatedTitle">继续处理 PDF</h3></header>
+                <div class="info-content">
+                    <p data-i18n="docu.blurr.guide.relatedIntro">处理前后可搭配以下工具；相关链接均指向本站现有页面。</p>
+                    <ul class="related-tools">
+                        <li><a href="/docu/merge/" data-i18n="docu.blurr.guide.rel1">合并与拆分 PDF</a></li>
+                        <li><a href="/docu/watermark/" data-i18n="docu.blurr.guide.rel2">添加文字水印</a></li>
+                        <li><a href="/docu/compress/" data-i18n="docu.blurr.guide.rel3">压缩 PDF 体积</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="docu.blurr.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
+</div>
 
 
         <div id="footer-container">
@@ -366,7 +426,7 @@
 
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="script.js?v=9c4a711656" defer></script>
 </body>

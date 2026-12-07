@@ -10,9 +10,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -44,7 +44,7 @@
 
     <link rel="stylesheet" href="styles.css?v=1dd6004bbc">
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <script src="../lib/ffmpeg.js?v=0606b9ff08" defer></script>
     <script src="../lib/ffmpeg-parallel.js?v=e10885553b" defer></script>
@@ -380,6 +380,84 @@
                     </ul>
                 </div>
             </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="video.cropping.guide.scenarioTitle">按需求选裁剪方式：时间、画面与组合</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="video.cropping.guide.scenarioIntro">视频裁剪有两个维度：截取一段时长，或裁掉画面的一部分。本工具支持单独使用，也支持同时设置。下表按常见需求给出做法与注意事项；输出统一为 MP4。</p>
+                    <h4 data-i18n="video.cropping.guide.tableTitle">裁剪需求速查</h4>
+                    <table class="info-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="video.cropping.guide.thNeed">需求</th>
+                                <th data-i18n="video.cropping.guide.thMode">做法</th>
+                                <th data-i18n="video.cropping.guide.thTip">注意</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td data-i18n="video.cropping.guide.rowClip">只保留视频中的一段</td>
+                                <td data-i18n="video.cropping.guide.rowClipMode">时间裁剪：填写开始/结束秒数</td>
+                                <td data-i18n="video.cropping.guide.rowClipTip">以秒为单位，可精确到 0.1 秒；音频会复制，画面会重新编码为 MP4</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="video.cropping.guide.rowBlack">去掉上下或左右黑边</td>
+                                <td data-i18n="video.cropping.guide.rowBlackMode">画面裁剪：设置起点与宽高</td>
+                                <td data-i18n="video.cropping.guide.rowBlackTip">先量出黑边厚度，再把 Y/高度或 X/宽度调整到内容区域</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="video.cropping.guide.rowCover">从视频里取一帧做封面</td>
+                                <td data-i18n="video.cropping.guide.rowCoverMode">先时间定位，再画面裁剪</td>
+                                <td data-i18n="video.cropping.guide.rowCoverTip">本工具输出的是视频；封面需要另外用播放器或截图工具保存单帧</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="video.cropping.guide.rowShort">做竖屏短视频</td>
+                                <td data-i18n="video.cropping.guide.rowShortMode">画面裁剪出 9:16 区域</td>
+                                <td data-i18n="video.cropping.guide.rowShortTip">没有比例锁，按目标宽高直接输入数值即可</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="video.cropping.guide.rowCombine">同时截时长与画面</td>
+                                <td data-i18n="video.cropping.guide.rowCombineMode">两类参数一起设置</td>
+                                <td data-i18n="video.cropping.guide.rowCombineTip">一次处理完成，避免先裁画面再转码造成的二次损失</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="video.cropping.guide.rowPrecise">精确到像素的裁剪</td>
+                                <td data-i18n="video.cropping.guide.rowPreciseMode">直接输入 X / Y / 宽 / 高</td>
+                                <td data-i18n="video.cropping.guide.rowPreciseTip">宽高建议取偶数值，避免个别编码器对奇数尺寸报错</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="video.cropping.guide.tipsTitle">让裁剪结果更可控</h4>
+                    <ul>
+                        <li data-i18n="video.cropping.guide.tip1"><strong>先预览定位再填秒数：</strong>在播放器里拖到目标位置记下时间，比手动估算更可靠。</li>
+                        <li data-i18n="video.cropping.guide.tip2"><strong>时间留一点余量：</strong>开始时间比预期早 0.2-0.5 秒、结束晚 0.2-0.5 秒，避免切掉开头或结尾。</li>
+                        <li data-i18n="video.cropping.guide.tip3"><strong>处理完先预览：</strong>确认声音与画面同步、黑边确实消失，再下载保存。</li>
+                        <li data-i18n="video.cropping.guide.tip4"><strong>尽量一次到位：</strong>每次裁剪都会重新编码，多次处理会累积画质损失。</li>
+                    </ul>
+                    <h4 data-i18n="video.cropping.guide.mistakeTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="video.cropping.guide.mistake1"><strong>以为时间裁剪无损：</strong>音频是流复制，但视频仍会重新编码为 MP4，并非零损失。</li>
+                        <li data-i18n="video.cropping.guide.mistake2"><strong>以为输出保持原格式：</strong>结果统一为 MP4，与输入格式无关。</li>
+                        <li data-i18n="video.cropping.guide.mistake3"><strong>以为有比例锁：</strong>画面裁剪没有比例锁定，需要按目标比例自行计算宽高。</li>
+                        <li data-i18n="video.cropping.guide.mistake4"><strong>用超大文件反复试参数：</strong>大文件编码慢，建议先用短片段试出参数再处理完整视频。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="video.cropping.guide.relatedTitle">相关工具与教程</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="video.cropping.guide.relatedIntro">裁剪之后，可能还需要压缩体积、转换格式或截取封面。以下工具可以配合使用：</p>
+                    <ul class="related-tools">
+                        <li><a href="/video/compress/">视频压缩工具：在保持观感的前提下减小体积</a></li>
+                        <li><a href="/video/convert/">视频格式转换：把结果转成其他容器或编码</a></li>
+                        <li><a href="/video/thumbnail/">视频封面截取：从视频中取一帧做封面</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="video.cropping.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-06。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
         </div>
 
 
@@ -401,7 +479,7 @@
         </div>
     </main>
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <!-- 引入视频处理脚本 -->

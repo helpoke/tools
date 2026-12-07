@@ -11,9 +11,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -46,7 +46,7 @@
     <link rel="alternate" hreflang="x-default" href="https://helpoke.com/tool/sql-insert/">
 
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <link rel="stylesheet" href="style.css?v=820ba01dd4">
     <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=ce6f72d6b4">
@@ -196,8 +196,7 @@
                     <ul>
                         <li data-i18n="tool.sqlInsert.intro.problem1">手上有一份 CSV 或 Excel 表格要导入数据库，手写 INSERT
                             又慢又容易漏引号、错转义。粘贴进来一键生成规范的 INSERT INTO 语句，复制即用。</li>
-                        <li data-i18n="tool.sqlInsert.intro.problem2">自动做类型判断与转义：纯数字不加引号，字符串加引号并正确转义单引号与反斜杠，从源头上避免 SQL
-                            语法错误和注入风险。</li>
+                        <li data-i18n="tool.sqlInsert.intro.problem2">自动做保守的数字判断和字面量转义：符合数字语法且无前导零的值不加引号，其他值按字符串处理。MySQL 处理反斜杠和单引号，PostgreSQL 将单引号翻倍；这能减少语法错误，但不能替代参数化查询，也不能保证表名、列名或业务数据可信。</li>
                         <li data-i18n="tool.sqlInsert.intro.problem3">生成过程全在浏览器本地完成，数据表不会上传到任何服务器，可用 F12 的 Network 面板验证。
                         </li>
                     </ul>
@@ -210,7 +209,7 @@
                         <li data-i18n="tool.sqlInsert.intro.core3">灵活选项：是否输出列名、空单元格是否转 NULL、标识符是否加引号、分隔符自动识别，兼顾不同建表习惯。
                         </li>
                         <li data-i18n="tool.sqlInsert.intro.core4">日期规范：自动将日期时间值统一为 yyyy-mm-dd hh:mm:ss，Excel 上传的日期序列号也会自动还原为真实日期。</li>
-                        <li data-i18n="tool.sqlInsert.intro.core5">建表预览：根据数据自动推断字段类型，在下方生成 CREATE TABLE 语句并以表格形式预览填好的数据，可一键复制。</li>
+                        <li data-i18n="tool.sqlInsert.intro.core5">建表预览根据当前样本推断整数、小数、日期时间、布尔或文本类型，不读取真实表结构，也不保证主键、长度、精度、非空、唯一或外键约束。预览只显示前 10 行；正式建表和导入前必须人工复核。</li>
                     </ul>
                 </div>
             </article>
@@ -226,7 +225,7 @@
                         <li data-i18n="tool.sqlInsert.instructions.step2">填写目标表名，选择方言（MySQL / PostgreSQL）与分隔符，按需设置每批行数。
                         </li>
                         <li data-i18n="tool.sqlInsert.instructions.step3">勾选是否输出列名、空值转 NULL、标识符加引号，点击"生成 SQL"。</li>
-                        <li data-i18n="tool.sqlInsert.instructions.step4">复制或下载生成的 INSERT 语句，直接在数据库中执行导入。</li>
+                        <li data-i18n="tool.sqlInsert.instructions.step4">复制或下载生成的 SQL 后，先在测试库检查语句、列顺序、影响行数和事务行为，再决定是否在目标库执行。本工具不会连接数据库，也不会自动回滚；生产导入应备份并由具备权限的人员审核。</li>
                     </ol>
                 </div>
             </article>
@@ -240,7 +239,7 @@
                         <li data-i18n="tool.sqlInsert.notes.note1">生成语句仅做值转义与语法拼装，不会替您校验表结构；执行前请确认列数、类型与目标表一致。</li>
                         <li data-i18n="tool.sqlInsert.notes.note2">数字判定较保守：仅整体为数字时才去引号，带前导零（如 007）、单位或空格的会当字符串处理，避免破坏编码。
                         </li>
-                        <li data-i18n="tool.sqlInsert.notes.note3">本工具生成的是纯文本 SQL，不会连接或写入任何数据库；请在可信环境执行，并做好备份。</li>
+                        <li data-i18n="tool.sqlInsert.notes.note3">本工具生成纯文本 SQL，不连接、不执行也不验证数据库。即使标识符加引号，表名和列名仍应来自可信来源；执行前请备份，优先在事务中试运行并核对行数，不要把不可信输入生成的脚本直接用于生产。</li>
                     </ul>
                 </div>
             </article>
@@ -261,7 +260,72 @@
                     </ul>
                 </div>
             </article>
-        </div>
+                    <article class="info-details">
+                <header><h3 data-i18n="tool.sqlInsert.guide.scenarioTitle">适用场景：把可信表格样本转换为待审核的 INSERT 脚本</h3></header>
+                <div class="info-content">
+                    <p data-i18n="tool.sqlInsert.guide.scenarioIntro">本工具把粘贴文本或 XLSX 首个工作表解析为行列，生成 MySQL/PostgreSQL 多行 INSERT，并提供空值转 NULL、列名、标识符引用、日期规范化和推断式 CREATE TABLE 预览。它不是数据库客户端，也不验证目标表是否存在、列类型是否匹配或数据是否违反约束。</p>
+                    <h4 data-i18n="tool.sqlInsert.guide.tableTitle">生成规则与执行前检查</h4>
+                    <table class="info-table">
+                        <thead><tr>
+                            <th data-i18n="tool.sqlInsert.guide.thScene">项目</th>
+                            <th data-i18n="tool.sqlInsert.guide.thEffect">实际行为</th>
+                            <th data-i18n="tool.sqlInsert.guide.thTip">注意事项</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr>
+                            <td data-i18n="tool.sqlInsert.guide.row1Scene">数字与空值</td>
+                            <td data-i18n="tool.sqlInsert.guide.row1Effect">严格数字语法且排除 007 等前导零后才不加引号；空单元格可转为 NULL 或空字符串</td>
+                            <td data-i18n="tool.sqlInsert.guide.row1Tip">长数字、身份证、订单号和带单位值通常按字符串处理；仍需检查目标列类型</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.sqlInsert.guide.row2Scene">MySQL 转义</td>
+                            <td data-i18n="tool.sqlInsert.guide.row2Effect">字符串中的反斜杠和单引号按 MySQL 规则处理；标识符使用反引号并双写内部反引号</td>
+                            <td data-i18n="tool.sqlInsert.guide.row2Tip">实际安全性还取决于数据库 SQL mode、字符集和连接配置；不要把转义当作万能防护</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.sqlInsert.guide.row3Scene">PostgreSQL 转义</td>
+                            <td data-i18n="tool.sqlInsert.guide.row3Effect">字符串中的单引号翻倍；标识符使用双引号并双写内部双引号</td>
+                            <td data-i18n="tool.sqlInsert.guide.row3Tip">双引号标识符会保留大小写；关闭标识符引用时需确认名称是安全且符合方言的</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.sqlInsert.guide.row4Scene">批量与日期</td>
+                            <td data-i18n="tool.sqlInsert.guide.row4Effect">每批行数控制多值 INSERT，0 为每行一条；可将支持的年月日及时间格式归一化，Excel 日期序列号可转换</td>
+                            <td data-i18n="tool.sqlInsert.guide.row4Tip">不识别的日期原样输出；带时区的值不会自动转换时区，非法月日也不会完整校验</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.sqlInsert.guide.row5Scene">DDL 与预览</td>
+                            <td data-i18n="tool.sqlInsert.guide.row5Effect">根据样本推断简单类型，数据表格只预览前 10 行；SQL 输出包含全部已解析行</td>
+                            <td data-i18n="tool.sqlInsert.guide.row5Tip">推断 DDL 缺少完整约束和精度定义；短样本可能把后续会出现的长文本或日期误判</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="tool.sqlInsert.guide.tipsTitle">安全导入建议</h4>
+                    <ul>
+                        <li data-i18n="tool.sqlInsert.guide.tip1">先用 SELECT、表结构和少量样本核对列名、顺序、类型、字符集及 NULL 规则，尤其当源表没有表头时。</li>
+                        <li data-i18n="tool.sqlInsert.guide.tip2">在测试库或事务中执行，检查实际影响行数、警告、截断和约束错误；多值 INSERT 中一行失败可能影响整批。</li>
+                        <li data-i18n="tool.sqlInsert.guide.tip3">生产执行前备份并拆分大脚本，保留原始 CSV 和生成版本；需要增量更新或去重时，不要把 INSERT 当成 UPSERT。</li>
+                    </ul>
+                    <h4 data-i18n="tool.sqlInsert.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="tool.sqlInsert.guide.mistake1">认为转义后就能放心执行任意来源的脚本：表名、列名、批处理内容和目标数据库配置仍可能带来风险。</li>
+                        <li data-i18n="tool.sqlInsert.guide.mistake2">把 CREATE TABLE 预览当成完整建表方案：它通常不包含主键、索引、长度、小数精度、字符集和外键。</li>
+                        <li data-i18n="tool.sqlInsert.guide.mistake3">以为生成成功就代表数据已入库：页面只生成文本，没有数据库连接、执行结果、影响行数或回滚能力。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header><h3 data-i18n="tool.sqlInsert.guide.relatedTitle">相关工具</h3></header>
+                <div class="info-content">
+                    <p data-i18n="tool.sqlInsert.guide.relatedIntro">生成 SQL 前可先整理 CSV、造测试数据或检查编号格式：</p>
+                    <ul class="related-tools">
+                        <li><a href="/tool/csv/" data-i18n="tool.sqlInsert.guide.rel1">CSV 数据转换</a></li>
+                        <li><a href="/tool/mock/" data-i18n="tool.sqlInsert.guide.rel2">模拟数据生成器</a></li>
+                        <li><a href="/tool/data-validate/" data-i18n="tool.sqlInsert.guide.rel3">数据校验器</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="tool.sqlInsert.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
+</div>
 
         <!-- Footer component container -->
         <div id="footer-container">
@@ -282,7 +346,7 @@
     </main>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="/common/lib/jszip.min.js?v=f12f367798" defer></script>
     <script src="script.js?v=bb7ce85455" defer></script>

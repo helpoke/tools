@@ -10,9 +10,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -44,7 +44,7 @@
 
     <link rel="stylesheet" href="style.css?v=b65697fa0e">
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=ce6f72d6b4">
 
@@ -216,8 +216,7 @@
                 <div class="info-content">
                     <h4 data-i18n="docu.compress.problemsTitle">为什么需要压缩 PDF</h4>
                     <ul>
-                        <li data-i18n="docu.compress.problem1">一份包含大量高清图片的 PDF 报告可能有 200MB——邮件附件限制通常只有
-                            25MB，云存储也有容量限制。PDF 压缩通过降低图片分辨率、移除冗余数据和优化内部结构，将文件体积减小 30-80%——同时保持可接受的视觉质量。</li>
+                        <li data-i18n="docu.compress.problem1">高清图片较多的 PDF 常有较大体积，但压缩率取决于图片编码、分辨率和文档结构，无法保证固定减少 30–80%。本工具通过重编码部分 JPEG 图片或把整页栅格化来尝试减小体积，结果也可能变大。</li>
                         <li data-i18n="docu.compress.problem2">本工具提供智能压缩和光栅压缩两种模式。智能模式自动检测 PDF
                             中的图片并降低分辨率——文字内容完全不受影响。光栅模式将整个页面渲染为图片后重新组装——压缩率更高但文字变为图片不可选中。</li>
                         <li data-i18n="docu.compress.problem3">压缩前后可以实时预览对比——原始大小 vs
@@ -263,11 +262,8 @@
                         <li data-i18n="docu.compress.usageMode">
                             <strong>选择模式：</strong>智能模式（只压缩图片）或光栅模式（整页转图片）。智能模式保持文字可选中，光栅模式压缩率更高。
                         </li>
-                        <li data-i18n="docu.compress.usageLevel"><strong>选择级别：</strong>低（质量优先，压缩 20-30%）、中（平衡，压缩
-                            40-60%）、高（体积优先，压缩 60-80%）。</li>
-                        <li data-i18n="docu.compress.usageCustom">
-                            <strong>自定义参数：</strong>选择"自定义"级别——手动设置图片质量（1-100）和缩放比例（10-100%）。
-                        </li>
+                        <li data-i18n="docu.compress.usageLevel"><strong>选择级别：</strong>低、中、高预设分别使用不同的 JPEG 质量和缩放参数，不承诺固定压缩百分比。请以处理完成后显示的原始大小、输出大小和增减比例为准。</li>
+                        <li data-i18n="docu.compress.usageCustom"><strong>自定义参数：</strong>选择“自定义”后，可设置图片质量 10–100（步长 5）和缩放 0.5–2 倍（步长 0.1）。智能模式仅实际重编码符合条件的 JPEG 图片，且新文件不更小时保留原图片流。</li>
                         <li data-i18n="docu.compress.usagePreview"><strong>查看对比：</strong>压缩设置修改后实时显示预估压缩效果。</li>
                     </ul>
                     <h4 data-i18n="docu.compress.usageProcessTitle">处理与下载</h4>
@@ -333,7 +329,72 @@
                     </ul>
                 </div>
             </article>
-        </div>
+                    <article class="info-details">
+                <header><h3 data-i18n="docu.compress.guide.scenarioTitle">先选模式，再看实际体积</h3></header>
+                <div class="info-content">
+                    <p data-i18n="docu.compress.guide.scenarioIntro">压缩有两条不同路径：智能模式尝试只处理部分嵌入 JPEG，强力模式把每一页变成 JPEG 图像。没有适用于所有 PDF 的固定压缩率，最终可能更小，也可能更大。</p>
+                    <h4 data-i18n="docu.compress.guide.tableTitle">模式、参数与输出差异</h4>
+                    <table class="info-table">
+                        <thead><tr>
+                            <th data-i18n="docu.compress.guide.thScene">场景</th>
+                            <th data-i18n="docu.compress.guide.thEffect">实际效果</th>
+                            <th data-i18n="docu.compress.guide.thTip">操作建议</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr>
+                            <td data-i18n="docu.compress.guide.row1Scene">智能压缩</td>
+                            <td data-i18n="docu.compress.guide.row1Effect">仅处理无 SMask/Mask、非 CMYK，且宽高均至少 100px 的 DCTDecode JPEG；其他图片和文字流不按此方式重编码。</td>
+                            <td data-i18n="docu.compress.guide.row1Tip">扫描件若不是符合条件的 JPEG，或没有可处理图片，智能模式可能无法执行；可改用强力模式。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="docu.compress.guide.row2Scene">强力压缩</td>
+                            <td data-i18n="docu.compress.guide.row2Effect">按所选倍率渲染全部页面，再以 JPEG 质量参数重建 PDF；文字和矢量内容会变成图像，失去可选择、可搜索的文本层。</td>
+                            <td data-i18n="docu.compress.guide.row2Tip">适合只需阅读或打印的副本，不适合还要检索、复制或无障碍读取的文档。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="docu.compress.guide.row3Scene">低、中、高预设</td>
+                            <td data-i18n="docu.compress.guide.row3Effect">智能模式质量依次为 0.85/0.70/0.50、缩放 1.0/0.8/0.6；强力模式为 0.80/0.60/0.45、缩放 1.0/0.7/0.5。</td>
+                            <td data-i18n="docu.compress.guide.row3Tip">高级别不保证更小；已高度压缩的图片再次编码可能增大或损失画质。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="docu.compress.guide.row4Scene">预览与结果</td>
+                            <td data-i18n="docu.compress.guide.row4Effect">预览主要展示首页画质和估算，不代表所有页的真实压缩结果。处理完成后才显示实际输出大小和百分比，体积增加时也会明确提示。</td>
+                            <td data-i18n="docu.compress.guide.row4Tip">以最终结果的实际字节数为准，并检查文字清晰度和页数。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="docu.compress.guide.row5Scene">下载与限制</td>
+                            <td data-i18n="docu.compress.guide.row5Effect">单文件最大 200MB，未设置固定页数上限；输出名为 helpoke_compressed_时间戳.pdf，点击下载后由浏览器保存。</td>
+                            <td data-i18n="docu.compress.guide.row5Tip">保留原件，大文件逐页渲染会占用较多内存；加密或损坏文件可能无法解析。</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="docu.compress.guide.tipsTitle">避免无效压缩</h4>
+                    <ul>
+                        <li data-i18n="docu.compress.guide.tip1">文字为主的 PDF 通常没有多少可重编码图片，智能压缩的收益可能很小；不要把“优化内部结构”理解为一定大幅缩小。</li>
+                        <li data-i18n="docu.compress.guide.tip2">智能模式仅在新 JPEG 字节更小时替换图片，但 PDF 其他结构仍可能让总文件变大；请查看最终大小。</li>
+                        <li data-i18n="docu.compress.guide.tip3">需要保留文本层时先试智能模式；若目标只是缩小扫描阅读件，再比较强力模式的体积与画质。</li>
+                    </ul>
+                    <h4 data-i18n="docu.compress.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="docu.compress.guide.mistake1">相信固定“压缩 30–80%”宣传：实际结果取决于原文件，可能几乎不变、变大或无法处理。</li>
+                        <li data-i18n="docu.compress.guide.mistake2">以为智能模式会处理所有图片：透明图片、CMYK JPEG、小图片和非 JPEG 图像可能被跳过。</li>
+                        <li data-i18n="docu.compress.guide.mistake3">把强力压缩后的文字仍当作可搜索文本：整页 JPEG 重建会移除原有文本层。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header><h3 data-i18n="docu.compress.guide.relatedTitle">整理并交付 PDF</h3></header>
+                <div class="info-content">
+                    <p data-i18n="docu.compress.guide.relatedIntro">压缩前后可按需使用这些现有工具。</p>
+                    <ul class="related-tools">
+                        <li><a href="/docu/blurr/" data-i18n="docu.compress.guide.rel1">整页模糊敏感内容</a></li>
+                        <li><a href="/docu/merge/" data-i18n="docu.compress.guide.rel2">合并或拆分 PDF</a></li>
+                        <li><a href="/docu/rotate/" data-i18n="docu.compress.guide.rel3">旋转、翻转 PDF 页面</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="docu.compress.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
+</div>
 
 
         <div id="footer-container">
@@ -355,7 +416,7 @@
 
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="script.js?v=26664490af" defer></script>
 </body>

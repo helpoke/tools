@@ -10,9 +10,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -68,7 +68,7 @@
     </script>
     <style>
         @import '/common/css/style.css?v=eba2470d7b';
-        @import '/common/css/utils.css?v=9a85e39f1f';
+        @import '/common/css/utils.css?v=31945d77ee';
         @import '/common/css/i18n.css?v=11aac644e3';
     </style>
     <style>
@@ -521,10 +521,8 @@
                             INNER JOIN orders b ON a.id = b.user_id WHERE b.total > 100 AND a.status = 'active'
                             ORDER BY b.total DESC ——这段 SQL 功能正确，但挤在一行中很难快速理解查询逻辑。SQL
                             格式化自动添加缩进、换行和关键字大写，将查询语句还原为结构化的可读格式。</li>
-                        <li data-i18n="dev.sql.problem2">本工具支持 SQL 的格式化和压缩两种模式。格式化将 SQL
-                            语句按标准风格排版——关键字大写、子句换行、条件缩进。压缩去除所有多余空白，生成紧凑的单行 SQL。</li>
-                        <li data-i18n="dev.sql.problem3">支持 MySQL、PostgreSQL、SQL Server、Oracle、SQLite 等主流数据库的
-                            SQL 语法。提供多种格式化风格——标准风格（关键字大写、每子句一行）、紧凑风格（减少空行）、自定义缩进（2 空格或 4 空格）。</li>
+                        <li data-i18n="dev.sql.problem2">格式化会按所选选项排列 SQL：关键字可大写、小写或保持原样，标准模式让子句分行，紧凑模式合并部分子句内容。压缩会先格式化，再用正则合并空白并收紧逗号、括号和比较运算符周围的空格；可能改变字符串字面量内的空白，使用后必须检查。</li>
+                        <li data-i18n="dev.sql.problem3">页面没有数据库方言选择器。校验会依次尝试 SQLite、MySQL、PostgreSQL 和 BigQuery 解析，任一通过即视为有效，因此不能据此保证 SQL Server、Oracle 或特定数据库版本兼容。格式选项包括标准/紧凑、2/4 空格或 Tab、关键字大小写和语句间空行数。</li>
                     </ul>
                     <h4 data-i18n="dev.sql.supportedFormatsTitle">支持的 SQL 方言</h4>
                     <ul>
@@ -573,8 +571,7 @@
                         <li data-i18n="dev.sql.optIndent"><strong>缩进大小：</strong>2 空格（紧凑）或 4 空格（清晰）。</li>
                         <li data-i18n="dev.sql.optUppercase"><strong>关键字大小写：</strong>大写（SELECT）、小写（select）或保持原样。
                         </li>
-                        <li data-i18n="dev.sql.optLinesBetween"><strong>子句间距：</strong>子句之间的空行数——0 行（紧凑）到 2
-                            行（宽松）。</li>
+                        <li data-i18n="dev.sql.optLinesBetween"><strong>语句间空行：</strong>该数值传给格式化器的 linesBetween 选项，用于控制多条语句之间的空行数，不是 WHERE、GROUP BY 等子句之间的距离。页面输入范围为 0–3，默认 1。</li>
                     </ul>
                     <h4 data-i18n="dev.sql.usageSyntaxTitle">SQL 语法速查</h4>
                     <ul>
@@ -658,7 +655,72 @@
                     </ul>
                 </div>
             </article>
-        </div>
+                    <article class="info-details">
+                <header><h3 data-i18n="dev.sql.guide.scenarioTitle">适用场景与边界</h3></header>
+                <div class="info-content">
+                    <p data-i18n="dev.sql.guide.scenarioIntro">适合整理 SELECT、INSERT、UPDATE 等 SQL 文本、调整关键字大小写和语句间距，并做基础方言解析检查；不连接数据库、不执行查询，也不是完整的 SQL Server/Oracle 兼容性验证器。</p>
+                    <h4 data-i18n="dev.sql.guide.tableTitle">格式选项与校验行为</h4>
+                    <table class="info-table">
+                        <thead><tr>
+                            <th data-i18n="dev.sql.guide.thScene">参数</th>
+                            <th data-i18n="dev.sql.guide.thEffect">实际效果</th>
+                            <th data-i18n="dev.sql.guide.thTip">注意事项</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr>
+                            <td data-i18n="dev.sql.guide.row1Scene">标准 / 紧凑</td>
+                            <td data-i18n="dev.sql.guide.row1Effect">标准模式使用格式化器的子句换行；紧凑模式进一步把部分顶层子句与缩进内容合并，JOIN 和注释保留换行。</td>
+                            <td data-i18n="dev.sql.guide.row1Tip">紧凑不等于压缩成一行；需要单行结果时使用“压缩”。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="dev.sql.guide.row2Scene">缩进</td>
+                            <td data-i18n="dev.sql.guide.row2Effect">可选 2 空格、4 空格或 Tab，并作为格式化器的 tabWidth/useTabs 参数。</td>
+                            <td data-i18n="dev.sql.guide.row2Tip">选择 Tab 时 tabWidth 仍按输入值解析，但实际缩进字符为制表符。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="dev.sql.guide.row3Scene">关键字大小写</td>
+                            <td data-i18n="dev.sql.guide.row3Effect">可选择大写、小写或保持原样；默认是保持原样，而不是全部大写。</td>
+                            <td data-i18n="dev.sql.guide.row3Tip">该选项不保证改变所有函数名、标识符或引号内文本。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="dev.sql.guide.row4Scene">语句间空行</td>
+                            <td data-i18n="dev.sql.guide.row4Effect">linesBetween 读取数字框，允许 0–3，默认 1，影响多语句之间的空行。</td>
+                            <td data-i18n="dev.sql.guide.row4Tip">它不控制单个查询内部各子句的距离。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="dev.sql.guide.row5Scene">校验、统计与压缩</td>
+                            <td data-i18n="dev.sql.guide.row5Effect">格式化或压缩前先尝试四种方言解析；统计非空行数、字符数和一组常见关键字出现次数。</td>
+                            <td data-i18n="dev.sql.guide.row5Tip">关键字数不是复杂度指标；解析通过也不代表表、字段或执行计划有效。</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="dev.sql.guide.tipsTitle">使用建议</h4>
+                    <ul>
+                        <li data-i18n="dev.sql.guide.tip1">按目标数据库检查方言，尤其注意分页、引号、JSON 操作符、存储过程和专用函数；不要只依赖四种解析器之一通过。</li>
+                        <li data-i18n="dev.sql.guide.tip2">格式化前保留原始 SQL，比较字符串字面量、注释和嵌套查询；压缩后再检查引号内空格是否被改变。</li>
+                        <li data-i18n="dev.sql.guide.tip3">多语句脚本先确认分号分隔和客户端执行规则；本工具不会运行事务或验证注入风险。</li>
+                    </ul>
+                    <h4 data-i18n="dev.sql.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="dev.sql.guide.mistake1">以为默认会把关键字全部大写；默认选项其实是“保持原样”。</li>
+                        <li data-i18n="dev.sql.guide.mistake2">把“紧凑（子句同行）”当成单行压缩，或把 linesBetween 当成子句间距。</li>
+                        <li data-i18n="dev.sql.guide.mistake3">认为任一解析器通过就代表 SQL 可在所有数据库运行；解析通过不等于方言兼容或对象存在。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header><h3 data-i18n="dev.sql.guide.relatedTitle">相关 SQL 与文本工具</h3></header>
+                <div class="info-content">
+                    <p data-i18n="dev.sql.guide.relatedIntro">继续生成 SQL 插入语句、测试匹配或对比修改。</p>
+                    <ul class="related-tools">
+                        <li><a href="/tool/sql-insert/" data-i18n="dev.sql.guide.rel1">SQL 插入语句生成</a></li>
+                        <li><a href="/dev/regex/" data-i18n="dev.sql.guide.rel2">正则表达式测试</a></li>
+                        <li><a href="/tool/diff/" data-i18n="dev.sql.guide.rel3">文本差异对比</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="dev.sql.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
+</div>
 
 
         <!-- Footer component container -->
@@ -678,7 +740,7 @@
         </div>
     </main>
 
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>

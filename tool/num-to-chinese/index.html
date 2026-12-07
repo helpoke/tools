@@ -10,9 +10,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -47,7 +47,7 @@
     <script src="/common/js/ads.js?v=dfd522d58c" async></script>
     <style>
         @import '/common/css/style.css?v=eba2470d7b';
-        @import '/common/css/utils.css?v=9a85e39f1f';
+        @import '/common/css/utils.css?v=31945d77ee';
         @import '/common/css/i18n.css?v=11aac644e3';
     </style>
     <style>
@@ -447,7 +447,7 @@
                 查看详细使用文档与 FAQ</a>
             <a href="javascript:void(0)" id="back-home-link" data-i18n-title="common.buttons.backHomeTitle"
                 data-i18n="common.buttons.backHome"><i class="fas fa-home"></i> 返回首页</a>
-            <p data-i18n="tool.num-to-chinese.intro">数字转中文工具，支持阿拉伯数字与中文大写金额互转，支持小数和负数，适用于财务、合同等场景</p>
+            <p data-i18n="tool.num-to-chinese.intro">数字转中文工具，支持负数、最多 16 位整数和两位小数的中文大写金额转换，以及中文大写金额转阿拉伯数字</p>
             <p class="description" data-i18n="common.privacyNote">
                 *（<b><em>所有处理完全在您本地浏览器中完成，本站绝不收集、不存储、不传播、不上传您的任何数据文件</em></b>）</p>
         </section>
@@ -479,9 +479,7 @@
                             <button class="btn copy-btn" onclick="copyResult('result')"
                                 data-i18n="tool.num-to-chinese.num2cnCopyBtn">复制结果</button>
                         </div>
-                        <div class="hint" data-i18n="tool.num-to-chinese.num2cnNote">
-                            <strong>说明：</strong>支持整数和小数转换，最大支持到万亿位，小数最多保留两位。输入负数将转换为负的大写中文数字。小数点前加"圆"，小数部分分别为"角""分"。
-                        </div>
+                        <div class="hint" data-i18n="tool.num-to-chinese.num2cnNote"><strong>说明：</strong>支持整数和最多两位小数，整数部分最多 16 位。负数以“负”开头；整数后加“圆”，小数按“角”“分”处理，无有效小数时加“整”。超额小数不会四舍五入。</div>
                     </div>
                 </div>
 
@@ -501,9 +499,7 @@
                             <button class="btn copy-btn" onclick="copyResult('cn-result')"
                                 data-i18n="tool.num-to-chinese.cn2numCopyBtn">复制结果</button>
                         </div>
-                        <div class="hint" data-i18n="tool.num-to-chinese.cn2numNote">
-                            <strong>说明：</strong>支持中文大写数字转阿拉伯数字。含"元""圆""点"统一转为小数点，含"角""分"等量词自动解析为小数位。结果保留两位小数。
-                        </div>
+                        <div class="hint" data-i18n="tool.num-to-chinese.cn2numNote"><strong>说明：</strong>支持中文大写或普通数字转阿拉伯数字；“元”“圆”“点”会作为小数点，“角”“分”用于小数位。结果至少保留一位小数，例如 112.0 或 112.50，并非一律两位。</div>
                     </div>
                 </div>
             </div>
@@ -555,40 +551,26 @@
         <div class="info-section">
             <article class="info-details">
                 <header>
-                    <h3 data-i18n="tool.num-to-chinese.infoIntro">数字转中文：将阿拉伯数字精确转换为中文大写/小写金额</h3>
+                    <h3 data-i18n="tool.num-to-chinese.infoIntro">数字转中文：中文大写金额与阿拉伯数字互转</h3>
                 </header>
                 <div class="info-content">
                     <h4 data-i18n="tool.num-to-chinese.problemsTitle">为什么财务系统需要"数字转中文"</h4>
                     <ul>
-                        <li data-i18n="tool.num-to-chinese.problem1">
-                            银行支票上的金额必须用中文大写（壹万贰仟叁佰肆拾伍元陆角柒分）——这是为了防止篡改：阿拉伯数字"10000"可以轻易改为"90000"，但"壹万"改成"玖万"需要涂改整个字，一目了然。这不仅是格式转换，更是金融安全的刚需。本工具支持将任意数字转换为中文大写金额、小写金额、中文读数三种格式。
-                        </li>
-                        <li data-i18n="tool.num-to-chinese.problem2">
-                            中文数字系统有两套"计数方式"：读数系统（一、十、百、千、万、亿）用于日常读数，如"一千二百三十四"；财务系统（壹、贰、叁、拾、佰、仟、萬、億）用于票据和合同，防止涂改。本工具同时支持这两种系统，并自动处理"零"的插入规则（如
-                            1001 → 壹仟零壹元整，不是壹仟壹元整）。</li>
-                        <li data-i18n="tool.num-to-chinese.problem3">
-                            支持整数、小数和负数。小数部分自动识别为角/分（金额模式）或逐位读出（读数模式）。精度支持到分（两位小数）——满足绝大多数财务场景。纯前端计算，不上传任何数据。
-                        </li>
+                        <li data-i18n="tool.num-to-chinese.problem1">合同、支票和财务单据常使用中文大写金额，以降低数字被涂改的风险。本页提供“阿拉伯 → 中文”和“中文 → 阿拉伯”两个方向；中文结果使用财务大写和“圆、角、分、整”，没有独立的小写金额或逐位读数模式。</li>
+                        <li data-i18n="tool.num-to-chinese.problem2">中文输入既可接受壹贰叁等财务大写，也可接受一二三和零/〇，并解析拾、佰、仟、万、亿、万亿等单位。数字转中文则统一输出财务大写，不提供“日常读数”和“财务大写”三种结果并排对比。</li>
+                        <li data-i18n="tool.num-to-chinese.problem3">支持整数、小数和负数。数字转中文时小数最多两位，超过会提示错误而不是四舍五入；整数最多 16 位。中文转数字使用 BigInt 处理整数部分，并保留至少一位小数。</li>
                     </ul>
-                    <h4 data-i18n="tool.num-to-chinese.formatTitle">三种转换模式</h4>
+                    <h4 data-i18n="tool.num-to-chinese.formatTitle">两个转换方向</h4>
                     <ul>
-                        <li data-i18n="tool.num-to-chinese.formatNumber"><strong>数字：</strong>支持该格式的完整处理功能。</li>
-                        <li data-i18n="tool.num-to-chinese.formatChinese"><strong>中文：</strong>支持该格式的完整处理功能。</li>
+                        <li data-i18n="tool.num-to-chinese.formatNumber"><strong>阿拉伯 → 中文：</strong>接受普通十进制数字、可选负号和最多两位小数，输出财务大写金额。</li>
+                        <li data-i18n="tool.num-to-chinese.formatChinese"><strong>中文 → 阿拉伯：</strong>解析财务或普通中文数字及金额单位，输出十进制字符串；无小数时也会补 .0。</li>
                     </ul>
                     <h4 data-i18n="tool.num-to-chinese.featuresTitle">转换规则详解</h4>
                     <ul>
-                        <li data-i18n="tool.num-to-chinese.featureOnline"><strong>零的处理：</strong>连续零只读一个"零"——如
-                            10001 → "壹万零壹元整"（不是"壹万零零零壹元整"）。每级末尾的零不读——如 12000 → "壹万贰仟元整"。</li>
-                        <li data-i18n="tool.num-to-chinese.featurePreview">
-                            <strong>角的处理：</strong>有角无分时，末尾不加"整"——如 1.50 → "壹元伍角"。无角无分时，末尾加"整"——如 1.00 →
-                            "壹元整"。有角有分也不加"整"——如 1.56 → "壹元伍角陆分"。
-                        </li>
-                        <li data-i18n="tool.num-to-chinese.featureExport">
-                            <strong>负数支持：</strong>负数在前面添加"负"或"负"字——如 -100 → "负壹佰元整"。适合表示退款、亏损等场景。
-                        </li>
-                        <li data-i18n="tool.num-to-chinese.featureSecurity">
-                            <strong>精度控制：</strong>金额模式最多支持两位小数（角/分）。超过两位小数会四舍五入到分——这是财务系统的标准做法。
-                        </li>
+                        <li data-i18n="tool.num-to-chinese.featureOnline"><strong>零的处理：</strong>算法会在分段转换时记录零位并清理结果末尾的“零”。跨万、亿等单位的复杂零位可能与常规财务写法不同，必须逐位核对，不宜仅凭一个示例推断所有数字。</li>
+                        <li data-i18n="tool.num-to-chinese.featurePreview"><strong>角分与整：</strong>当前输出统一使用“圆”。1.5 输出“壹圆伍角”，1.50 输出“壹圆伍角零分”，1.00 输出“壹圆整”；1.05 会输出“零角伍分”。这些零位写法并非所有票据模板都相同，正式使用前应复核。</li>
+                        <li data-i18n="tool.num-to-chinese.featureExport"><strong>精度控制：</strong>金额入口最多接受两位小数（角/分），超过两位会显示错误，不会自动四舍五入。请先按业务规则处理额外位数。</li>
+                        <li data-i18n="tool.num-to-chinese.featureSecurity"><strong>两种触发方式：</strong>点击“转换”时，超过两位的小数会报错并保留输入；实时输入则可能提示后截断为前两位。两种方式都不是四舍五入。</li>
                     </ul>
                 </div>
             </article>
@@ -600,34 +582,25 @@
                 <div class="info-content">
                     <h4 data-i18n="tool.num-to-chinese.usageNum2CnTitle">阿拉伯数字转中文大写</h4>
                     <ul>
-                        <li data-i18n="tool.num-to-chinese.usageInputNumber">
-                            <strong>输入数字：</strong>在输入框中输入阿拉伯数字（支持整数和小数）。
-                        </li>
-                        <li data-i18n="tool.num-to-chinese.usageDecimalSupport">
-                            <strong>小数支持：</strong>最多支持两位小数，自动转换为"角""分"。
-                        </li>
+                        <li data-i18n="tool.num-to-chinese.usageInputNumber"><strong>输入数字：</strong>使用普通十进制文本，如 123、-100.5 或 112.55；不接受千分位、货币符号、科学计数法和分数。</li>
+                        <li data-i18n="tool.num-to-chinese.usageDecimalSupport"><strong>小数支持：</strong>最多两位，分别对应角、分。点击“转换”时超额会报错；输入事件也可能提示并直接截断为前两位，因此不要把它当作四舍五入。</li>
                         <li data-i18n="tool.num-to-chinese.usageNegativeSupport">
                             <strong>负数支持：</strong>输入负数会转换为"负"开头的大写中文。
                         </li>
                         <li data-i18n="tool.num-to-chinese.usageResult"><strong>转换结果：</strong>自动生成金额格式的中文大写数字。
                         </li>
-                        <li data-i18n="tool.num-to-chinese.usageExample1"><strong>示例：</strong>112.55 →
-                            壹佰壹拾贰圆伍角伍分</li>
+                        <li data-i18n="tool.num-to-chinese.usageExample1"><strong>示例：</strong>112.55 → 壹佰壹拾贰圆伍角伍分</li>
                     </ul>
                     <h4 data-i18n="tool.num-to-chinese.usageCn2NumTitle">中文大写转阿拉伯数字</h4>
                     <ul>
-                        <li data-i18n="tool.num-to-chinese.usageInputChinese">
-                            <strong>输入中文：</strong>在输入框中输入中文大写数字。
-                        </li>
+                        <li data-i18n="tool.num-to-chinese.usageInputChinese"><strong>输入中文：</strong>可输入“壹佰壹拾贰圆整”“一百一十二元”等财务或普通中文表达；复杂、不规范的组合可能解析不准确。</li>
                         <li data-i18n="tool.num-to-chinese.usageMeasureWord">
                             <strong>量词支持：</strong>支持"元""圆""点"作为小数点，"角""分"作为小数位。
                         </li>
                         <li data-i18n="tool.num-to-chinese.usageSimplifiedSupport">
                             <strong>简体支持：</strong>同时支持简体数字（一、二、三）和大写数字（壹、贰、叁）。
                         </li>
-                        <li data-i18n="tool.num-to-chinese.usageCnResult">
-                            <strong>转换结果：</strong>自动转换为阿拉伯数字，保留两位小数。
-                        </li>
+                        <li data-i18n="tool.num-to-chinese.usageCnResult"><strong>转换结果：</strong>输出十进制字符串，至少保留一位小数：没有小数时为 .0，有角无分时通常补 0，例如 112.50。并非始终固定两位。</li>
                         <li data-i18n="tool.num-to-chinese.usageExample2"><strong>示例：</strong>壹佰壹拾贰元整 → 112.0
                         </li>
                     </ul>
@@ -636,7 +609,7 @@
                         <li data-i18n="tool.num-to-chinese.ruleInteger"><strong>整数部分：</strong>按位转换，添加"圆"字。</li>
                         <li data-i18n="tool.num-to-chinese.ruleDecimal"><strong>小数部分：</strong>第一位为"角"，第二位为"分"。
                         </li>
-                        <li data-i18n="tool.num-to-chinese.ruleNoDecimal"><strong>无小数：</strong>添加"整"字。</li>
+                        <li data-i18n="tool.num-to-chinese.ruleNoDecimal"><strong>整字：</strong>没有小数，或小数部分全为零时，数字转中文会在“圆”后添加“整”。</li>
                         <li data-i18n="tool.num-to-chinese.ruleUnit"><strong>单位换算：</strong>万=10⁴，亿=10⁸，万亿=10¹²。
                         </li>
                     </ul>
@@ -679,34 +652,98 @@
                     </ul>
                     <h4 data-i18n="tool.num-to-chinese.notesInputTitle">输入限制</h4>
                     <ul>
-                        <li data-i18n="tool.num-to-chinese.noteInput1">阿拉伯数字转中文：最大支持到万亿位。</li>
-                        <li data-i18n="tool.num-to-chinese.noteInput2">小数位最多两位，超过会自动截断。</li>
+                        <li data-i18n="tool.num-to-chinese.noteInput1">阿拉伯数字转中文时，整数部分最多 16 位，最大约为 9999 万亿；不是任意长度。</li>
+                        <li data-i18n="tool.num-to-chinese.noteInput2">小数最多两位。实时输入超出时会提示并截断多余位；点击“转换”则直接报错并保留原输入。</li>
                         <li data-i18n="tool.num-to-chinese.noteInput3">中文转阿拉伯：支持标准中文大写格式。</li>
                     </ul>
                     <h4 data-i18n="tool.num-to-chinese.notesFormatTitle">转换规则说明</h4>
                     <ul>
-                        <li data-i18n="tool.num-to-chinese.noteFormat1"><strong>"两"vs"二"：</strong>中文读数中，200
-                            读作"两百"（口语）或"二百"（书面）。本工具统一使用"二"——更正式的书面表达。</li>
+                        <li data-i18n="tool.num-to-chinese.noteFormat1"><strong>数字字形：</strong>数字转中文使用“零壹贰叁肆伍陆柒捌玖”和“圆”，不是日常小写的“一二三四”；中文转数字可同时识别这两套字形。</li>
                         <li data-i18n="tool.num-to-chinese.noteFormat2">
                             <strong>万亿进位：</strong>中文数字以"万"为进位单位（万、亿、万亿），不同于英文的千进位（thousand, million,
                             billion）。工具正确处理中文进位规则。
                         </li>
-                        <li data-i18n="tool.num-to-chinese.noteFormat3"><strong>小数读法：</strong>小数点后的数字逐位读出——如
-                            3.14 → "三点一四"（读数模式）或"叁元壹角肆分"（金额模式）。</li>
-                        <li data-i18n="tool.num-to-chinese.noteFormat4">
-                            <strong>精度限制：</strong>金额模式最多两位小数（角/分）。超过两位会四舍五入。
-                        </li>
+                        <li data-i18n="tool.num-to-chinese.noteFormat3"><strong>没有独立读数模式：</strong>本页不会把 3.14 单独转成“三点一四”的逐位读数；数字入口按金额规则输出“叁圆壹角肆分”。</li>
+                        <li data-i18n="tool.num-to-chinese.noteFormat4"><strong>精度限制：</strong>数字转中文最多两位小数（角/分）；超额时点击转换会报错，实时输入可能截断，不会自动四舍五入。</li>
                     </ul>
                     <h4 data-i18n="tool.num-to-chinese.notesFaqTitle">常见问题</h4>
                     <ul>
-                        <li data-i18n="tool.num-to-chinese.noteFaq1"><strong>Q: 能转换负数吗？</strong>A:
-                            可以。负数在前面添加"负"字——如 -100 → "负壹佰元整"。</li>
-                        <li data-i18n="tool.num-to-chinese.noteFaq2"><strong>Q: 能转换分数吗？</strong>A: 不支持直接输入分数（如
-                            1/2）。请将分数转为小数后输入（如 0.5）。</li>
-                        <li data-i18n="tool.num-to-chinese.noteFaq3"><strong>Q: 转换结果用于正式场合准确吗？</strong>A:
-                            工具的转换规则遵循中国人民银行和国家标准——大写金额格式可直接用于财务票据。</li>
+                        <li data-i18n="tool.num-to-chinese.noteFaq1"><strong>Q: 能转换负数吗？</strong>A: 可以。负数在中文结果前加“负”，如 -100 → “负壹佰圆整”；中文输入也识别开头的“负”。</li>
+                        <li data-i18n="tool.num-to-chinese.noteFaq2"><strong>Q: 能转换分数吗？</strong>A: 不能直接输入 1/2。请先转为最多两位小数的普通十进制数，例如 0.5；超过两位时需先按业务规则舍入。</li>
+                        <li data-i18n="tool.num-to-chinese.noteFaq3"><strong>Q: 转换结果用于正式场合准确吗？</strong>A: 工具按内置规则生成参考文本，但不替代财务复核。正式合同、支票和票据还需核对金额、零、单位、负数及银行/收票方的格式要求。</li>
                         <li data-i18n="tool.num-to-chinese.noteFaq4"><strong>负数问题：</strong>负数会正确转换为"负"开头。</li>
                     </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.num-to-chinese.guide.scenarioTitle">适用场景：阿拉伯金额与中文大写金额双向转换</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="tool.num-to-chinese.guide.scenarioIntro">本页有两个标签：数字转中文和中文转数字。数字入口接受负数、整数和最多两位小数，整数部分最多 16 位；中文入口支持大写/小写数字、元/圆/点以及角分。结果用于书写参考，正式票据仍需按银行或财务规范复核。</p>
+                    <h4 data-i18n="tool.num-to-chinese.guide.tableTitle">输入限制与转换规则</h4>
+                    <table class="info-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="tool.num-to-chinese.guide.thScene">项目</th>
+                                <th data-i18n="tool.num-to-chinese.guide.thEffect">实际行为</th>
+                                <th data-i18n="tool.num-to-chinese.guide.thTip">注意事项</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                    <tr>
+                        <td data-i18n="tool.num-to-chinese.guide.row1Scene">数字范围</td>
+                        <td data-i18n="tool.num-to-chinese.guide.row1Effect">整数部分最多 16 位；允许负号；不支持千分位、科学计数法、分数和中文数字混输</td>
+                        <td data-i18n="tool.num-to-chinese.guide.row1Tip">16 位已覆盖到万亿级单位；超过限制会提示错误，而不是自动截断</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="tool.num-to-chinese.guide.row2Scene">小数规则</td>
+                        <td data-i18n="tool.num-to-chinese.guide.row2Effect">转换按钮要求最多两位，超过直接报错；输入事件会提示并截断为前两位，不会四舍五入</td>
+                        <td data-i18n="tool.num-to-chinese.guide.row2Tip">1.5 转为壹圆伍角；1.00 显示整；1.05 会生成“零角伍分”，正式票据前应核对</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="tool.num-to-chinese.guide.row3Scene">中文转数字</td>
+                        <td data-i18n="tool.num-to-chinese.guide.row3Effect">支持零/〇、壹到玖及一到九，拾/佰/仟、万/亿/万亿</td>
+                        <td data-i18n="tool.num-to-chinese.guide.row3Tip">使用 BigInt 解析整数，结果至少保留一位小数，例如 112.0；复杂混合表达仍应人工复核</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="tool.num-to-chinese.guide.row4Scene">金额单位</td>
+                        <td data-i18n="tool.num-to-chinese.guide.row4Effect">数字转中文使用“圆、角、分、整”；中文输入中的元/圆/点都映射为小数点</td>
+                        <td data-i18n="tool.num-to-chinese.guide.row4Tip">“点”在金额语义中也会被当作小数点；并不是独立的日常读数模式</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="tool.num-to-chinese.guide.row5Scene">复制与隐私</td>
+                        <td data-i18n="tool.num-to-chinese.guide.row5Effect">两个结果均可复制；所有计算在本地完成</td>
+                        <td data-i18n="tool.num-to-chinese.guide.row5Tip">复制使用 Clipboard API；财务数据不会上传，但公共设备上仍应及时清空</td>
+                    </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="tool.num-to-chinese.guide.tipsTitle">用于合同和票据前的检查</h4>
+                    <ul>
+                        <li data-i18n="tool.num-to-chinese.guide.tip1"><strong>输入纯数字：</strong>不要输入 12,000、￥100 或 1e5；先去掉货币符号和千分位，再转换。手动输入超过两位小数时，页面可能先提示并截断，应以最终输入框和结果为准。</li>
+                        <li data-i18n="tool.num-to-chinese.guide.tip2"><strong>核对零和单位：</strong>重点检查万、亿、万亿附近的零，以及连续零、末尾零和负数；不同财务模板对“元/圆”“整/正”的要求可能不同。</li>
+                        <li data-i18n="tool.num-to-chinese.guide.tip3"><strong>大写回转验证：</strong>转换后可切到“中文转数字”粘贴结果，核对数值是否与原金额一致；这不能替代人工审核和票据规范。</li>
+                    </ul>
+                    <h4 data-i18n="tool.num-to-chinese.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="tool.num-to-chinese.guide.mistake1"><strong>以为超过两位小数会自动四舍五入：</strong>不会。点击转换会拒绝，实时输入则可能截断为前两位；请先按业务规则处理舍入并保留财务依据。</li>
+                        <li data-i18n="tool.num-to-chinese.guide.mistake2"><strong>以为支持任意长度和科学计数法：</strong>整数最多 16 位，且正则只接受普通十进制文本；超长或指数形式需先换算。</li>
+                        <li data-i18n="tool.num-to-chinese.guide.mistake3"><strong>把转换结果直接当作合规凭证：</strong>工具不校验真实金额、票据日期、账号或银行版式，也不对法律和财务结果作保证。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.num-to-chinese.guide.relatedTitle">相关工具与教程</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="tool.num-to-chinese.guide.relatedIntro">处理合同文本、生成随机标识或统计数据时：</p>
+                    <ul class="related-tools">
+                        <li><a href="/tool/text-transform/" data-i18n="tool.num-to-chinese.guide.rel1">文本大小写转换</a></li>
+                        <li><a href="/encrypted/pwd/" data-i18n="tool.num-to-chinese.guide.rel2">随机密码生成</a></li>
+                        <li><a href="/tool/stats/" data-i18n="tool.num-to-chinese.guide.rel3">数据统计</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="tool.num-to-chinese.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
                 </div>
             </article>
         </div>
@@ -1094,7 +1131,7 @@
         convertNumber();
     </script>
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
 </body>
 

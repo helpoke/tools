@@ -11,9 +11,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -44,7 +44,7 @@
     <link rel="alternate" hreflang="x-default" href="https://helpoke.com/tool/anonymize/">
 
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <link rel="stylesheet" href="style.css?v=1b3c8a31bd">
     <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=ce6f72d6b4">
@@ -171,8 +171,7 @@
                     <ul>
                         <li data-i18n="tool.anonymize.intro.problem1">
                             截图里的手机号、日志中的身份证号、要发到群里的客户名单、贴到提问区的报错信息——直接转发极易泄露隐私。本工具自动识别常见敏感字段并一键打码，脱敏后再分享。</li>
-                        <li data-i18n="tool.anonymize.intro.problem2">
-                            支持掩码、哈希、泛化三种脱敏策略：想给人看清"打码了"用掩码；要保持同一号码脱敏后仍一致可关联，用哈希；只想保留大致范围（如 IP 网段），用泛化。</li>
+                        <li data-i18n="tool.anonymize.intro.problem2">支持掩码、哈希、泛化三种策略：掩码用于提示已隐藏；哈希让相同原值得到相同的 8 位 FNV-1a 替身；泛化保留部分前缀或 IP 网段。三者都不是不可逆匿名化的保证。</li>
                         <li data-i18n="tool.anonymize.intro.problem3">识别、替换全部在浏览器本地完成，敏感原文不会上传到任何服务器，可用 F12 的 Network
                             面板验证。</li>
                     </ul>
@@ -210,8 +209,7 @@
                     <ul>
                         <li data-i18n="tool.anonymize.notes.note1">
                             识别基于正则模式，纯数字串可能被银行卡/手机号规则同时命中；处理后请务必人工抽查关键结果，重要合规场景请以专业脱敏系统为准。</li>
-                        <li data-i18n="tool.anonymize.notes.note2">
-                            哈希方式为可逆性较低的短摘要（非密码学加盐），用于保持"同值同码"的关联性；如需不可追溯请使用掩码或配合密钥。</li>
+                        <li data-i18n="tool.anonymize.notes.note2">哈希使用无盐、非加密的 FNV-1a 32 位算法并输出 8 位 Hex，相同值同码且可能碰撞；手机号等低空间原值可被字典反查。它只适合临时关联，不应视为匿名化或安全密钥哈希。</li>
                         <li data-i18n="tool.anonymize.notes.note3">本工具面向中国大陆常见格式（手机号 1[3-9] 开头、18
                             位身份证等）；其他地区的号码格式可能不被识别。</li>
                     </ul>
@@ -227,13 +225,78 @@
                         <li data-i18n="tool.anonymize.scenarios.s1">报障贴文：把报错日志里的用户手机号、身份证、IP 一键打码后再发到技术社区求助，不泄露他人隐私。
                         </li>
                         <li data-i18n="tool.anonymize.scenarios.s2">名单分享：客户/员工表格导出后需要跨部门流转，先脱敏身份证与银行卡，保留可读姓名与城市。</li>
-                        <li data-i18n="tool.anonymize.scenarios.s3">演示数据：把生产数据脱敏成"看起来真实但不含真实隐私"的样例，用于培训、演示或测试环境。</li>
-                        <li data-i18n="tool.anonymize.scenarios.s4">日志分析：用哈希方式把用户 ID 转成稳定的替身码，既能做去重与关联统计，又不暴露真实身份。</li>
-                        <li data-i18n="tool.anonymize.scenarios.s5">合规自查：截图或文档发布前快速扫一遍，把残留的邮箱、卡号等 PII 打码，降低违规风险。</li>
+                        <li data-i18n="tool.anonymize.scenarios.s3">演示数据：可降低样例中若干直接标识符的可见度，但姓名、地址、日期、自由文本和组合字段仍可能暴露信息；用于培训或测试前应另行构造并审查数据。</li>
+                        <li data-i18n="tool.anonymize.scenarios.s4">日志关联：只有命中所选规则的值才会被替换。哈希可让相同手机号、邮箱或 IP 得到稳定替身，便于统计；任意用户 ID、设备 ID 或订单号需要其他规则或专门工具处理。</li>
+                        <li data-i18n="tool.anonymize.scenarios.s5">发布前自查：可作为发现常见残留 PII 的辅助步骤，但不能保证识别完整或满足合规要求；发布前仍需人工检查并按适用规则评估。</li>
                     </ul>
                 </div>
             </article>
-        </div>
+                    <article class="info-details">
+                <header><h3 data-i18n="tool.anonymize.guide.scenarioTitle">适用场景：分享前处理常见文本标识符</h3></header>
+                <div class="info-content">
+                    <p data-i18n="tool.anonymize.guide.scenarioIntro">本工具对原始文本执行正则替换，可处理粘贴内容、CSV/TSV/TXT/LOG，或读取 XLSX 的第一个工作表。它不理解业务字段含义，也不验证身份证、银行卡或 IP 是否真实有效；输出是替换后的文本，不是保留原格式的 Excel。</p>
+                    <h4 data-i18n="tool.anonymize.guide.tableTitle">识别规则与处理方式</h4>
+                    <table class="info-table">
+                        <thead><tr>
+                            <th data-i18n="tool.anonymize.guide.thScene">项目</th>
+                            <th data-i18n="tool.anonymize.guide.thEffect">实际行为</th>
+                            <th data-i18n="tool.anonymize.guide.thTip">注意事项</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr>
+                            <td data-i18n="tool.anonymize.guide.row1Scene">六类规则</td>
+                            <td data-i18n="tool.anonymize.guide.row1Effect">手机号、座机、18/15 位身份证、16–19 位数字卡号、邮箱、IPv4，可分别启用</td>
+                            <td data-i18n="tool.anonymize.guide.row1Tip">按身份证、卡号、手机、座机、IP、邮箱顺序执行；重叠数字可能先被较长规则吞掉</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.anonymize.guide.row2Scene">掩码参数</td>
+                            <td data-i18n="tool.anonymize.guide.row2Effect">首尾保留值被限制为 0–4；过短字符串全部遮盖，掩码字符取输入的第一个字符</td>
+                            <td data-i18n="tool.anonymize.guide.row2Tip">邮箱固定保留首字符和域名；IPv4 保留前两段，后两段替换，不套用首尾保留位数</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.anonymize.guide.row3Scene">哈希替身</td>
+                            <td data-i18n="tool.anonymize.guide.row3Effect">原值转小写后计算 FNV-1a 32 位，输出 # 加 8 位 Hex</td>
+                            <td data-i18n="tool.anonymize.guide.row3Tip">无盐、可碰撞、可字典反查；不是 SHA-256，也不适合保存密码</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.anonymize.guide.row4Scene">泛化保留</td>
+                            <td data-i18n="tool.anonymize.guide.row4Effect">数字类约保留前三分之一前缀；IP 保留前两段并写 *.*；邮箱保留首字符和域名</td>
+                            <td data-i18n="tool.anonymize.guide.row4Tip">保留前缀和域名仍可能可识别，需结合数据上下文评估</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.anonymize.guide.row5Scene">文件与下载</td>
+                            <td data-i18n="tool.anonymize.guide.row5Effect">XLSX 仅解析首个工作表并转成逗号 CSV 文本；下载统一为 anonymized-时间戳.txt</td>
+                            <td data-i18n="tool.anonymize.guide.row5Tip">不保留多工作表、公式、样式或原始文件名；没有批量文件队列和大小上限设置</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="tool.anonymize.guide.tipsTitle">降低泄露风险的建议</h4>
+                    <ul>
+                        <li data-i18n="tool.anonymize.guide.tip1">先备份原文件，再在脱敏结果中搜索姓名、订单号、地址、日期和自由文本；本工具不会识别所有直接或准标识符。</li>
+                        <li data-i18n="tool.anonymize.guide.tip2">用于关联分析时，明确哈希范围和碰撞风险；不要把无盐短哈希当成匿名 ID，也不要公开原值与替身的对照表。</li>
+                        <li data-i18n="tool.anonymize.guide.tip3">对外分享前检查行列结构是否仍正确，尤其是 Excel 转换、引号字段、日志中的重叠数字和未被勾选的规则。</li>
+                    </ul>
+                    <h4 data-i18n="tool.anonymize.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="tool.anonymize.guide.mistake1">以为通过正则匹配就代表号码真实：身份证不校验日期和校验位，银行卡不做 Luhn 验证，IPv4 也不检查每段是否不超过 255。</li>
+                        <li data-i18n="tool.anonymize.guide.mistake2">以为删除手机号和姓名就已匿名：具体城市、时间、金额、设备 ID、罕见诊断或多行日志组合仍可能重新识别个人。</li>
+                        <li data-i18n="tool.anonymize.guide.mistake3">以为下载的是脱敏后的 XLSX：实际得到 TXT 文本，且其他工作表与格式不会保留；需要表格文件时应另行导入并核对。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header><h3 data-i18n="tool.anonymize.guide.relatedTitle">相关工具</h3></header>
+                <div class="info-content">
+                    <p data-i18n="tool.anonymize.guide.relatedIntro">需要整理表格、按字段汇总或批量转换文本时：</p>
+                    <ul class="related-tools">
+                        <li><a href="/tool/csv/" data-i18n="tool.anonymize.guide.rel1">CSV 数据转换</a></li>
+                        <li><a href="/tool/csv-group/" data-i18n="tool.anonymize.guide.rel2">CSV 分组聚合</a></li>
+                        <li><a href="/tool/text-transform/" data-i18n="tool.anonymize.guide.rel3">文本处理工具</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="tool.anonymize.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
+</div>
 
         <!-- Footer component container -->
         <div id="footer-container">
@@ -254,7 +317,7 @@
     </main>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="/common/lib/jszip.min.js?v=f12f367798" defer></script>
     <script src="script.js?v=43f129d4d5" defer></script>

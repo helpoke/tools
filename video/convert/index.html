@@ -10,9 +10,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -44,7 +44,7 @@
 
     <link rel="stylesheet" href="styles.css?v=416b4d75a3">
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=ce6f72d6b4">
     <script src="/common/js/i18n/i18n.js?v=b42b7d305f" defer></script>
@@ -423,6 +423,84 @@
                     </ul>
                 </div>
             </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="video.convert.guide.scenarioTitle">输出格式怎么选：兼容性、体积与场景对照</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="video.convert.guide.scenarioIntro">同一个视频转成不同格式，兼容性和体积差别很大。本工具支持 MP4、WebM（VP8/VP9）、TS、MOV、AVI、MKV、WMV 等输出。下面按常见用途给出选择建议；不确定时，MP4 永远是最稳妥的默认选项。</p>
+                    <h4 data-i18n="video.convert.guide.tableTitle">输出格式速查</h4>
+                    <table class="info-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="video.convert.guide.thFormat">输出格式</th>
+                                <th data-i18n="video.convert.guide.thUse">适用场景</th>
+                                <th data-i18n="video.convert.guide.thTip">说明</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td data-i18n="video.convert.guide.rowMp4">MP4（H.264 + AAC）</td>
+                                <td data-i18n="video.convert.guide.rowMp4Use">跨平台分享、发给任何人</td>
+                                <td data-i18n="video.convert.guide.rowMp4Tip">兼容性最好，浏览器、手机、电视、剪辑软件几乎都支持</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="video.convert.guide.rowWebmVp9">WebM（VP9）</td>
+                                <td data-i18n="video.convert.guide.rowWebmVp9Use">网页嵌入、现代浏览器</td>
+                                <td data-i18n="video.convert.guide.rowWebmVp9Tip">同画质下体积更小，但 Safari（尤其 iOS）支持有限</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="video.convert.guide.rowWebmVp8">WebM（VP8）</td>
+                                <td data-i18n="video.convert.guide.rowWebmVp8Use">需要 WebM 且兼容旧浏览器</td>
+                                <td data-i18n="video.convert.guide.rowWebmVp8Tip">兼容性略好于 VP9，压缩效率稍低</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="video.convert.guide.rowTs">TS（MPEG-TS）</td>
+                                <td data-i18n="video.convert.guide.rowTsUse">HLS 直播流、流媒体后端</td>
+                                <td data-i18n="video.convert.guide.rowTsTip">普通分享几乎用不到；不确定是否需要时，通常不需要</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="video.convert.guide.rowMov">MOV / MKV</td>
+                                <td data-i18n="video.convert.guide.rowMovUse">剪辑归档、特定生态</td>
+                                <td data-i18n="video.convert.guide.rowMovTip">MOV 偏 Apple 生态；MKV 容器容错强，适合多轨素材整理</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="video.convert.guide.rowWmv">WMV / AVI</td>
+                                <td data-i18n="video.convert.guide.rowWmvUse">旧系统、老设备对接</td>
+                                <td data-i18n="video.convert.guide.rowWmvTip">仅在与旧版 Windows 软件或老设备交换文件时需要</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="video.convert.guide.tipsTitle">参数搭配的实用建议</h4>
+                    <ul>
+                        <li data-i18n="video.convert.guide.tip1"><strong>先定格式再调参数：</strong>不确定时选 MP4；确定用于网页且在意体积，再考虑 WebM VP9。</li>
+                        <li data-i18n="video.convert.guide.tip2"><strong>降分辨率往往比降码率更有效：</strong>把 1080p 降到 720p，像素总量减少一半以上，体积通常明显下降。</li>
+                        <li data-i18n="video.convert.guide.tip3"><strong>码率不是越高越好：</strong>输出码率超过原始码率只会让文件变大，并不会恢复已丢失的画质。</li>
+                        <li data-i18n="video.convert.guide.tip4"><strong>不需要声音就取消保留音频：</strong>纯画面素材关闭音频可进一步减小体积。</li>
+                    </ul>
+                    <h4 data-i18n="video.convert.guide.mistakeTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="video.convert.guide.mistake1"><strong>把格式转换当成压缩：</strong>同分辨率、同码率下单纯换容器，体积可能变化不大；要减小体积需同时调整码率或分辨率。</li>
+                        <li data-i18n="video.convert.guide.mistake2"><strong>对同一文件反复转码：</strong>每次有损转码都会累积画质损失，尽量从原始文件一次转到位。</li>
+                        <li data-i18n="video.convert.guide.mistake3"><strong>忽略引擎首次加载：</strong>部分格式需要浏览器端 FFmpeg 引擎，首次转换会有额外等待，属于正常现象。</li>
+                        <li data-i18n="video.convert.guide.mistake4"><strong>期待批量和暂停：</strong>当前版本一次只处理一个视频，且转换过程中不支持暂停。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="video.convert.guide.relatedTitle">相关工具与教程</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="video.convert.guide.relatedIntro">视频处理完之后，可能还需要压缩、裁剪或截取封面。以下工具可以配合使用：</p>
+                    <ul class="related-tools">
+                        <li><a href="/video/compress/">视频压缩工具：在保持观感的前提下减小体积</a></li>
+                        <li><a href="/video/cropping/">视频裁剪工具：截取时间段或裁切画面</a></li>
+                        <li><a href="/video/thumbnail/">视频封面截取：从视频中取一帧做封面</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="video.convert.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-06。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
         </div>
 
 
@@ -445,7 +523,7 @@
     </main>
 
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="script.js?v=5080057cd3" defer></script>

@@ -3,16 +3,16 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="description" content="随机密码在线生成工具, 高强度密码生成器, 支持自定义长度大小写数字特殊字符组合, 安全密码批量生成, 免费密码工具。本地处理保护隐私。">
+    <meta name="description" content="随机密码在线生成工具，支持 6~20 位长度、1~20 个数量、大小写字母/数字/符号及最少符号数设置。当前使用 Math.random()，适合测试数据或低风险临时口令。">
     <meta name="keywords" content="随机密码生成, 密码生成器, 高强度密码, 在线密码工具, 安全密码生成, 免费密码生成器, 批量生成密码, 自定义密码规则">
     <meta name="author" content="余一叶知秋尽">
     <link rel="icon" href="/common/img/helpoke.webp" type="image/x-icon">
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -27,7 +27,7 @@
     <meta name="robots" content="index, follow">
     <title>随机密码生成工具 - Helpoke 助点站</title>
     <meta property="og:title" content="随机密码生成工具 - Helpoke 助点站">
-    <meta property="og:description" content="随机密码在线生成工具, 高强度密码生成器, 支持自定义长度大小写数字特殊字符组合, 安全密码批量生成, 免费密码工具">
+    <meta property="og:description" content="随机密码在线生成工具，支持 6~20 位长度、1~20 个数量、大小写字母/数字/符号及最少符号数设置。当前使用 Math.random()，适合测试数据或低风险临时口令。">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://helpoke.com/encrypted/pwd/">
     <meta property="og:site_name" content="Helpoke">
@@ -36,7 +36,7 @@
     <meta property="og:image" content="https://helpoke.com/common/img/helpoke.webp">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="随机密码生成工具 - Helpoke 助点站">
-    <meta name="twitter:description" content="随机密码在线生成工具, 高强度密码生成器, 支持自定义长度大小写数字特殊字符组合, 安全密码批量生成, 免费密码工具">
+    <meta name="twitter:description" content="随机密码在线生成工具，支持 6~20 位长度、1~20 个数量、大小写字母/数字/符号及最少符号数设置。当前使用 Math.random()，适合测试数据或低风险临时口令。">
     <meta name="twitter:image" content="https://helpoke.com/common/img/helpoke.webp">
     <link rel="canonical" href="https://helpoke.com/encrypted/pwd/">
     <link rel="alternate" hreflang="zh" href="https://helpoke.com/encrypted/pwd/">
@@ -47,7 +47,7 @@
     <script src="/common/js/ads.js?v=dfd522d58c" async></script>
     <style>
         @import '/common/css/style.css?v=eba2470d7b';
-        @import '/common/css/utils.css?v=9a85e39f1f';
+        @import '/common/css/utils.css?v=31945d77ee';
         @import '/common/css/i18n.css?v=11aac644e3';
     </style>
     <style>
@@ -606,31 +606,23 @@
                         <li data-i18n="encrypted.pwd.problem1">
                             "123456"、"password"、"qwerty"——这些是全球最常用的密码。黑客的字典攻击首先就尝试这些弱密码。即使是"MyDog2020"这种看似复杂的密码，也很容易被基于规则的
                             cracking 工具破解——因为人类创造的"随机"密码往往遵循可预测的模式。</li>
-                        <li data-i18n="encrypted.pwd.problem2">真正的安全密码需要满足三个条件：足够长（至少 12
-                            字符）、足够随机（使用密码学安全随机数生成器）、足够复杂（包含大小写、数字、符号）。人脑无法同时满足这三个条件——但计算机可以。</li>
-                        <li data-i18n="encrypted.pwd.problem3">本工具使用 crypto.getRandomValues()（浏览器原生密码学安全随机数
-                            API）生成密码——每次生成都是真正不可预测的随机组合。支持自定义长度、字符集、最小符号数等参数——满足不同网站的密码策略要求。</li>
+                        <li data-i18n="encrypted.pwd.problem2">生成范围以当前输入框为准：长度 6~20、数量 1~20。字符类型先按配额分配，再洗牌；最少符号数只在符号开启且符号集非空时生效。</li>
+                        <li data-i18n="encrypted.pwd.problem3">当前实现使用 Math.random() 选字符和洗牌，并非 crypto.getRandomValues()。因此本页适合测试数据或低风险临时口令，不应把结果视为密码学安全的重要账户密码。</li>
                     </ul>
                     <h4 data-i18n="encrypted.pwd.formatTitle">密码格式与强度</h4>
                     <ul>
-                        <li data-i18n="encrypted.pwd.formatRandomPwd">
-                            <strong>随机密码：</strong>由密码学安全随机数生成——每个字符的选择独立且不可预测。12 位包含大小写+数字+符号的密码有 128⁶⁴
-                            种组合——暴力破解需要数十亿年。
-                        </li>
+                        <li data-i18n="encrypted.pwd.formatRandomPwd"><strong>随机字符不等于高安全：</strong>本页使用 Math.random()，且长度最多 20 位。不要引用“128⁶⁴”等错误组合数；实际可能组合取决于长度、字符集和配额规则，随机源也不具备 CSPRNG 保证。</li>
                         <li data-i18n="encrypted.pwd.formatPin"><strong>PIN 码：</strong>纯数字密码——安全性较低（4 位 PIN 只有
                             10000 种组合），但某些系统只支持数字密码。建议至少 6 位。</li>
                     </ul>
                     <h4 data-i18n="encrypted.pwd.featuresTitle">核心功能</h4>
                     <ul>
-                        <li data-i18n="encrypted.pwd.featureOnline"><strong>自定义生成：</strong>设置密码长度（4-128
-                            位）、字符集（大写/小写/数字/符号）、自定义符号集、最小符号数——精确控制密码格式。</li>
+                        <li data-i18n="encrypted.pwd.featureOnline"><strong>自定义生成：</strong>长度 6~20，数量 1~20；可开关大写、小写、数字和符号，自定义符号集，并设置 1~10 的最少符号数。</li>
                         <li data-i18n="encrypted.pwd.featurePreview">
                             <strong>批量生成：</strong>一次生成多个密码——方便为不同账户创建独立密码。
                         </li>
-                        <li data-i18n="encrypted.pwd.featureExport"><strong>强度评估：</strong>实时计算密码熵值（bits of
-                            entropy）——直观显示密码的抗破解能力。</li>
-                        <li data-i18n="encrypted.pwd.featureSecurity"><strong>安全随机：</strong>使用
-                            crypto.getRandomValues() 生成——密码学安全随机数，不可预测、不可重现。</li>
+                        <li data-i18n="encrypted.pwd.featureExport"><strong>强度显示：</strong>根据长度和字符类型数量计算显示分数，并非精确熵值或破解时间预测，也不评估随机源安全性。</li>
+                        <li data-i18n="encrypted.pwd.featureSecurity"><strong>本地生成但随机源有限：</strong>密码在浏览器中生成，不上传服务器；但当前使用 Math.random()，不是密码学安全随机数生成器。重要账户请改用可靠密码管理器。</li>
                     </ul>
                 </div>
             </article>
@@ -642,9 +634,8 @@
                 <div class="info-content">
                     <h4 data-i18n="encrypted.pwd.usageParamsTitle">参数设置</h4>
                     <ul>
-                        <li data-i18n="encrypted.pwd.usageLength"><strong>密码长度：</strong>设置密码位数——建议至少 12
-                            位。重要账户（邮箱、银行）建议 16 位以上。</li>
-                        <li data-i18n="encrypted.pwd.usageCount"><strong>生成数量：</strong>设置一次生成几个密码——方便批量创建。</li>
+                        <li data-i18n="encrypted.pwd.usageLength"><strong>密码长度：</strong>输入范围 6~20 位，默认 16。该上限是当前页面的实际限制；重要账户若需要更长密码，请使用支持更长长度的可靠生成器。</li>
+                        <li data-i18n="encrypted.pwd.usageCount"><strong>生成数量：</strong>一次可生成 1~20 个，默认 5；每个结果可单独复制，也可复制全部。</li>
                         <li data-i18n="encrypted.pwd.usageUpper"><strong>包含大写：</strong>勾选后密码包含
                             A-Z——大多数网站要求包含大写字母。</li>
                         <li data-i18n="encrypted.pwd.usageLower"><strong>包含小写：</strong>勾选后密码包含
@@ -657,9 +648,7 @@
                         <li data-i18n="encrypted.pwd.usageCustomSymbols">
                             <strong>自定义符号：</strong>输入自定义的符号集——某些网站只接受特定符号（如只允许 @#$_）。
                         </li>
-                        <li data-i18n="encrypted.pwd.usageMinSymbols">
-                            <strong>最小符号数：</strong>设置密码中至少包含几个符号——满足某些网站的密码策略（如"至少 2 个特殊字符"）。
-                        </li>
+                        <li data-i18n="encrypted.pwd.usageMinSymbols"><strong>最小符号数：</strong>范围 1~10，默认 4；必须先勾选“包含特殊字符”。该值大于总长度时会报错，提升符号配额可能减少其他字符类型的数量。</li>
                     </ul>
                     <h4 data-i18n="encrypted.pwd.usageGenerateTitle">生成与复制</h4>
                     <ul>
@@ -676,14 +665,10 @@
                     </ul>
                     <h4 data-i18n="encrypted.pwd.usageStrengthTitle">密码强度说明</h4>
                     <ul>
-                        <li data-i18n="encrypted.pwd.strengthWeak"><strong>弱密码：</strong>熵值 < 40 bits——可在数小时内被破解。典型：8
-                                位纯数字或纯小写。</li>
-                        <li data-i18n="encrypted.pwd.strengthMedium"><strong>中等密码：</strong>熵值 40-60
-                            bits——需要数月到数年才能破解。典型：10 位大小写+数字。</li>
-                        <li data-i18n="encrypted.pwd.strengthStrong"><strong>强密码：</strong>熵值 > 60
-                            bits——以当前计算能力几乎不可能破解。典型：12+ 位包含全部字符类型。</li>
-                        <li data-i18n="encrypted.pwd.strengthCalc"><strong>熵值计算：</strong>熵 = 长度 × log₂(字符集大小)。如
-                            12 位大小写+数字+符号 = 12 × log₂(94) ≈ 79 bits。</li>
+                        <li data-i18n="encrypted.pwd.strengthWeak"><strong>低分提示：</strong>强度条低于 20 显示“非常弱”，低于 40 显示“弱”。阈值只是界面评分，不代表具体破解时长；本页最短允许 6 位。</li>
+                        <li data-i18n="encrypted.pwd.strengthMedium"><strong>中等分数：</strong>40~59 显示“中”。分数主要随长度和字符类型数量变化，不能证明密码能抵御字典攻击或随机数预测。</li>
+                        <li data-i18n="encrypted.pwd.strengthStrong"><strong>较高分数：</strong>60~84 显示“强”，85 及以上显示“非常强”。这只是相对显示，不代表“几乎不可能破解”，尤其不能忽视 Math.random() 的限制。</li>
+                        <li data-i18n="encrypted.pwd.strengthCalc"><strong>评分方式：</strong>代码先按 6~20 的长度区间计分，再与字符类型得分取平均；没有计算 length × log₂(charset)，也没有估计在线攻击、哈希泄露或随机源被预测的风险。</li>
                     </ul>
                 </div>
             </article>
@@ -724,13 +709,82 @@
                     </ul>
                     <h4 data-i18n="encrypted.pwd.notesFaqTitle">常见问题</h4>
                     <ul>
-                        <li data-i18n="encrypted.pwd.noteFaq1"><strong>Q: 生成的密码会被记录吗？</strong>A:
-                            不会——所有密码在浏览器中生成，不上传到任何服务器。页面关闭后密码即消失。</li>
-                        <li data-i18n="encrypted.pwd.noteFaq2"><strong>Q: 密码够安全吗？</strong>A: 使用
-                            crypto.getRandomValues() 生成——密码学安全级别。12 位全字符集密码的熵约 79 bits，暴力破解不可行。</li>
+                        <li data-i18n="encrypted.pwd.noteFaq1"><strong>Q: 生成的密码会被记录吗？</strong>A: 生成过程在当前页面执行，没有主动上传或持久化密码的逻辑；但浏览器扩展、共享设备、剪贴板和调试日志仍可能带来暴露风险。</li>
+                        <li data-i18n="encrypted.pwd.noteFaq2"><strong>Q: 生成的密码够安全吗？</strong>A: 当前版本使用 Math.random()，不适合重要账户的高安全需求。即使强度条较高，也只是形式评分；请使用可靠密码管理器生成并保存唯一密码。</li>
                         <li data-i18n="encrypted.pwd.noteFaq3"><strong>Q: 为什么我的密码被拒绝？</strong>A:
                             检查网站的密码策略——可能限制了长度、字符类型或特定符号。调整参数重新生成。</li>
                     </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="encrypted.pwd.guide.scenarioTitle">适用场景：生成 6~20 位测试密码与批量示例</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="encrypted.pwd.guide.scenarioIntro">本页可设置长度、1~20 个数量、四类字符和自定义符号，并为符号设置最少数量。需要特别注意：当前生成代码使用 Math.random() 选择字符和洗牌，并非密码学安全随机源，因此只适合测试数据或低风险临时口令，不建议直接用于邮箱、银行、服务器等重要账户。</p>
+                    <h4 data-i18n="encrypted.pwd.guide.tableTitle">参数、强度显示与安全边界</h4>
+                    <table class="info-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="encrypted.pwd.guide.thScene">项目</th>
+                                <th data-i18n="encrypted.pwd.guide.thEffect">实际行为</th>
+                                <th data-i18n="encrypted.pwd.guide.thTip">注意事项</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td data-i18n="encrypted.pwd.guide.row1Scene">长度与数量</td>
+                            <td data-i18n="encrypted.pwd.guide.row1Effect">长度输入框为 6~20，默认 16；数量为 1~20，默认 5</td>
+                            <td data-i18n="encrypted.pwd.guide.row1Tip">这些是输入校验范围，不支持旧文案中的 4~128 位或任意批量</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="encrypted.pwd.guide.row2Scene">字符类型</td>
+                            <td data-i18n="encrypted.pwd.guide.row2Effect">大写、小写、数字、符号可分别开关；符号可自定义</td>
+                            <td data-i18n="encrypted.pwd.guide.row2Tip">至少保留一种非空字符集；每类会先分配配额，再整体洗牌</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="encrypted.pwd.guide.row3Scene">最少符号数</td>
+                            <td data-i18n="encrypted.pwd.guide.row3Effect">默认 4，输入范围 1~10；符号开启时参与配额调整</td>
+                            <td data-i18n="encrypted.pwd.guide.row3Tip">若大于密码总长度会报错；关闭符号后该值不会强制加入符号</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="encrypted.pwd.guide.row4Scene">强度条</td>
+                            <td data-i18n="encrypted.pwd.guide.row4Effect">根据长度和已选字符类型计算 0~100 的显示分数</td>
+                            <td data-i18n="encrypted.pwd.guide.row4Tip">不是实时熵值估算，也不评估 Math.random() 的可预测性或具体网站规则</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="encrypted.pwd.guide.row5Scene">复制与隐私</td>
+                            <td data-i18n="encrypted.pwd.guide.row5Effect">支持单个复制和复制全部；结果仅在当前页面生成</td>
+                            <td data-i18n="encrypted.pwd.guide.row5Tip">剪贴板可能被其他应用读取；公共设备上应及时清空结果</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="encrypted.pwd.guide.tipsTitle">用于重要账户前的建议</h4>
+                    <ul>
+                        <li data-i18n="encrypted.pwd.guide.tip1"><strong>改用可靠密码管理器：</strong>高价值账户应使用操作系统或知名密码管理器内置的密码生成器，并确认其使用 CSPRNG；不要把本页结果当作高安全随机密码。</li>
+                        <li data-i18n="encrypted.pwd.guide.tip2"><strong>长度和字符规则分开看：</strong>本页最长 20 位；若目标系统允许更长口令，可在可靠工具中生成更长的独立密码或口令短语，并按网站限制调整符号。</li>
+                        <li data-i18n="encrypted.pwd.guide.tip3"><strong>不要复用：</strong>每个账户使用不同密码，并启用双重验证。强度条只能提示形式上的复杂度，不能证明密码未泄露或随机源安全。</li>
+                    </ul>
+                    <h4 data-i18n="encrypted.pwd.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="encrypted.pwd.guide.mistake1"><strong>以为使用 crypto.getRandomValues：</strong>当前字符选取与 Fisher–Yates 洗牌均调用 Math.random()；旧介绍中的“密码学安全、不可预测”不适用于本实现。</li>
+                        <li data-i18n="encrypted.pwd.guide.mistake2"><strong>把强度条当作精确熵值：</strong>代码按长度和类型数量计算显示分数，没有使用“长度 × log₂(字符集大小)”，也没有模拟真实破解成本。</li>
+                        <li data-i18n="encrypted.pwd.guide.mistake3"><strong>以为最少符号数一定满足：</strong>只有开启符号且自定义符号集非空时才会分配符号；配额提升后还可能压缩其他字符类型。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="encrypted.pwd.guide.relatedTitle">相关安全工具</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="encrypted.pwd.guide.relatedIntro">需要测试 Token、派生密钥或计算哈希时：</p>
+                    <ul class="related-tools">
+                        <li><a href="/encrypted/token/" data-i18n="encrypted.pwd.guide.rel1">随机 Token 与 JWT</a></li>
+                        <li><a href="/encrypted/pbkdf2/" data-i18n="encrypted.pwd.guide.rel2">PBKDF2 密钥派生</a></li>
+                        <li><a href="/encrypted/sha/" data-i18n="encrypted.pwd.guide.rel3">SHA-256/512 哈希</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="encrypted.pwd.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
                 </div>
             </article>
         </div>
@@ -993,7 +1047,7 @@
         });
     </script>
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
 </body>
 

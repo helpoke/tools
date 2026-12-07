@@ -11,9 +11,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
     script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://*.googlesyndication.com https://*.doubleclick.net https://*.googleadservices.com https://*.adtrafficquality.google https://*.cloudflareinsights.com https://*.google.com; 
@@ -48,7 +48,7 @@
     <script src="/common/js/ads.js?v=dfd522d58c" async></script>
     <style>
         @import '/common/css/style.css?v=eba2470d7b';
-        @import '/common/css/utils.css?v=9a85e39f1f';
+        @import '/common/css/utils.css?v=31945d77ee';
         @import '/common/css/i18n.css?v=11aac644e3';
     </style>
     <link rel="stylesheet" href="style.css?v=14ed60e694">
@@ -265,6 +265,74 @@
                     </ul>
                 </div>
             </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="encrypted.fileHash.guide.scenarioTitle">校验算法怎么选：MD5、SHA-1 与 SHA-256 对照</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="encrypted.fileHash.guide.scenarioIntro">哈希算法分为「够用」和「安全」两类。日常校验文件完整性，MD5/SHA-1 足够；涉及安全或防篡改，应优先 SHA-256 及以上。下表给出常见用途与选择建议。</p>
+                    <h4 data-i18n="encrypted.fileHash.guide.tableTitle">算法与用途速查</h4>
+                    <table class="info-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="encrypted.fileHash.guide.thAlgo">算法</th>
+                                <th data-i18n="encrypted.fileHash.guide.thUse">适用场景</th>
+                                <th data-i18n="encrypted.fileHash.guide.thTip">说明</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td data-i18n="encrypted.fileHash.guide.rowMd5">MD5（128 位）</td>
+                                <td data-i18n="encrypted.fileHash.guide.rowMd5Use">与旧系统/官网下载页提供的 MD5 比对</td>
+                                <td data-i18n="encrypted.fileHash.guide.rowMd5Tip">计算快、兼容广；已被证明可构造碰撞，不适合安全场景</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="encrypted.fileHash.guide.rowSha1">SHA-1（160 位）</td>
+                                <td data-i18n="encrypted.fileHash.guide.rowSha1Use">兼容旧版校验值</td>
+                                <td data-i18n="encrypted.fileHash.guide.rowSha1Tip">同样存在碰撞风险，仅用于与旧数据对齐</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="encrypted.fileHash.guide.rowSha256">SHA-256（256 位）</td>
+                                <td data-i18n="encrypted.fileHash.guide.rowSha256Use">软件下载、备份校验、证据固定</td>
+                                <td data-i18n="encrypted.fileHash.guide.rowSha256Tip">目前最推荐的通用选择，安全性与兼容性平衡</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="encrypted.fileHash.guide.rowSha512">SHA-512 / SHA-384</td>
+                                <td data-i18n="encrypted.fileHash.guide.rowSha512Use">高安全要求、与使用该算法的系统对接</td>
+                                <td data-i18n="encrypted.fileHash.guide.rowSha512Tip">输出更长、计算略慢；日常校验通常没有必要，但完全可用</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="encrypted.fileHash.guide.tipsTitle">校验时的实用做法</h4>
+                    <ul>
+                        <li data-i18n="encrypted.fileHash.guide.tip1"><strong>先确认官方公布的是哪种算法：</strong>官网给的可能是 SHA-256 或 MD5，选错算法会得到完全不同的结果。</li>
+                        <li data-i18n="encrypted.fileHash.guide.tip2"><strong>Hex 与 Base64 只是编码不同：</strong>同一哈希值的两种写法，长度和字符集不同，比对时要选同一种格式。</li>
+                        <li data-i18n="encrypted.fileHash.guide.tip3"><strong>复制时避免多余空格：</strong>哈希值通常不区分大小写，但前后多余的空格或换行会导致比对失败。</li>
+                        <li data-i18n="encrypted.fileHash.guide.tip4"><strong>批量校验更高效：</strong>多个文件可一次选中，计算完成后用「复制全部」或下载结果集中保存。</li>
+                    </ul>
+                    <h4 data-i18n="encrypted.fileHash.guide.mistakeTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="encrypted.fileHash.guide.mistake1"><strong>认为哈希可以「解密」：</strong>哈希是单向摘要，无法还原原文；网上所谓反查只对收录过的弱口令有效。</li>
+                        <li data-i18n="encrypted.fileHash.guide.mistake2"><strong>用 MD5 做安全用途：</strong>MD5/SHA-1 可被构造碰撞，防篡改应使用 SHA-256 或更高。</li>
+                        <li data-i18n="encrypted.fileHash.guide.mistake3"><strong>对文件夹直接计算：</strong>哈希只能处理字节流；文件夹需先打包为 ZIP 等格式再计算。</li>
+                        <li data-i18n="encrypted.fileHash.guide.mistake4"><strong>忽略文件本身的变化：</strong>换行符、重新保存、传输损坏都会改变字节，从而改变哈希，这是预期行为。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="encrypted.fileHash.guide.relatedTitle">相关工具与教程</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="encrypted.fileHash.guide.relatedIntro">校验之外，你可能还需要计算 HMAC、校验 CRC 或比对文本。以下工具可以配合使用：</p>
+                    <ul class="related-tools">
+                        <li><a href="/encrypted/sha/">SHA 哈希计算：单独计算文本或数据的 SHA 值</a></li>
+                        <li><a href="/encrypted/hmac/">HMAC 签名：带密钥的消息认证码</a></li>
+                        <li><a href="/encrypted/crc/">CRC 校验：快速检测传输错误</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="encrypted.fileHash.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-06。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
         </div>
 
 
@@ -286,7 +354,7 @@
     </main>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="script.js?v=7543defefe" defer></script>
 </body>

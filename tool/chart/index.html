@@ -11,9 +11,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -45,7 +45,7 @@
     <link rel="alternate" hreflang="x-default" href="https://helpoke.com/tool/chart/">
 
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <link rel="stylesheet" href="style.css?v=ca14167792">
     <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=ce6f72d6b4">
@@ -100,8 +100,7 @@
             <a href="note.html" class="doc-link"><span data-i18n="common.buttons.viewDoc">查看详细使用文档与 FAQ</span></a>
             <a href="javascript:void(0)" id="back-home-link" title="to home"><span
                     data-i18n="common.buttons.backHome">返回首页</span></a>
-            <p data-i18n="tool.chart.desc">数据转图表工具，支持将 JSON 或 CSV 数据可视化成柱状图、折线图、面积图、饼图、环形图、散点图，支持主题色切换、全屏、下载 PNG 等交互功能
-            </p>
+            <p data-i18n="tool.chart.desc">JSON/CSV 数据转图表工具，支持柱状、条形、折线、面积、饼图、环形、雷达、玫瑰和散点图，提供 5 套配色、全屏预览与 2 倍 PNG 下载。</p>
             <p class="description" data-i18n="common.privacyNote">
                 *（<b><em>所有处理完全在您本地浏览器中完成，本站绝不收集、不存储、不传播、不上传您的任何数据文件</em></b>）</p>
         </section>
@@ -200,12 +199,8 @@
                     <ul>
                         <li data-i18n="tool.chart.intro.problem1">表格里的数字很难一眼看出趋势和占比。本工具把结构化的 JSON 或 CSV
                             数据，一键渲染成直观的图表——柱状图对比大小、折线图看趋势、饼图看占比、散点图看分布。无需安装 Excel、无需连接任何图表服务器，粘贴数据即可出图。</li>
-                        <li data-i18n="tool.chart.intro.problem2">工具内置 6
-                            种常用图表类型（柱状图、折线图、面积图、饼图、环形图、散点图），支持多数据集对比、坐标轴标题、图例、网格线和自适应刻度。渲染基于原生
-                            Canvas 2D 绘制，不依赖任何第三方图表库，加载更快、体积更小。</li>
-                        <li data-i18n="tool.chart.intro.problem3">
-                            所有解析和绘制都在浏览器本地完成——你的经营数据、统计报表不会上传到任何服务器，可用 F12 的 Network 面板验证。生成的图表可一键导出为高清
-                            PNG 图片，直接插入 PPT、Word、网页或邮件。</li>
+                        <li data-i18n="tool.chart.intro.problem2">工具内置 11 种图表：柱状、水平条形、堆叠柱状、折线、面积、堆叠面积、饼图、环形、雷达、玫瑰和散点。支持多数据集、坐标轴标题、图例、网格线和自适应刻度，全部由原生 Canvas 绘制。</li>
+                        <li data-i18n="tool.chart.intro.problem3">所有解析和绘制都在浏览器本地完成，经营数据和统计报表不会上传到图表服务器。点击“下载”可按 2 倍绘制比例导出 PNG，用于 PPT、Word、网页或邮件；它是位图，不是可编辑的 SVG。</li>
                     </ul>
                     <h4 data-i18n="tool.chart.intro.coreTitle">核心功能</h4>
                     <ul>
@@ -229,9 +224,7 @@
                 <div class="info-content">
                     <h4 data-i18n="tool.chart.instructions.dataTitle">数据结构规范</h4>
                     <ul>
-                        <li data-i18n="tool.chart.instructions.data1"><strong>type：</strong>图表类型，可选
-                            <code>bar</code>、<code>line</code>、<code>area</code>、<code>pie</code>、<code>doughnut</code>、<code>scatter</code>（也可点击页面上方按钮切换）。
-                        </li>
+                        <li data-i18n="tool.chart.instructions.data1">type 可选 bar、barh、stack、line、area、stackarea、pie、doughnut、radar、polar、scatter；也可直接点击页面上方的 11 个类型按钮。</li>
                         <li data-i18n="tool.chart.instructions.data2"><strong>title / xTitle / yTitle：</strong>图表标题与
                             X、Y 轴标题，可省略。
                         </li>
@@ -242,10 +235,7 @@
                             <code>name</code>（名称）、<code>color</code>（可选，#RRGGBB）、<code>data</code>（与
                             labels 等长的数值数组）。饼图/环形图通常只有一个系列。
                         </li>
-                        <li data-i18n="tool.chart.instructions.data5"><strong>CSV 兼容：</strong>直接粘贴
-                            <code>名称,系列A,系列B</code> 这样的表格文本，首行会被当作系列名，首列被当作
-                            labels。散点图的 labels 会被视为数值 X 坐标。
-                        </li>
+                        <li data-i18n="tool.chart.instructions.data5">CSV 兼容：首行是表头，第一列作为 labels，其余列作为系列，支持逗号、分号或 Tab；不支持引号内换行和转义双引号。散点图优先把可解析为数字的 labels 当作 X 坐标，否则使用 0、1、2……索引。</li>
                     </ul>
                     <h4 data-i18n="tool.chart.instructions.basicTitle">基本使用方法</h4>
                     <ul>
@@ -254,9 +244,8 @@
                         </li>
                         <li data-i18n="tool.chart.instructions.basic2"><strong>下载模板：</strong>点击"下载模板"获取标准
                             JSON 结构文件，用编辑器打开替换成你的数据。</li>
-                        <li data-i18n="tool.chart.instructions.basic3"><strong>上传数据：</strong>点击"上传"选择本地
-                            .json 或 .csv 文件载入。</li>
-                        <li data-i18n="tool.chart.instructions.basic4"><strong>编辑数据：</strong>在左侧文本框修改数据，右侧图表实时刷新。</li>
+                        <li data-i18n="tool.chart.instructions.basic3">上传数据：点击“上传”选择本地 .json、.csv 或 .txt 文件载入；文件内容只在浏览器本地读取。</li>
+                        <li data-i18n="tool.chart.instructions.basic4">编辑数据：在左侧文本框修改数据，停止输入约 300 毫秒后自动刷新；JSON 格式错误时会提示解析失败。</li>
                     </ul>
                     <h4 data-i18n="tool.chart.instructions.interactionTitle">图表交互功能</h4>
                     <ul>
@@ -286,9 +275,7 @@
                             <code>data</code> 数组长度应与 <code>labels</code> 一致；若某个点缺失数据，可用
                             <code>null</code> 占位，折线图会自动断开，柱状图会跳过该柱。
                         </li>
-                        <li data-i18n="tool.chart.notes.data2">数值需为数字类型（不要带单位或千分位字符串）。若需要显示单位，请写在
-                            <code>yTitle</code> 中，例如 <code>"销售额(万元)"</code>。
-                        </li>
+                        <li data-i18n="tool.chart.notes.data2">标准 JSON 为 { labels, datasets: [{ name, data }] }，也兼容 { labels, data } 和纯数字数组；对象数组不会自动映射字段。数值可用 parseFloat 转换，失败时变为 null；不要带单位或千分位，单位可写在 yTitle 中。</li>
                         <li data-i18n="tool.chart.notes.data3">饼图和环形图用于展示"部分与整体"的占比，建议分类数量控制在
                             8 个以内，过多分类会让扇区难以辨认。
                         </li>
@@ -300,8 +287,7 @@
                         <li data-i18n="tool.chart.notes.troubleshoot2"><strong>图表空白？</strong>确认
                             <code>datasets</code> 至少有一个系列且 <code>data</code> 非空；饼图/环形图不要使用多个系列。
                         </li>
-                        <li data-i18n="tool.chart.notes.troubleshoot3"><strong>下载的 PNG 模糊？</strong>本工具按设备像素比渲染，Retina
-                            屏幕下已较为清晰。如需超高清图用于印刷，建议全屏放大后再截图。</li>
+                        <li data-i18n="tool.chart.notes.troubleshoot3">下载的 PNG 模糊？下载逻辑使用 2 倍绘制比例，而非读取屏幕的 devicePixelRatio。可以扩大预览窗口后再下载；当前没有 SVG 或更高倍率导出选项。</li>
                     </ul>
                     <h4 data-i18n="tool.chart.notes.securityTitle">隐私保护</h4>
                     <ul>
@@ -309,6 +295,77 @@
                             localStorage 持久化数据，关闭标签页后即从内存中清除。</li>
                         <li data-i18n="tool.chart.notes.security2">在公共设备上使用时，建议配合浏览器无痕模式，关闭后不保留任何缓存与记录。</li>
                     </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.chart.guide.scenarioTitle">适用场景：用 JSON 或 CSV 快速绘制可下载的静态图表</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="tool.chart.guide.scenarioIntro">本工具使用原生 Canvas 自绘图表，不依赖 Chart.js 或服务器。支持柱状、水平条形、堆叠柱状、折线、面积、堆叠面积、饼图、环形、雷达、玫瑰和散点共 11 种类型，可多数据集对比并导出 2 倍像素密度的 PNG。</p>
+                    <h4 data-i18n="tool.chart.guide.tableTitle">数据格式与图表行为</h4>
+                    <table class="info-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="tool.chart.guide.thScene">项目</th>
+                                <th data-i18n="tool.chart.guide.thEffect">实际行为</th>
+                                <th data-i18n="tool.chart.guide.thTip">注意事项</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                    <tr>
+                        <td data-i18n="tool.chart.guide.row1Scene">JSON 完整结构</td>
+                        <td data-i18n="tool.chart.guide.row1Effect">包含 labels、datasets；每个数据集有 name、data，可指定 color</td>
+                        <td data-i18n="tool.chart.guide.row1Tip">data 中的非数字或无法 parseFloat 的值会变成 null，形成缺失点，而不是让整图失败</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="tool.chart.guide.row2Scene">JSON 简写</td>
+                        <td data-i18n="tool.chart.guide.row2Effect">支持 { labels, data }，也支持纯数字数组</td>
+                        <td data-i18n="tool.chart.guide.row2Tip">纯数组的标签自动生成为 1、2、3……；对象数组不会自动按字段汇总</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="tool.chart.guide.row3Scene">CSV</td>
+                        <td data-i18n="tool.chart.guide.row3Effect">首行第一格为行标签列名，其余为系列名；支持逗号、分号或 Tab</td>
+                        <td data-i18n="tool.chart.guide.row3Tip">解析器只去除字段首尾的英文双引号，不支持带换行或转义双引号的完整 CSV 引号语法</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="tool.chart.guide.row4Scene">图表切换与主题</td>
+                        <td data-i18n="tool.chart.guide.row4Effect">点击类型按钮立即切换，5 套配色可选；JSON 中 type 可指定初始类型</td>
+                        <td data-i18n="tool.chart.guide.row4Tip">饼图/环形主要使用第一个数据集；散点图按 (索引, 数值) 绘制，并不解析独立的 x/y 点对象</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="tool.chart.guide.row5Scene">导出与上传</td>
+                        <td data-i18n="tool.chart.guide.row5Effect">可上传 .json/.csv/.txt，下载 PNG、JSON 模板，复制输入或全屏预览</td>
+                        <td data-i18n="tool.chart.guide.row5Tip">PNG 按当前预览尺寸至少 400×300 的 CSS 区域以 scale=2 绘制；不是 SVG 或交互式网页</td>
+                    </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="tool.chart.guide.tipsTitle">让图表更准确的建议</h4>
+                    <ul>
+                        <li data-i18n="tool.chart.guide.tip1"><strong>先整理表格：</strong>确保第一列是类别，后续每列是一个数值系列；缺失值留空或使用 null，不要混入“约 100”“1,200元”等无法直接解析的文本。</li>
+                        <li data-i18n="tool.chart.guide.tip2"><strong>按数据关系选图：</strong>比较类别用柱状/条形，看趋势用折线/面积，看构成用堆叠或饼图，多维能力评估用雷达；类别过多时饼图会拥挤。</li>
+                        <li data-i18n="tool.chart.guide.tip3"><strong>下载前检查标题和单位：</strong>可在 JSON 中设置 title、xTitle、yTitle；导出的是当前画面，长标签、小窗口和过多系列可能重叠。</li>
+                    </ul>
+                    <h4 data-i18n="tool.chart.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="tool.chart.guide.mistake1"><strong>以为支持任意 JSON 自动识别字段：</strong>对象数组如 [{month:"1月",sales:100}] 不会自动推断 month/sales，需先整理成 labels 和 datasets。</li>
+                        <li data-i18n="tool.chart.guide.mistake2"><strong>以为 CSV 支持所有标准转义：</strong>当前按分隔符直接切分，不处理引号内换行和转义引号；复杂 CSV 请先用表格软件或 CSV 工具清理。</li>
+                        <li data-i18n="tool.chart.guide.mistake3"><strong>以为导出的是可编辑矢量图：</strong>下载结果是 PNG 位图；当前没有 SVG、PDF、Excel 或动态 GIF 导出。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.chart.guide.relatedTitle">相关工具与教程</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="tool.chart.guide.relatedIntro">制图前可能需要先转换 CSV、统计数据或校验 JSON：</p>
+                    <ul class="related-tools">
+                        <li><a href="/tool/csv/" data-i18n="tool.chart.guide.rel1">CSV 数据转换</a></li>
+                        <li><a href="/tool/stats/" data-i18n="tool.chart.guide.rel2">数据统计</a></li>
+                        <li><a href="/json/" data-i18n="tool.chart.guide.rel3">JSON 格式化</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="tool.chart.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
                 </div>
             </article>
         </div>
@@ -334,7 +391,7 @@
     </main>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="example.js?v=a678bd6c1d" defer></script>
     <script src="script.js?v=8fd78d81ac" defer></script>

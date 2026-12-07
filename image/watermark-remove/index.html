@@ -10,9 +10,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -44,7 +44,7 @@
 
     <link rel="stylesheet" href="style.css?v=c3ab08b6b1">
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=ce6f72d6b4">
     <script src="/common/js/i18n/i18n.js?v=b42b7d305f" defer></script>
@@ -235,24 +235,14 @@
                         <li data-i18n="image.watermark-remove.problem1">
                             从图库下载的预览图带有水印、老照片上有不需要的文字叠加、截图上误留了个人信息——这些场景都需要去除图片上的水印或文字。但水印去除不是简单地"擦掉"——擦掉后会留下空白区域，需要用周围的像素"补"回来。这就是计算机视觉中的"图像修复"（Image
                             Inpainting）问题。</li>
-                        <li data-i18n="image.watermark-remove.problem2">本工具使用 Canvas
-                            的区域克隆和边缘融合技术——先框选水印区域，然后分析区域边缘的像素颜色和纹理，用插值算法填充区域内部。对于简单背景（纯色、渐变）上的水印效果很好；对于复杂纹理上的水印，效果取决于水印的透明度和覆盖面积。
-                        </li>
-                        <li data-i18n="image.watermark-remove.problem3">
-                            完全在浏览器中完成——不需要上传到任何服务器。框选水印区域后，算法在本地完成所有计算。处理速度取决于选区大小——小区域（如文字水印）通常在 1
-                            秒内完成，大面积水印可能需要 3-5 秒。</li>
+                        <li data-i18n="image.watermark-remove.problem2">本工具对矩形选区提供六种处理方式。以“智能填充”为例，它会取样选区四边的平均颜色，再叠加少量纵向和横向渐变来填满区域；它不会分析或复制周围纹理。纯色、简单渐变背景上较自然，复杂纹理上可能留下明显色块。</li>
+                        <li data-i18n="image.watermark-remove.problem3">图片和选区处理均在浏览器本地完成，不会上传。处理时间取决于原图分辨率、选区面积和所选算法；模糊、马赛克通常较快，大半径中值滤波需要大量邻域排序，可能明显卡顿。</li>
                     </ul>
                     <h4 data-i18n="image.watermark-remove.formatTitle">去除算法的工作原理</h4>
                     <ul>
-                        <li data-i18n="image.watermark-remove.formatJpg">
-                            <strong>边缘采样：</strong>算法首先分析选区边缘一圈像素的颜色值——这些像素是"已知"的（没有被水印覆盖），它们包含了背景纹理的信息。然后从边缘向中心逐步插值——每个像素的颜色由其周围已确定的像素决定。
-                        </li>
-                        <li data-i18n="image.watermark-remove.formatPng">
-                            <strong>纹理延续：</strong>对于纯色或简单渐变背景，算法可以很好地"延续"边缘纹理到选区内部——效果几乎完美。对于复杂纹理（如织物、树叶），算法使用多方向采样和加权平均来近似原始纹理——效果可接受但可能有轻微模糊。
-                        </li>
-                        <li data-i18n="image.watermark-remove.formatWebp">
-                            <strong>WebP：</strong>支持完整去水印功能，处理后文件体积更小，适合网站和社交媒体。
-                        </li>
+                        <li data-i18n="image.watermark-remove.formatJpg"><strong>边缘平均色与渐变：</strong>智能填充分别计算上、下、左、右四条边的平均 RGB，再以整体平均值为基础，叠加上下和左右方向的线性变化。它不是从边缘向中心逐像素推理，也不具备纹理合成能力。</li>
+                        <li data-i18n="image.watermark-remove.formatPng"><strong>适用背景：</strong>纯色或平缓渐变上，填充结果相对容易与周围融合；织物、树叶、人物等有明确纹理或结构的区域，简单渐变无法重建细节。此类图片更适合用马赛克或模糊直接遮挡。</li>
+                        <li data-i18n="image.watermark-remove.formatWebp"><strong>输入与输出：</strong>可读取 JPG、PNG、WebP、GIF、BMP 等格式，但处理结果统一通过 Canvas 编码为 PNG，不保留原 JPG/WebP 格式，也不会因为选择 WebP 输入而得到更小的 WebP 文件。</li>
                     </ul>
                     <h4 data-i18n="image.watermark-remove.featuresTitle">水印去除的操作模式</h4>
                     <ul>
@@ -260,15 +250,9 @@
                             <strong>矩形选区：</strong>用鼠标框选水印所在的矩形区域。选区应该刚好覆盖水印并留出 2-5px
                             的边距——不要选得太大（会引入不必要的修复区域）或太小（水印边缘残留）。
                         </li>
-                        <li data-i18n="image.watermark-remove.featurePreview">
-                            <strong>实时预览：</strong>框选后点击"去除"按钮，修复结果立即显示。可以对比修复前后的效果——如果效果不理想，可以撤销后重新框选。
-                        </li>
-                        <li data-i18n="image.watermark-remove.featureExport">
-                            <strong>多次修复：</strong>支持在同一张图片上多次框选和修复。每次修复基于上一次的结果——逐步去除不同位置的水印。
-                        </li>
-                        <li data-i18n="image.watermark-remove.featureSecurity">
-                            <strong>撤销功能：</strong>每次修复操作都可以撤销，回到上一步状态。支持多次撤销——适合"修着修着发现前面修错了"的情况。
-                        </li>
+                        <li data-i18n="image.watermark-remove.featurePreview"><strong>结果预览：</strong>点击“应用去水印”后，结果区显示处理后的 PNG。页面没有撤销历史；不满意时可调整或删除选区，再从原图重新应用。</li>
+                        <li data-i18n="image.watermark-remove.featureExport"><strong>多个区域一次处理：</strong>可添加多个矩形区域，应用时按顺序处理；但每次都从原始图片重新绘制，而不是在上一次结果上累积，因此重复点击不会造成二次模糊或多次填充。</li>
+                        <li data-i18n="image.watermark-remove.featureSecurity"><strong>本地处理与使用边界：</strong>所有算法都在当前浏览器中执行，图片不会上传。去除他人图片中的水印或标识前，应确认自己拥有版权或合法处理权限。</li>
                     </ul>
                 </div>
             </article>
@@ -306,9 +290,7 @@
                     </ul>
                     <h4 data-i18n="image.watermark-remove.usageMethodTitle">选择去水印方式</h4>
                     <ul>
-                        <li data-i18n="image.watermark-remove.usageMethodFill">
-                            <strong>智能填充：</strong>使用周围像素智能填充水印区域，效果自然。
-                        </li>
+                        <li data-i18n="image.watermark-remove.usageMethodFill"><strong>智能填充：</strong>用选区四边的平均色和少量线性渐变覆盖区域，适合纯色或简单渐变背景；它不是生成式修复，复杂纹理上可能出现平整色块。</li>
                         <li data-i18n="image.watermark-remove.usageMethodBlur">
                             <strong>模糊处理：</strong>对水印区域进行高斯模糊处理。
                         </li>
@@ -391,9 +373,7 @@
                     </ul>
                     <h4 data-i18n="image.watermark-remove.notesEffectTitle">去水印效果指南</h4>
                     <ul>
-                        <li data-i18n="image.watermark-remove.noteEffect1">
-                            <strong>纯色背景水印：</strong>如果水印位于纯色或渐变背景上，智能填充算法效果最佳——通过采样水印周围像素的颜色进行插值填充，去除后几乎看不出痕迹。对于复杂纹理背景上的水印，建议先用模糊处理弱化水印边缘，再用智能填充修复。
-                        </li>
+                        <li data-i18n="image.watermark-remove.noteEffect1"><strong>纯色或渐变背景：</strong>颜色覆盖通常最干净；智能填充可能保留轻微渐变差异。复杂纹理上不要期待“无痕去除”，模糊或马赛克更适合隐私遮挡，而不是恢复原图。</li>
                         <li data-i18n="image.watermark-remove.noteEffect2">渐变/简单背景：智能填充效果最自然，模糊处理次之。</li>
                         <li data-i18n="image.watermark-remove.noteEffect3">复杂背景（纹理、多人物）：智能填充 + 适当扩大选区范围。
                         </li>
@@ -404,7 +384,7 @@
                     <ul>
                         <li data-i18n="image.watermark-remove.noteArea1">选区应完全覆盖水印，稍微超出一点确保不残留。</li>
                         <li data-i18n="image.watermark-remove.noteArea2">选区不要过大，避免影响周围不需要处理的区域。</li>
-                        <li data-i18n="image.watermark-remove.noteArea3">多个水印可添加多个选区，每个选区可单独设置算法和参数。</li>
+                        <li data-i18n="image.watermark-remove.noteArea3">一张图片可以添加多个选区，但同一次处理只使用一种算法和一组参数；选区可以分别删除，不能为每个区域单独选择不同算法。</li>
                     </ul>
                     <h4 data-i18n="image.watermark-remove.notesParamTitle">参数调整</h4>
                     <ul>
@@ -425,16 +405,84 @@
                         <li data-i18n="image.watermark-remove.noteFaq1">
                             <strong>去水印后有明显痕迹：</strong>尝试切换算法。复杂背景用智能填充，纯色背景用颜色覆盖。
                         </li>
-                        <li data-i18n="image.watermark-remove.noteFaq2">
-                            <strong>智能填充效果不佳：</strong>扩大选区范围，让算法有更多周围像素可参考。
-                        </li>
+                        <li data-i18n="image.watermark-remove.noteFaq2"><strong>智能填充效果不佳：</strong>可以尝试调整选区边缘，让四条边更接近目标背景，或改用颜色覆盖、模糊、马赛克。单纯扩大选区并不一定更好，反而可能纳入不同颜色的边缘。</li>
                         <li data-i18n="image.watermark-remove.noteFaq3">
                             <strong>颜色检测不准确：</strong>点击“自动检测”或手动选择与背景最接近的颜色。
                         </li>
-                        <li data-i18n="image.watermark-remove.noteFaq4">
-                            <strong>处理后图片分辨率改变：</strong>去水印不会改变图片分辨率，输出与原图尺寸一致。
-                        </li>
+                        <li data-i18n="image.watermark-remove.noteFaq4"><strong>处理后图片分辨率改变：</strong>不会改变尺寸，输出画布与原图宽高一致，但文件统一保存为 PNG；原图为 JPG/WebP 时，文件体积和扩展名可能变化。</li>
                     </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="image.watermark-remove.guide.scenarioTitle">适用场景：遮挡或覆盖选区，而不是真正还原原图</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="image.watermark-remove.guide.scenarioIntro">本工具提供智能填充、模糊、马赛克、羽化、颜色覆盖和中值处理六种方式。它们都是对矩形选区进行像素改写，并不具备生成式修复或纹理重建能力；对于复杂背景，结果可能仍有明显痕迹。</p>
+                    <h4 data-i18n="image.watermark-remove.guide.tableTitle">六种处理方式怎么选</h4>
+                    <table class="info-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="image.watermark-remove.guide.thScene">方式</th>
+                                <th data-i18n="image.watermark-remove.guide.thEffect">适合场景</th>
+                                <th data-i18n="image.watermark-remove.guide.thTip">限制</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                    <tr>
+                        <td data-i18n="image.watermark-remove.guide.row1Scene">智能填充</td>
+                        <td data-i18n="image.watermark-remove.guide.row1Effect">纯色、简单渐变</td>
+                        <td data-i18n="image.watermark-remove.guide.row1Tip">取选区四边的平均颜色并叠加少量横向/纵向渐变，不是从周围复制纹理；复杂纹理上容易出现色块</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="image.watermark-remove.guide.row2Scene">模糊</td>
+                        <td data-i18n="image.watermark-remove.guide.row2Effect">弱化文字、遮挡隐私</td>
+                        <td data-i18n="image.watermark-remove.guide.row2Tip">对选区做高斯模糊，半径 1~50；水印轮廓可能仍可辨认，不能恢复被遮挡的内容</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="image.watermark-remove.guide.row3Scene">马赛克</td>
+                        <td data-i18n="image.watermark-remove.guide.row3Effect">彻底遮住在画面中的信息</td>
+                        <td data-i18n="image.watermark-remove.guide.row3Tip">按 2~30 的块大小计算区块平均色，适合人脸、证件号、车牌等隐私遮盖</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="image.watermark-remove.guide.row4Scene">羽化 / 颜色覆盖 / 中值</td>
+                        <td data-i18n="image.watermark-remove.guide.row4Effect">平滑过渡或纯色覆盖</td>
+                        <td data-i18n="image.watermark-remove.guide.row4Tip">羽化按强度把选区与边缘平均色混合；颜色覆盖直接填纯色；中值按模糊半径做邻域中值滤波，大半径会很慢</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="image.watermark-remove.guide.row5Scene">多个水印、多张图片</td>
+                        <td data-i18n="image.watermark-remove.guide.row5Effect">支持多区域与最多 20 张图片</td>
+                        <td data-i18n="image.watermark-remove.guide.row5Tip">同一张图可添加多个矩形，所有区域共用本次算法和参数；每张图的选区单独保存，但下载前需确认已处理</td>
+                    </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="image.watermark-remove.guide.tipsTitle">获得可接受结果的操作顺序</h4>
+                    <ul>
+                        <li data-i18n="image.watermark-remove.guide.tip1"><strong>先小范围试一种方式：</strong>添加矩形选区覆盖目标，先处理一个区域并查看结果；不满意可删除或调整选区后重新应用。</li>
+                        <li data-i18n="image.watermark-remove.guide.tip2"><strong>纯色背景优先颜色覆盖或智能填充：</strong>用自动检测或手动选择接近背景的颜色，通常比在复杂纹理上使用填充更干净。</li>
+                        <li data-i18n="image.watermark-remove.guide.tip3"><strong>批量前逐张检查选区：</strong>最多 20 张图片，每张可保存自己的多个区域；处理方式和参数是统一的，下载全部前应确认每张都已处理。</li>
+                    </ul>
+                    <h4 data-i18n="image.watermark-remove.guide.mistakesTitle">常见误区与合规提醒</h4>
+                    <ul>
+                        <li data-i18n="image.watermark-remove.guide.mistake1"><strong>以为可以多次撤销：</strong>页面没有撤销按钮或历史记录；每次应用都从原图重新绘制全部选区，想修正只能调整/删除选区后再次应用。</li>
+                        <li data-i18n="image.watermark-remove.guide.mistake2"><strong>以为每个选区可单独选择算法：</strong>六种方式和半径、块大小、强度等参数对本次所有选区生效，并非每个区域独立设置。</li>
+                        <li data-i18n="image.watermark-remove.guide.mistake3"><strong>以为输出会保持 JPG/WebP：</strong>处理结果统一为原尺寸 PNG；去水印也不等于恢复原始内容。处理他人图片前请确认拥有合法授权。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="image.watermark-remove.guide.relatedTitle">相关工具与教程</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="image.watermark-remove.guide.relatedIntro">如果目标只是遮挡隐私，或处理后还需要调整构图，可以搭配：</p>
+                    <ul class="related-tools">
+                        <li><a href="/image/edit/" data-i18n="image.watermark-remove.guide.rel1">图片编辑与模糊</a></li>
+                        <li><a href="/image/cropping/" data-i18n="image.watermark-remove.guide.rel2">图片裁剪</a></li>
+                        <li><a href="/image/watermark-add/" data-i18n="image.watermark-remove.guide.rel3">添加图片水印</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="image.watermark-remove.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-06。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
                 </div>
             </article>
         </div>
@@ -460,7 +508,7 @@
 
     <script src="/common/lib/jszip.min.js?v=f12f367798" defer></script>
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="script.js?v=fc15eabbeb" defer></script>

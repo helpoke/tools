@@ -10,9 +10,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -47,7 +47,7 @@
     <script src="/common/js/i18n/i18n.js?v=b42b7d305f" defer></script>
     <style>
         @import '/common/css/style.css?v=eba2470d7b';
-        @import '/common/css/utils.css?v=9a85e39f1f';
+        @import '/common/css/utils.css?v=31945d77ee';
         @import '/common/css/i18n.css?v=11aac644e3';
     </style>
     <style>
@@ -768,6 +768,77 @@
                     </ul>
                 </div>
             </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.diff.guide.scenarioTitle">常见比对场景与操作要点</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="tool.diff.guide.scenarioIntro">文本比对适用于代码审查、合同版本、配置差异、翻译校对等场景。本工具按行比对，并可选逐词高亮。下表整理了典型用法和容易被忽略的细节。</p>
+                    <h4 data-i18n="tool.diff.guide.tableTitle">场景与用法速查</h4>
+                    <table class="info-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="tool.diff.guide.thNeed">场景</th>
+                                <th data-i18n="tool.diff.guide.thTip">用法与注意</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td data-i18n="tool.diff.guide.rowCode">代码审查：比较修改前后</td>
+                                <td data-i18n="tool.diff.guide.rowCodeTip">直接粘贴两段代码或点击「打开文件」导入；缩进不同会被算作差异，本工具暂不提供忽略空白选项</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="tool.diff.guide.rowContract">合同 / 文档版本对比</td>
+                                <td data-i18n="tool.diff.guide.rowContractTip">把旧版放左、新版放右；用「逐词对比」定位具体改动的字句，适合检查措辞变化</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="tool.diff.guide.rowConfig">配置差异：dev vs prod</td>
+                                <td data-i18n="tool.diff.guide.rowConfigTip">每行一个配置项时效果最好；注意不要混入无关内容，减少噪音</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="tool.diff.guide.rowTrans">翻译校对：原文与译文</td>
+                                <td data-i18n="tool.diff.guide.rowTransTip">逐行对照时，先确认两边行数大致对齐；错位较多时可按段落分段比对</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="tool.diff.guide.rowLog">日志变化分析</td>
+                                <td data-i18n="tool.diff.guide.rowLogTip">日志通常很长，建议先截取关注的片段再比对，避免整份日志拖慢计算</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="tool.diff.guide.rowJson">JSON / 结构化文本</td>
+                                <td data-i18n="tool.diff.guide.rowJsonTip">本工具不做字段标准化，键顺序不同也会显示为差异；需要忽略键顺序时请先手动整理</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="tool.diff.guide.tipsTitle">让比对结果更易读</h4>
+                    <ul>
+                        <li data-i18n="tool.diff.guide.tip1"><strong>先对齐再比对：</strong>两边内容结构越接近，差异越集中；把无关段落先删掉能显著减少噪音。</li>
+                        <li data-i18n="tool.diff.guide.tip2"><strong>善用逐词对比：</strong>行级只能告诉你哪一行变了，逐词对比会进一步标出具体改了哪几个字。</li>
+                        <li data-i18n="tool.diff.guide.tip3"><strong>用交换按钮快速纠错：</strong>左右放反时点「⇄」即可互换，不必重新粘贴。</li>
+                        <li data-i18n="tool.diff.guide.tip4"><strong>大文本分段处理：</strong>超过一万行的文本建议拆分比对，既更快也更容易定位。</li>
+                    </ul>
+                    <h4 data-i18n="tool.diff.guide.mistakeTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="tool.diff.guide.mistake1"><strong>以为会忽略空格和大小写：</strong>当前版本按原样逐字比对，空格、缩进、大小写差异都会显示；需要时请先自行统一格式。</li>
+                        <li data-i18n="tool.diff.guide.mistake2"><strong>把行数统计当成改动数：</strong>统计的是新增、删除、相同行数，成对的增删并不等同于「修改行数」。</li>
+                        <li data-i18n="tool.diff.guide.mistake3"><strong>用二进制文件比对：</strong>图片、PDF、压缩包等会被拒绝或显示乱码，请先转成纯文本。</li>
+                        <li data-i18n="tool.diff.guide.mistake4"><strong>忽略编码问题：</strong>非 UTF-8 文本可能出现乱码，建议先转换为 UTF-8 再比对。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.diff.guide.relatedTitle">相关工具与教程</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="tool.diff.guide.relatedIntro">比对之外，你可能还需要格式化、去重或统计文本。以下工具可以配合使用：</p>
+                    <ul class="related-tools">
+                        <li><a href="/json/">JSON 格式化与比对：整理结构化文本后再比对</a></li>
+                        <li><a href="/tool/duplicate-finder/">重复内容查找：找出文本中重复出现的条目</a></li>
+                        <li><a href="/tool/text-transform/">文本转换：统一大小写、空白等格式</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="tool.diff.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-06。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
         </div>
 
 
@@ -1049,7 +1120,7 @@
         });
     </script>
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
 </body>
 

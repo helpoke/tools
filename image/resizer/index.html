@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -35,14 +35,14 @@
     <link rel="alternate" hreflang="zh" href="https://helpoke.com/image/resizer/">
     <link rel="alternate" hreflang="x-default" href="https://helpoke.com/image/resizer/">
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <link rel="stylesheet" href="styles.css?v=6f4381f0ab">
     <link rel="icon" href="/common/img/helpoke.webp" type="image/x-icon">
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
     <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=ce6f72d6b4">
     <script src="/common/js/i18n/i18n.js?v=b42b7d305f" defer></script>
@@ -230,7 +230,7 @@
                             等）、预设尺寸（桌面分辨率、手机分辨率、社交媒体尺寸等）。缩放算法使用 Canvas 的双线性插值（bilinear interpolation），在缩小图片时保留更多细节、减少锯齿。
                         </li>
                         <li data-i18n="image.resizer.problem3">
-                            批量缩放支持——上传多张图片，统一设置目标尺寸后一键全部处理并打包下载。所有处理在浏览器中完成，图片不上传到服务器。适合电商卖家批量制作产品图、前端开发者批量生成缩略图等场景。
+                            一次处理一张图片：上传后直接拖动数值或点选预设，右侧即时显示缩放结果，满意后再下载。所有处理在浏览器中完成，图片不上传到服务器，适合电商卖家调整商品图、开发者生成缩略图、自媒体适配平台尺寸等场景。
                         </li>
                     </ul>
                     <h4 data-i18n="image.resizer.formatTitle">三种缩放模式详解</h4>
@@ -251,7 +251,7 @@
                         <li data-i18n="image.resizer.featureFormat"><strong>格式 +
                                 质量联合控制：</strong>缩放同时可转换格式并调节输出质量，一次操作完成全部优化。</li>
                         <li data-i18n="image.resizer.featureSecurity">
-                            <strong>批量处理：</strong>多张图片统一设置目标尺寸后一键处理。每张图片独立缩放——不同原始尺寸的图片可以统一缩放到相同的目标尺寸。
+                            <strong>实时对比：</strong>左侧保留原图，右侧显示缩放结果，修改宽高或百分比后立即更新，方便确认清晰度和构图是否合适。
                         </li>
                     </ul>
                 </div>
@@ -264,9 +264,8 @@
                 <div class="info-content">
                     <h4 data-i18n="image.resizer.usageUploadTitle">上传图片</h4>
                     <ul>
-                        <li data-i18n="image.resizer.usageClickUpload"><strong>单张或批量：</strong>点击或拖拽上传一张或多张图片。支持
-                            JPG/PNG/WebP/BMP。</li>
-                        <li data-i18n="image.resizer.usagePreview"><strong>信息显示：</strong>每张图片显示原始尺寸（宽x高）和文件大小。</li>
+                        <li data-i18n="image.resizer.usageClickUpload"><strong>上传单张：</strong>点击或拖拽上传一张图片。支持 JPG/PNG/WebP/GIF/BMP，GIF 仅处理第一帧。</li>
+                        <li data-i18n="image.resizer.usagePreview"><strong>信息显示：</strong>上传后显示原始尺寸（宽×高）和文件大小，并给出宽高比。</li>
                     </ul>
                     <h4 data-i18n="image.resizer.usageSizeTitle">设置目标尺寸</h4>
                     <ul>
@@ -349,6 +348,95 @@
                     </ul>
                 </div>
             </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="image.resizer.guide.sizesTitle">按平台选尺寸：常用规格与预设说明</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="image.resizer.guide.intro">尺寸不对，图片再清晰也会被平台二次压缩或裁切。下面按常见用途列出建议尺寸，上传后可以先用预设或比例按钮快速接近目标，再微调数值。</p>
+                    <h4 data-i18n="image.resizer.guide.tableTitle">常用尺寸速查</h4>
+                    <table class="info-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="image.resizer.guide.tableUse">用途</th>
+                                <th data-i18n="image.resizer.guide.tableSize">建议尺寸</th>
+                                <th data-i18n="image.resizer.guide.tableNote">说明</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td data-i18n="image.resizer.guide.rowArticleUse">网站文章配图</td>
+                                <td data-i18n="image.resizer.guide.rowArticleSize">宽 1200–1600px</td>
+                                <td data-i18n="image.resizer.guide.rowArticleNote">按正文容器宽度取 2 倍，适配高清屏</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="image.resizer.guide.rowHeroUse">网站首屏大图</td>
+                                <td data-i18n="image.resizer.guide.rowHeroSize">1920×1080</td>
+                                <td data-i18n="image.resizer.guide.rowHeroNote">另备移动端裁剪版，避免主体被裁掉</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="image.resizer.guide.rowEcomUse">电商主图</td>
+                                <td data-i18n="image.resizer.guide.rowEcomSize">800×800 或 1200×1200</td>
+                                <td data-i18n="image.resizer.guide.rowEcomNote">正方形；平台多要求白底，先用背景色工具处理</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="image.resizer.guide.rowWechatUse">公众号封面</td>
+                                <td data-i18n="image.resizer.guide.rowWechatSize">900×383</td>
+                                <td data-i18n="image.resizer.guide.rowWechatNote">正文配图宽 1080 即可，长图注意分段</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="image.resizer.guide.rowSocialUse">小红书 / Instagram 竖图</td>
+                                <td data-i18n="image.resizer.guide.rowSocialSize">1080×1440 或 1242×1660</td>
+                                <td data-i18n="image.resizer.guide.rowSocialNote">常见 3:4 竖版，先裁比例再缩放</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="image.resizer.guide.rowAvatarUse">头像 / 缩略图</td>
+                                <td data-i18n="image.resizer.guide.rowAvatarSize">400×400 / 320×240</td>
+                                <td data-i18n="image.resizer.guide.rowAvatarNote">先裁成目标比例，避免缩放后变形</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="image.resizer.guide.presetTitle">预设与比例怎么用</h4>
+                    <ul>
+                        <li data-i18n="image.resizer.guide.presetDesktop"><strong>桌面预设：</strong>1920×1080、1280×720、800×600、640×480、480×320、320×240、240×180，覆盖常见屏幕与缩略图尺寸。</li>
+                        <li data-i18n="image.resizer.guide.presetMobile"><strong>手机预设：</strong>375×667、414×736、375×812、414×896、390×844、428×926，对应常见手机逻辑分辨率。</li>
+                        <li data-i18n="image.resizer.guide.presetRatio"><strong>比例按钮：</strong>25%、50%、75%、100%、150%、200%，适合只需要整体放大或缩小的场景。</li>
+                        <li data-i18n="image.resizer.guide.presetLock"><strong>保持宽高比：</strong>默认勾选。只改宽度或高度中的一个值，另一个会自动按比例计算，避免图片被拉伸。</li>
+                    </ul>
+                    <h4 data-i18n="image.resizer.guide.qualityTitle">缩小时的质量与体积</h4>
+                    <ul>
+                        <li data-i18n="image.resizer.guide.quality1"><strong>优先从原图缩小：</strong>宽高各减半，像素总量会降到四分之一，文件体积通常也接近四分之一，清晰度仍明显好于放大小图。</li>
+                        <li data-i18n="image.resizer.guide.quality2"><strong>网页配图参数：</strong>JPG 或 WebP 质量 80–90 通常足够；PNG 无损，无需设置质量，但体积更大。</li>
+                        <li data-i18n="image.resizer.guide.quality3"><strong>放大不会变清晰：</strong>本工具使用浏览器高质量重采样，只能平滑像素，无法补出原图没有的细节；需要大幅放大请考虑 AI 超分辨率工具。</li>
+                        <li data-i18n="image.resizer.guide.quality4"><strong>体积仍偏大：</strong>本工具只控制像素尺寸，不直接限制文件大小，可再用图片压缩工具按目标体积处理。</li>
+                    </ul>
+                    <h4 data-i18n="image.resizer.guide.mistakesTitle">四个常见错误</h4>
+                    <ul>
+                        <li data-i18n="image.resizer.guide.mistake1">只改宽度却取消勾选保持宽高比：图片被横向拉伸，人物和 Logo 会明显变形。</li>
+                        <li data-i18n="image.resizer.guide.mistake2">把 200×200 的小图放大到 1000×1000：只会得到模糊的大图，不能恢复细节。</li>
+                        <li data-i18n="image.resizer.guide.mistake3">缩放后直接覆盖原图：建议保留原图，缩略图和平台版本另存，方便以后重新输出。</li>
+                        <li data-i18n="image.resizer.guide.mistake4">输出选“原始格式”但源图是 GIF/BMP：浏览器编码器可能回退为 PNG，重要图片请明确选择 JPG、PNG 或 WebP。</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="image.resizer.guide.relatedTitle">相关工具与教程</h3>
+                </header>
+                <div class="info-content">
+                    <ul class="related-tools">
+                        <li><a href="/image/compressor/" data-i18n="image.resizer.guide.relatedCompressor">图片压缩：尺寸调整后再压一遍，控制最终体积</a></li>
+                        <li><a href="/image/convert/" data-i18n="image.resizer.guide.relatedConvert">图片格式转换：JPG / PNG / WebP / ICO 互转</a></li>
+                        <li><a href="/image/cropping/" data-i18n="image.resizer.guide.relatedCropping">图片裁剪：先裁成目标比例再缩放，避免变形</a></li>
+                        <li><a href="/image/backcolor/" data-i18n="image.resizer.guide.relatedBackcolor">背景色替换：给商品图换白底</a></li>
+                        <li><a href="/blog/webp-image-optimization.html" data-i18n="image.resizer.guide.relatedWebp">教程：WebP 为什么能比 PNG 小 30%</a></li>
+                        <li><a href="/privacy/" data-i18n="image.resizer.guide.relatedPrivacy">隐私说明：图片为什么不需要上传</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="image.resizer.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-06。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
         </div>
 
         <!-- Footer component container -->
@@ -375,7 +463,7 @@
         <img id="fullscreenImage" src="" alt="">
     </div>
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="script.js?v=1826f7be2b" defer></script>

@@ -10,9 +10,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -44,7 +44,7 @@
 
     <link rel="stylesheet" href="styles.css?v=71e6d2e21a">
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <script src="../lib/ffmpeg.js?v=0606b9ff08" defer></script>
     <script src="../lib/ffmpeg-parallel.js?v=e10885553b" defer></script>
@@ -101,8 +101,7 @@
                 *（<b><em>所有处理完全在您本地浏览器中完成，本站绝不收集、不存储、不传播、不上传您的任何数据文件</em></b>）</p>
         </section>
         <div class="container">
-            <p class="description" data-i18n="video.watermarks-remove.note"><b>注意：</b>
-                最大支持200MB视频文件。使用FFmpeg引擎进行处理，首次使用需下载约30MB引擎文件。</p>
+            <p class="description" data-i18n="video.watermarks-remove.note"><b>注意：</b> 单个视频最大支持 <b>300MB</b>。处理会重新编码视频；裁剪模式作用于全片，其他方式可用时间范围限制生效区间。</p>
 
             <div class="upload-area" id="uploadArea">
                 <input type="file" id="fileInput" accept="video/*" style="display: none;">
@@ -283,9 +282,7 @@
                         <li data-i18n="video.watermarks-remove.problem2">
                             支持七种去除方法：模糊（Blur）、马赛克（Mosaic）、像素化（Pixelate）、亮度调整（Brightness）、对比度调整（Contrast）、裁剪（Crop）、覆盖（Cover）。每种方法适用于不同的水印类型——半透明文字水印适合用模糊，不透明
                             Logo 适合用裁剪或覆盖。</li>
-                        <li data-i18n="video.watermarks-remove.problem3">
-                            区域选择支持拖拽框选——在视频帧上画出需要去除的水印区域。可以添加多个区域，每个区域独立设置去除方法。时间范围控制——可以只在某个时间段内应用去除效果。所有处理基于
-                            FFmpeg 滤镜，在浏览器本地完成。</li>
+                        <li data-i18n="video.watermarks-remove.problem3">可在预览画面中添加多个矩形区域，并拖动、缩放调整位置。同一次处理的所有区域共用一种去水印方式和参数，并非每个区域独立选择方法。时间范围用于限制滤镜生效时段；裁剪模式例外，会作用于整个视频。</li>
                     </ul>
                     <h4 data-i18n="video.watermarks-remove.formatTitle">七种去除方法的技术原理</h4>
                     <ul>
@@ -301,15 +298,11 @@
                     </ul>
                     <h4 data-i18n="video.watermarks-remove.featuresTitle">高级去除方法</h4>
                     <ul>
-                        <li data-i18n="video.watermarks-remove.featureOnline">
-                            <strong>亮度调整（Brightness）：</strong>调整水印区域的亮度——如果水印比周围区域更亮或更暗，通过亮度调整使其与背景融合。适合亮度差异明显的水印。
-                        </li>
+                        <li data-i18n="video.watermarks-remove.featureOnline"><strong>亮度降低：</strong>对选区应用固定的 eq=brightness=-0.9，不是自动识别水印亮度并自适应调整。它会明显压暗区域，适合遮挡而不是无痕融合。</li>
                         <li data-i18n="video.watermarks-remove.featurePreview">
                             <strong>对比度调整（Contrast）：</strong>调整水印区域的对比度——降低对比度可以使水印与背景的边界变得模糊。适合边界清晰的水印。
                         </li>
-                        <li data-i18n="video.watermarks-remove.featureExport">
-                            <strong>裁剪（Crop）：</strong>直接裁掉水印所在的画面区域——如果水印在画面边缘（如角落 Logo），可以裁掉边缘部分。简单粗暴但有效。
-                        </li>
+                        <li data-i18n="video.watermarks-remove.featureExport"><strong>裁剪（Crop）：</strong>按选区高度从画面顶部或底部减少高度，适合处理靠近上下边缘的标识。裁剪不支持时间范围，始终作用于全片，也不是任意矩形的局部删除。</li>
                         <li data-i18n="video.watermarks-remove.featureSecurity">
                             <strong>覆盖（Cover）：</strong>用指定颜色填充水印区域——适合水印在纯色背景上的情况。比如白色背景上的水印，用白色覆盖即可。
                         </li>
@@ -329,8 +322,7 @@
                         </li>
                         <li data-i18n="video.watermarks-remove.usageFormats"><strong>格式支持：</strong>所有浏览器可播放的视频格式。
                         </li>
-                        <li data-i18n="video.watermarks-remove.usageFileSize"><strong>文件大小：</strong>建议不超过 500MB。
-                        </li>
+                        <li data-i18n="video.watermarks-remove.usageFileSize"><strong>文件大小：</strong>单个视频最大 300MB。处理时需要读取并重新编码视频，建议关闭不必要的标签页并保留原始文件。</li>
                         <li data-i18n="video.watermarks-remove.usagePreview">
                             <strong>视频预览：</strong>上传后播放预览，找到水印出现的位置和时间。
                         </li>
@@ -348,15 +340,11 @@
                     </ul>
                     <h4 data-i18n="video.watermarks-remove.usageAreaTitle">框选水印区域</h4>
                     <ul>
-                        <li data-i18n="video.watermarks-remove.usageDrag">
-                            <strong>拖拽选区：</strong>在视频帧上按住鼠标拖动，画出覆盖水印的矩形区域。
-                        </li>
+                        <li data-i18n="video.watermarks-remove.usageDrag"><strong>添加与调整选区：</strong>点击视频画面会按当前区域大小添加矩形，随后可拖动选区或调整边缘；并不是在画面上自由绘制任意形状。</li>
                         <li data-i18n="video.watermarks-remove.usageAdjust">
                             <strong>调整选区：</strong>拖动选区边角调整大小和位置。选区应刚好覆盖水印并留出 2-5px 边距。
                         </li>
-                        <li data-i18n="video.watermarks-remove.usageAreaPreview">
-                            <strong>多区域支持：</strong>可以添加多个选区——每个选区独立设置去除方法。适合视频中有多个水印的情况。
-                        </li>
+                        <li data-i18n="video.watermarks-remove.usageAreaPreview"><strong>多区域支持：</strong>可添加多个选区并分别调整位置和大小，但它们共用当前去水印方式及参数；删除按钮一次删除当前选中区域。</li>
                     </ul>
                     <h4 data-i18n="video.watermarks-remove.usageAdviceTitle">去除建议</h4>
                     <ul>
@@ -376,8 +364,7 @@
                     <ul>
                         <li data-i18n="video.watermarks-remove.usageProcessClick"><strong>点击"开始处理"：</strong>FFmpeg
                             引擎逐帧处理水印去除。</li>
-                        <li data-i18n="video.watermarks-remove.usageProgress"><strong>进度显示：</strong>实时显示处理进度和预估剩余时间。
-                        </li>
+                        <li data-i18n="video.watermarks-remove.usageProgress"><strong>进度显示：</strong>页面显示处理阶段和百分比；处理时长受视频长度、分辨率、区域数量和设备性能影响，无法可靠给出准确剩余时间。</li>
                         <li data-i18n="video.watermarks-remove.usageWait"><strong>处理时间：</strong>约 1-2x
                             视频时长。多区域处理时间更长。</li>
                     </ul>
@@ -442,7 +429,7 @@
                             AAC）。</li>
                         <li data-i18n="video.watermarks-remove.noteFormat2"><strong>画质保持：</strong>使用与原始视频相近的编码参数。
                         </li>
-                        <li data-i18n="video.watermarks-remove.noteFormat3"><strong>音频保留：</strong>音频轨道完整保留。</li>
+                        <li data-i18n="video.watermarks-remove.noteFormat3"><strong>音频保留：</strong>音频使用 -c:a copy 直接复制，不重新编码；但视频流会统一重编码为 H.264，不能把“保留音频”理解为整个文件不重编码。</li>
                     </ul>
                     <h4 data-i18n="video.watermarks-remove.notesEffectTitle">效果预期</h4>
                     <ul>
@@ -484,6 +471,77 @@
                     </ul>
                 </div>
             </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="video.watermarks-remove.guide.scenarioTitle">功能边界：对矩形区域做遮挡、压暗或裁切，不是 AI 还原</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="video.watermarks-remove.guide.scenarioIntro">本工具通过 FFmpeg 滤镜处理视频中的一个或多个矩形区域，可添加、拖动和缩放选区。模糊、马赛克、像素化、压暗、低对比和纯色覆盖都是让标识不显眼或直接遮住，不能恢复被水印盖住的原始画面。</p>
+                    <h4 data-i18n="video.watermarks-remove.guide.tableTitle">七种方式的真实行为</h4>
+                    <table class="info-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="video.watermarks-remove.guide.thScene">方式</th>
+                                <th data-i18n="video.watermarks-remove.guide.thEffect">实际效果</th>
+                                <th data-i18n="video.watermarks-remove.guide.thTip">注意事项</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                    <tr>
+                        <td data-i18n="video.watermarks-remove.guide.row1Scene">模糊 / 马赛克 / 像素化</td>
+                        <td data-i18n="video.watermarks-remove.guide.row1Effect">区域模糊或缩小后放大</td>
+                        <td data-i18n="video.watermarks-remove.guide.row1Tip">模糊强度 5~50；马赛克和像素化使用 4~32 的块大小。后两者采样方式不同，但都属于明显遮挡</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="video.watermarks-remove.guide.row2Scene">亮度降低 / 对比度降低</td>
+                        <td data-i18n="video.watermarks-remove.guide.row2Effect">固定参数压暗或降低对比</td>
+                        <td data-i18n="video.watermarks-remove.guide.row2Tip">亮度使用 -0.9、对比度使用 -1，并非自动分析水印颜色；可能形成明显暗块</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="video.watermarks-remove.guide.row3Scene">纯色覆盖</td>
+                        <td data-i18n="video.watermarks-remove.guide.row3Effect">用取色器颜色填满矩形</td>
+                        <td data-i18n="video.watermarks-remove.guide.row3Tip">适合纯色背景；颜色不会自动匹配每一帧，背景变化时可能很突兀</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="video.watermarks-remove.guide.row4Scene">裁剪</td>
+                        <td data-i18n="video.watermarks-remove.guide.row4Effect">按区域高度减少画面高度</td>
+                        <td data-i18n="video.watermarks-remove.guide.row4Tip">主要适合上下边缘标识；裁剪始终作用于整段视频，时间范围对它无效，也不能裁任意矩形角块</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="video.watermarks-remove.guide.row5Scene">多区域与时间范围</td>
+                        <td data-i18n="video.watermarks-remove.guide.row5Effect">可添加多个矩形；其他方式可限定起止秒数</td>
+                        <td data-i18n="video.watermarks-remove.guide.row5Tip">所有区域共用当前一种方式和参数；开始时间+时长只控制滤镜启用区间，不会裁剪视频时长</td>
+                    </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="video.watermarks-remove.guide.tipsTitle">选区与输出建议</h4>
+                    <ul>
+                        <li data-i18n="video.watermarks-remove.guide.tip1"><strong>让选区紧贴标识：</strong>可点击画面添加区域，再拖动和调整大小；选区过大会遮挡无关内容，过小又会留下水印边缘。</li>
+                        <li data-i18n="video.watermarks-remove.guide.tip2"><strong>按背景选择方式：</strong>纯色背景优先覆盖；动态或复杂背景用模糊/马赛克更稳妥。不要期待压暗或低对比能让 Logo 真正消失。</li>
+                        <li data-i18n="video.watermarks-remove.guide.tip3"><strong>优先测试 MP4：</strong>视频统一重新编码为 H.264（CRF 23、medium），音频直接复制。WebM 选项目前仍使用 H.264 编码，可能产生兼容性问题，建议谨慎使用。</li>
+                    </ul>
+                    <h4 data-i18n="video.watermarks-remove.guide.mistakesTitle">常见误区与合规提醒</h4>
+                    <ul>
+                        <li data-i18n="video.watermarks-remove.guide.mistake1"><strong>以为每个区域可单独选方法：</strong>同一次处理的所有选区使用同一种方式和同一组强度、块大小或颜色。</li>
+                        <li data-i18n="video.watermarks-remove.guide.mistake2"><strong>以为时间范围会裁掉视频：</strong>它只控制除裁剪外的滤镜在指定时段启用；视频总时长不变，而裁剪模式会作用于全片。</li>
+                        <li data-i18n="video.watermarks-remove.guide.mistake3"><strong>以为“保留原格式”就是不重编码：</strong>视频仍会重新编码，只是下载名沿用原扩展名。处理他人视频前，请确认版权和合法使用权限。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="video.watermarks-remove.guide.relatedTitle">相关工具与教程</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="video.watermarks-remove.guide.relatedIntro">如果只需要整帧模糊、处理图片水印或重新构图：</p>
+                    <ul class="related-tools">
+                        <li><a href="/video/edit/" data-i18n="video.watermarks-remove.guide.rel1">视频整帧模糊与翻转</a></li>
+                        <li><a href="/image/watermark-remove/" data-i18n="video.watermarks-remove.guide.rel2">图片水印处理</a></li>
+                        <li><a href="/video/cropping/" data-i18n="video.watermarks-remove.guide.rel3">视频画面裁剪</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="video.watermarks-remove.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-06。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
         </div>
 
 
@@ -505,7 +563,7 @@
     </main>
 
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="script.js?v=8c9002ca1e" defer></script>

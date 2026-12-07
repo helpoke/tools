@@ -10,9 +10,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -47,7 +47,7 @@
     <script src="/common/js/ads.js?v=dfd522d58c" async></script>
     <style>
         @import '/common/css/style.css?v=eba2470d7b';
-        @import '/common/css/utils.css?v=9a85e39f1f';
+        @import '/common/css/utils.css?v=31945d77ee';
         @import '/common/css/i18n.css?v=11aac644e3';
     </style>
     <style>
@@ -664,12 +664,8 @@
                         <li data-i18n="dev.base-convert.problem1">计算机的底层只有两种状态——通电和断电，高电平与低电平，1 和
                             0。所有的文字、图片、视频最终都被编码为一长串二进制数字。但二进制对人类极不友好——一个普通的整数 255 在二进制中是
                             11111111，八位才能表示两位十进制数的范围。于是我们发明了八进制、十进制、十六进制作为"人类友好"的中间表示——进制转换就是这些表示之间的翻译。</li>
-                        <li data-i18n="dev.base-convert.problem2">
-                            本工具支持二进制、八进制、十进制、十六进制之间的实时互转。输入任意进制的数字，其他三种进制的结果立即同步更新。支持小数转换、负数转换和自动识别输入进制——不需要手动选择"这是几进制"，工具会根据数字特征（如
-                            0x 前缀识别十六进制、0b 前缀识别二进制）自动判断。</li>
-                        <li data-i18n="dev.base-convert.problem3">除了数值转换，还提供"位宽可视化"——将数字以 8 位/16 位/32
-                            位二进制形式展示，每一位都标注权重值（128、64、32...1）。对于学习计算机组成原理的学生、调试底层协议的嵌入式工程师、分析网络包的安全研究员来说，这是最直观的进制学习工具。
-                        </li>
+                        <li data-i18n="dev.base-convert.problem2"><strong>整数转换：</strong>支持二进制、八进制、十进制、十六进制非负整数，点击“转换”或在输入时更新其余结果。不支持小数、负数，也不会自动识别进制；即使输入带有 0b、0o、0x 前缀，仍需先选对源进制。</li>
+                        <li data-i18n="dev.base-convert.problem3">页面不提供 8/16/32 位位宽可视化或逐位权重标注；结果区只显示 BIN、OCT、DEC、HEX 四种进制的数值。</li>
                     </ul>
                     <h4 data-i18n="dev.base-convert.formatTitle">四种进制的技术背景</h4>
                     <ul>
@@ -702,8 +698,7 @@
                         </li>
                         <li data-i18n="dev.base-convert.featurePreset"><strong>常用值预设：</strong>内置
                             255（0xFF）、1024（0x400）、65535（0xFFFF）等常用值的快速加载——一键查看这些"程序员数字"在四种进制中的表示。</li>
-                        <li data-i18n="dev.base-convert.featureAutoDetect"><strong>自动识别进制：</strong>输入 0x
-                            开头的数字自动识别为十六进制，0b 开头识别为二进制，0 开头识别为八进制——不需要手动切换进制。</li>
+                        <li data-i18n="dev.base-convert.featureAutoDetect"><strong>前缀处理：</strong>转换前会移除输入开头的 0b、0o、0x，但源进制仍由当前选中的标签决定，不会根据前缀自动切换。</li>
                     </ul>
                 </div>
             </article>
@@ -790,7 +785,72 @@
                     </ul>
                 </div>
             </article>
-        </div>
+                    <article class="info-details">
+                <header><h3 data-i18n="dev.base-convert.guide.scenarioTitle">适用场景与边界</h3></header>
+                <div class="info-content">
+                    <p data-i18n="dev.base-convert.guide.scenarioIntro">适合核对颜色值、权限数字、地址片段等不超过安全整数范围的非负整数；不能把它当作小数、负数或任意精度大数转换器。</p>
+                    <h4 data-i18n="dev.base-convert.guide.tableTitle">现有控件的真实行为</h4>
+                    <table class="info-table">
+                        <thead><tr>
+                            <th data-i18n="dev.base-convert.guide.thScene">操作或参数</th>
+                            <th data-i18n="dev.base-convert.guide.thEffect">实际效果</th>
+                            <th data-i18n="dev.base-convert.guide.thTip">注意事项</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr>
+                            <td data-i18n="dev.base-convert.guide.row1Scene">BIN / OCT / DEC / HEX 源进制标签</td>
+                            <td data-i18n="dev.base-convert.guide.row1Effect">决定输入按哪种进制解析，并限制可用字符。</td>
+                            <td data-i18n="dev.base-convert.guide.row1Tip">粘贴前先选择源进制，前缀不会代你切换。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="dev.base-convert.guide.row2Scene">数字输入框与“转换”</td>
+                            <td data-i18n="dev.base-convert.guide.row2Effect">输入有效整数时实时更新，按 Enter 或点击转换也可执行。</td>
+                            <td data-i18n="dev.base-convert.guide.row2Tip">只接受非负整数；十进制不能输入小数点或负号。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="dev.base-convert.guide.row3Scene">0b / 0o / 0x 前缀</td>
+                            <td data-i18n="dev.base-convert.guide.row3Effect">校验前会去掉这些前缀，再按所选源进制检查剩余字符。</td>
+                            <td data-i18n="dev.base-convert.guide.row3Tip">例如在 DEC 下粘贴 0xFF 不会自动按十六进制处理。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="dev.base-convert.guide.row4Scene">安全整数范围</td>
+                            <td data-i18n="dev.base-convert.guide.row4Effect">超过 Number.MAX_SAFE_INTEGER 或低于最小安全整数时显示范围错误。</td>
+                            <td data-i18n="dev.base-convert.guide.row4Tip">超大整数不能靠此工具保证精度，应改用 BigInt 专用工具。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="dev.base-convert.guide.row5Scene">单项复制与复制全部</td>
+                            <td data-i18n="dev.base-convert.guide.row5Effect">复制当前显示的进制值；“复制全部”生成带 BIN/OCT/DEC/HEX 标签的四行文本。</td>
+                            <td data-i18n="dev.base-convert.guide.row5Tip">复制内容不含 0b、0o、0x 前缀。</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="dev.base-convert.guide.tipsTitle">使用建议</h4>
+                    <ul>
+                        <li data-i18n="dev.base-convert.guide.tip1">转换十六进制时先点 HEX，A–F 大小写均可；二进制只接受 0 和 1，八进制只接受 0–7。</li>
+                        <li data-i18n="dev.base-convert.guide.tip2">切换源进制标签会尝试把当前有效输入转换为新进制表示；若原输入不符合旧进制规则，应清空后重新输入。</li>
+                        <li data-i18n="dev.base-convert.guide.tip3">核对结果时以十进制值和位数共同检查；需要写入代码时，再按目标语言要求自行补上 0x 等前缀。</li>
+                    </ul>
+                    <h4 data-i18n="dev.base-convert.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="dev.base-convert.guide.mistake1">把 3.14、-42 当作可转换数值；当前校验只允许整数字符，负数和小数会报错。</li>
+                        <li data-i18n="dev.base-convert.guide.mistake2">认为 0x、0b 或开头 0 会自动识别进制；实际上必须手动选择对应的源标签。</li>
+                        <li data-i18n="dev.base-convert.guide.mistake3">把超过 9007199254740991 的结果当作精确值；工具会直接拒绝超出安全整数范围的输入。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header><h3 data-i18n="dev.base-convert.guide.relatedTitle">相关开发工具</h3></header>
+                <div class="info-content">
+                    <p data-i18n="dev.base-convert.guide.relatedIntro">继续换算存储容量、检查文本匹配，或核对 Unix 时间戳。</p>
+                    <ul class="related-tools">
+                        <li><a href="/dev/file-size/" data-i18n="dev.base-convert.guide.rel1">文件大小换算</a></li>
+                        <li><a href="/dev/regex/" data-i18n="dev.base-convert.guide.rel2">正则表达式测试</a></li>
+                        <li><a href="/tool/timestamp/" data-i18n="dev.base-convert.guide.rel3">Unix 时间戳转换</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="dev.base-convert.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
+</div>
 
 
         <!-- Footer component container -->
@@ -811,7 +871,7 @@
     </main>
 
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script>

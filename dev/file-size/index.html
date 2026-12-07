@@ -11,9 +11,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -49,7 +49,7 @@
     <script src="/common/js/ads.js?v=dfd522d58c" async></script>
     <style>
         @import '/common/css/style.css?v=eba2470d7b';
-        @import '/common/css/utils.css?v=9a85e39f1f';
+        @import '/common/css/utils.css?v=31945d77ee';
         @import '/common/css/i18n.css?v=11aac644e3';
     </style>
     <style>
@@ -485,8 +485,7 @@
                         <li data-i18n="dev.file-size.problem1">硬盘厂商标称 1TB = 1000GB，但操作系统显示只有
                             931GB——因为硬盘厂商用十进制（1KB = 1000B），而操作系统用二进制（1KiB = 1024B）。这个"1000 vs
                             1024"的争议已经持续了几十年。本工具同时支持两种标准：SI 标准（1000 进制，用于硬盘/网络）和 IEC 标准（1024 进制，用于内存/操作系统）。</li>
-                        <li data-i18n="dev.file-size.problem2">输入任意数值和单位，工具立即转换为所有其他单位的值——从字节（B）到 YB（约字节），覆盖 17
-                            个数量级。支持小数输入和科学计数法——如 1.5e9 表示 15 亿字节。</li>
+                        <li data-i18n="dev.file-size.problem2"><strong>输入与单位：</strong>输入非负数值并在下拉框选择源单位，即可换算 B、KB、MB、GB、TB、PB、EB 共 7 级；没有 YB，也不支持直接输入“100MB”这样的带单位表达式。</li>
                         <li data-i18n="dev.file-size.problem3">除了手动输入，还提供常见文件大小参考——一首 MP3 歌曲约 5MB、一张手机照片约
                             3-5MB、一部 1080p 电影约 2GB、一个 Windows 系统约 30GB——帮助你建立对文件大小的直觉感知。</li>
                     </ul>
@@ -502,9 +501,7 @@
                     </ul>
                     <h4 data-i18n="dev.file-size.featuresTitle">转换功能</h4>
                     <ul>
-                        <li data-i18n="dev.file-size.featureRealtime"><strong>实时双标准换算：</strong>输入任意数值后，同时显示 IEC
-                            标准（1024 进制：KiB/MiB/GiB/TiB）和 SI 标准（1000 进制：KB/MB/GB/TB）的换算结果。两套标准并列显示，方便对比差异。所有换算基于
-                            JavaScript BigInt 精确计算，不存在浮点精度丢失。</li>
+                        <li data-i18n="dev.file-size.featureRealtime"><strong>单一标准实时换算：</strong>当前 IEC 使用 1024 因子，SI 使用 1000 因子，结果表只显示所选标准的一套单位，不会同时并列两套结果。计算使用 JavaScript 浮点乘除，并以最多 6 位有效数字显示，并非 BigInt 精确计算。</li>
                         <li data-i18n="dev.file-size.featureDualStandard"><strong>IEC 与 SI
                                 双标准对照：</strong>清晰标注每个单位的换算基准——IEC 标准中 1 MiB = 1,048,576 字节（2^20），SI 标准中 1 MB =
                             1,000,000 字节（10^6）。结果面板同时显示精确字节数和人类可读的格式化结果，消除"500GB 硬盘为什么只显示 465GB"的困惑。</li>
@@ -539,8 +536,7 @@
                             <strong>输入数值：</strong>在输入框中键入需要换算的文件大小数值。支持整数和小数（如
                             1.5、0.25）。输入后系统立即触发换算，所有单位的结果实时更新。
                         </li>
-                        <li data-i18n="dev.file-size.usageUnit"><strong>选择源单位：</strong>通过下拉菜单选择输入数值的单位——从 B（字节）到
-                            PB（拍字节）共 10 个级别。选择单位后换算结果立即更新。也可以直接在输入框中输入带单位的表达式（如 "100MB"），系统自动识别单位。</li>
+                        <li data-i18n="dev.file-size.usageUnit"><strong>选择源单位：</strong>从下拉菜单选择 B、KB、MB、GB、TB、PB 或 EB，共 7 级。数值与单位分开输入，工具不会从输入文本中自动识别单位；切换 IEC/SI 后单位选择会重置为 MB。</li>
                         <li data-i18n="dev.file-size.usagePreset"><strong>文件大小参考：</strong>一首 MP3 约 5MB、一张照片约
                             3-5MB、一部电影约 2GB。帮你建立直觉。</li>
                     </ul>
@@ -579,7 +575,72 @@
                     </ul>
                 </div>
             </article>
-        </div>
+                    <article class="info-details">
+                <header><h3 data-i18n="dev.file-size.guide.scenarioTitle">适用场景与边界</h3></header>
+                <div class="info-content">
+                    <p data-i18n="dev.file-size.guide.scenarioIntro">适合按 1000 或 1024 因子快速换算日常文件、分区和容量单位；不能直接读取文件真实字节数，也不会同时给出 SI 与 IEC 对照表。</p>
+                    <h4 data-i18n="dev.file-size.guide.tableTitle">换算标准与显示规则</h4>
+                    <table class="info-table">
+                        <thead><tr>
+                            <th data-i18n="dev.file-size.guide.thScene">参数</th>
+                            <th data-i18n="dev.file-size.guide.thEffect">实际行为</th>
+                            <th data-i18n="dev.file-size.guide.thTip">注意事项</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr>
+                            <td data-i18n="dev.file-size.guide.row1Scene">IEC（1024）</td>
+                            <td data-i18n="dev.file-size.guide.row1Effect">相邻单位相差 1024，例如 1 MB 按 1,048,576 B 计算。</td>
+                            <td data-i18n="dev.file-size.guide.row1Tip">界面仍写 KB/MB/GB，没有改成 KiB/MiB/GiB。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="dev.file-size.guide.row2Scene">SI（1000）</td>
+                            <td data-i18n="dev.file-size.guide.row2Effect">相邻单位相差 1000，例如 1 MB 按 1,000,000 B 计算。</td>
+                            <td data-i18n="dev.file-size.guide.row2Tip">比较硬盘标称容量和系统显示时，先确认双方使用的标准。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="dev.file-size.guide.row3Scene">B 至 EB 七级单位</td>
+                            <td data-i18n="dev.file-size.guide.row3Effect">以字节为中转，用源单位因子换算到当前标准下的每个单位。</td>
+                            <td data-i18n="dev.file-size.guide.row3Tip">没有 ZB、YB，也不提供位（bit）或网络带宽换算。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="dev.file-size.guide.row4Scene">数值格式</td>
+                            <td data-i18n="dev.file-size.guide.row4Effect">常规结果最多保留 6 位有效数字；小于 0.000001 或大于 999999999999 时改用指数形式。</td>
+                            <td data-i18n="dev.file-size.guide.row4Tip">显示值可能经过舍入，公式列也会对很大或很小的倍率采用同样的格式。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="dev.file-size.guide.row5Scene">复制按钮</td>
+                            <td data-i18n="dev.file-size.guide.row5Effect">复制该行当前显示的数值，不附带单位，也不是完整换算表。</td>
+                            <td data-i18n="dev.file-size.guide.row5Tip">需要带单位文本时，请自行补上该行单位或手动选择表格内容。</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="dev.file-size.guide.tipsTitle">使用建议</h4>
+                    <ul>
+                        <li data-i18n="dev.file-size.guide.tip1">操作系统容量排查优先试 IEC，硬盘厂商标称和十进制网络容量优先试 SI，再比较同一单位下的数值。</li>
+                        <li data-i18n="dev.file-size.guide.tip2">输入 4.7、0.25 等非负小数可直接换算；不要输入 100MB 或带千位分隔符的字符串。</li>
+                        <li data-i18n="dev.file-size.guide.tip3">需要精确字节级结果或超长小数时，把显示值当作近似参考，并用整数字节重新核算。</li>
+                    </ul>
+                    <h4 data-i18n="dev.file-size.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="dev.file-size.guide.mistake1">以为页面会同时显示 KB 与 KiB 两套结果；实际上必须切换标准并分别查看。</li>
+                        <li data-i18n="dev.file-size.guide.mistake2">把 6 位有效数字的显示结果当成无舍入的精确值，或误以为使用了 BigInt。</li>
+                        <li data-i18n="dev.file-size.guide.mistake3">在数值框中输入“1GB”、负数或带逗号的容量文本；这些不是受支持的数值输入形式。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header><h3 data-i18n="dev.file-size.guide.relatedTitle">相关工具</h3></header>
+                <div class="info-content">
+                    <p data-i18n="dev.file-size.guide.relatedIntro">继续处理进制数值、压缩文件或查找重复文件。</p>
+                    <ul class="related-tools">
+                        <li><a href="/dev/base-convert/" data-i18n="dev.file-size.guide.rel1">进制转换</a></li>
+                        <li><a href="/tool/file-compressor/" data-i18n="dev.file-size.guide.rel2">文件压缩</a></li>
+                        <li><a href="/tool/duplicate-finder/" data-i18n="dev.file-size.guide.rel3">重复文件查找</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="dev.file-size.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
+</div>
 
 
 
@@ -602,7 +663,7 @@
 
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script>
         // Unit definitions

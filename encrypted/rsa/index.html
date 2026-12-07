@@ -12,9 +12,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -51,7 +51,7 @@
     <script src="/common/js/ads.js?v=dfd522d58c" async></script>
     <style>
         @import '/common/css/style.css?v=eba2470d7b';
-        @import '/common/css/utils.css?v=9a85e39f1f';
+        @import '/common/css/utils.css?v=31945d77ee';
         @import '/common/css/i18n.css?v=11aac644e3';
     </style>
     <style>
@@ -366,7 +366,7 @@
                 查看详细使用文档与 FAQ</a>
             <a href="javascript:void(0)" id="back-home-link" data-i18n-title="common.buttons.backHomeTitle"
                 data-i18n="common.buttons.backHome"><i class="fas fa-home"></i> 返回首页</a>
-            <p data-i18n="encrypted.rsa.intro">在线生成RSA密钥对，支持多种密钥长度，输出PEM格式公钥和私钥，适用于加密通信、数字签名等场景</p>
+            <p data-i18n="encrypted.rsa.intro">RSA-OAEP 密钥对生成工具，支持 1024~4096 位及 PEM、Base64 DER、SSH、JWK 导出；仅生成和管理密钥，不提供加密或签名</p>
             <p class="description" data-i18n="common.privacyNote">
                 *（<b><em>所有处理完全在您本地浏览器中完成，本站绝不收集、不存储、不传播、不上传您的任何数据文件</em></b>）</p>
         </section>
@@ -447,8 +447,7 @@
                         <li data-i18n="encrypted.rsa.problem1">对称加密（如
                             AES）使用同一个密钥加密和解密——密钥分发是最大难题。如何安全地将密钥传给对方？如果密钥在传输中被截获，整个加密体系就崩溃了。RSA
                             非对称加密用一对密钥解决这个问题——公钥加密，私钥解密。公钥可以公开分享，私钥永远保密。</li>
-                        <li data-i18n="encrypted.rsa.problem2">本工具使用 Web Crypto API（浏览器原生加密接口）生成 RSA 密钥对——支持
-                            2048 位和 4096 位密钥长度，支持 PKCS#8（PEM 格式）和 SPKI（PEM 格式）导出。公钥用于加密，私钥用于解密——也可用于数字签名。</li>
+                        <li data-i18n="encrypted.rsa.problem2">本页使用 Web Crypto 生成 RSA-OAEP 密钥对，模数长度可选 1024~4096 位，公钥指数 65537，哈希参数 SHA-256。生成后可分别导出公钥和私钥，但不提供加密、解密、签名或验签。</li>
                         <li data-i18n="encrypted.rsa.problem3">RSA 的安全性基于大数分解难题——两个大素数的乘积容易计算，但从乘积分解回素数极其困难。2048
                             位 RSA 的安全性相当于 112 位对称加密——以当前计算能力，分解 2048 位 RSA 密钥需要数十亿年。</li>
                     </ul>
@@ -472,9 +471,7 @@
                             4096 位（高安全）——密钥越长越安全，但生成和运算越慢。</li>
                         <li data-i18n="encrypted.rsa.featureExport"><strong>多格式导出：</strong>PEM
                             格式（通用）、复制文本或下载文件——方便在不同系统和语言间使用。</li>
-                        <li data-i18n="encrypted.rsa.featureSecurity">
-                            <strong>纯前端生成：</strong>密钥对在浏览器中生成——私钥不离开你的设备，不上传到任何服务器。
-                        </li>
+                        <li data-i18n="encrypted.rsa.featureSecurity"><strong>私钥保护：</strong>私钥可复制和下载，导出内容没有口令加密，也不会自动云端备份。任何获得私钥文件或完整 JWK 的人都可能冒充你或解密数据。</li>
                     </ul>
                 </div>
             </article>
@@ -486,8 +483,7 @@
                 <div class="info-content">
                     <h4 data-i18n="encrypted.rsa.usageStep1Title">第一步：配置参数</h4>
                     <ul>
-                        <li data-i18n="encrypted.rsa.usageKeySize"><strong>密钥长度：</strong>2048 位（通用，安全级别足够）或 4096
-                            位（高安全，生成较慢）。一般场景 2048 位即可。</li>
+                        <li data-i18n="encrypted.rsa.usageKeySize"><strong>密钥长度：</strong>可选 1024、2048、3072、4096，默认 2048。位数越高通常生成越慢；1024 位仅适合兼容旧测试，不建议新生产环境使用。</li>
                         <li data-i18n="encrypted.rsa.usageFormat"><strong>输出格式：</strong>PEM 格式（Base64
                             文本，最通用）——适合直接粘贴到配置文件或代码中。</li>
                     </ul>
@@ -546,10 +542,8 @@
                     <ul>
                         <li data-i18n="encrypted.rsa.noteFaq1"><strong>Q: RSA 能加密大文件吗？</strong>A: RSA
                             只能加密小于密钥长度的数据——2048 位 RSA 最多加密 245 字节。大文件应使用混合加密（AES 加密数据 + RSA 加密 AES 密钥）。</li>
-                        <li data-i18n="encrypted.rsa.noteFaq2"><strong>Q: 公钥和私钥能互换吗？</strong>A: 技术上 RSA
-                            的公钥和私钥可以互换使用——但语义上不应互换。公钥加密的数据只有私钥能解密，反之亦然。</li>
-                        <li data-i18n="encrypted.rsa.noteFaq3"><strong>Q: 生成的密钥安全吗？</strong>A: 使用 Web Crypto
-                            API——浏览器底层的密码学安全随机数生成器。与 OpenSSL 等系统级工具的安全级别相同。</li>
+                        <li data-i18n="encrypted.rsa.noteFaq2"><strong>Q: 私钥需要加密保存吗？</strong>A: 需要严格控制访问。当前下载的 PEM/OpenSSH 私钥没有口令加密；可放入加密磁盘、密码管理器、密钥库或 HSM，并按目标平台要求设置额外保护。</li>
+                        <li data-i18n="encrypted.rsa.noteFaq3"><strong>Q: 为什么 SSH 客户端不接受公钥？</strong>A: 确认复制的是 PUBLIC KEY 区域中选择 SSH 格式后的 ssh-rsa 公钥，而不是 PEM 公钥或私钥；同时检查服务器是否允许 ssh-rsa/SHA-1 相关算法。</li>
                         <li data-i18n="encrypted.rsa.noteFaq5"><strong>Q: 生成的 SSH 格式为什么不能直接用于 GitHub？</strong>A:
                             选择 SSH 格式时，公钥为 <code>ssh-rsa</code> 单行格式，私钥为
                             <code>-----BEGIN OPENSSH PRIVATE KEY-----</code> 格式。GitHub 要求 RSA 密钥至少 3072 位，请在此选择
@@ -557,6 +551,77 @@
                             <code>~/.ssh/id_rsa</code> 即可使用。
                         </li>
                     </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="encrypted.rsa.guide.scenarioTitle">适用场景：在浏览器生成并导出 RSA 密钥对</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="encrypted.rsa.guide.scenarioIntro">本页通过 Web Crypto API 生成 RSA-OAEP 密钥对，公钥指数为 65537，签名/摘要参数使用 SHA-256。可选 1024、2048、3072、4096 位并导出 PEM、DER、SSH、JWK。当前只负责生成、显示、复制和下载密钥，不提供 RSA 加密、解密、签名或验签操作。</p>
+                    <h4 data-i18n="encrypted.rsa.guide.tableTitle">密钥长度与四种导出格式</h4>
+                    <table class="info-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="encrypted.rsa.guide.thScene">项目</th>
+                                <th data-i18n="encrypted.rsa.guide.thEffect">实际行为</th>
+                                <th data-i18n="encrypted.rsa.guide.thTip">注意事项</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td data-i18n="encrypted.rsa.guide.row1Scene">密钥长度</td>
+                            <td data-i18n="encrypted.rsa.guide.row1Effect">界面提供 1024/2048/3072/4096，默认 2048</td>
+                            <td data-i18n="encrypted.rsa.guide.row1Tip">1024 位不适合现代安全用途；4096 位生成和导出可能较慢，浏览器也可能拒绝某些长度</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="encrypted.rsa.guide.row2Scene">PEM</td>
+                            <td data-i18n="encrypted.rsa.guide.row2Effect">公钥为 SubjectPublicKeyInfo，私钥为 PKCS#8，均转成 Base64 PEM</td>
+                            <td data-i18n="encrypted.rsa.guide.row2Tip">私钥没有口令加密；不要公开或提交到代码仓库</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="encrypted.rsa.guide.row3Scene">DER</td>
+                            <td data-i18n="encrypted.rsa.guide.row3Effect">文本区显示 SPKI/PKCS#8 二进制数据的 Base64；下载扩展名虽为 .der</td>
+                            <td data-i18n="encrypted.rsa.guide.row3Tip">当前下载的是 Base64 文本而非原始 DER 字节，需要二进制 DER 时应先解码</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="encrypted.rsa.guide.row4Scene">SSH</td>
+                            <td data-i18n="encrypted.rsa.guide.row4Effect">公钥输出 ssh-rsa 单行格式；私钥输出未加密的 OpenSSH 新格式</td>
+                            <td data-i18n="encrypted.rsa.guide.row4Tip">生成后可用 ssh-keygen 等工具校验；旧系统对 ssh-rsa 的支持可能受限</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="encrypted.rsa.guide.row5Scene">JWK</td>
+                            <td data-i18n="encrypted.rsa.guide.row5Effect">导出 JSON Web Key；私钥包含 d、p、q 等敏感参数</td>
+                            <td data-i18n="encrypted.rsa.guide.row5Tip">分享公钥时只分享公钥文本；完整私钥 JWK 等同于账户凭证</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="encrypted.rsa.guide.tipsTitle">保管与使用建议</h4>
+                    <ul>
+                        <li data-i18n="encrypted.rsa.guide.tip1"><strong>优先 2048 位或更高：</strong>新系统建议至少 2048 位，并根据合规和性能要求选择 3072/4096；不要把 1024 位用于新的生产环境。</li>
+                        <li data-i18n="encrypted.rsa.guide.tip2"><strong>私钥离线保管：</strong>下载后限制文件权限，使用密码管理器、密钥库或硬件安全模块；当前导出的 PEM/OpenSSH 私钥没有额外口令保护。</li>
+                        <li data-i18n="encrypted.rsa.guide.tip3"><strong>核对目标格式：</strong>SSH 公钥、SPKI 公钥、PKCS#8 私钥和 JWK 用途不同；粘贴到服务器前确认是否需要 AuthorizedKeys、证书或特定加密填充。</li>
+                    </ul>
+                    <h4 data-i18n="encrypted.rsa.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="encrypted.rsa.guide.mistake1"><strong>以为本页能加密或签名：</strong>页面只生成和导出密钥，没有消息输入、RSA-OAEP 加解密或 PKCS#1 v1.5 签名功能。</li>
+                        <li data-i18n="encrypted.rsa.guide.mistake2"><strong>以为 .der 文件就是二进制 DER：</strong>下载逻辑直接保存 textarea 中的 Base64 字符串，只是使用 .der 扩展名和 octet-stream 类型。</li>
+                        <li data-i18n="encrypted.rsa.guide.mistake3"><strong>以为私钥已加密或会自动保存：</strong>导出的是未加密私钥，刷新页面后不能依赖页面恢复；也没有密钥备份、口令保护或云端同步。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="encrypted.rsa.guide.relatedTitle">相关工具</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="encrypted.rsa.guide.relatedIntro">需要对称加密、JWT HMAC 调试或 SSH 相关操作时：</p>
+                    <ul class="related-tools">
+                        <li><a href="/encrypted/aes/" data-i18n="encrypted.rsa.guide.rel1">AES 文本加密</a></li>
+                        <li><a href="/encrypted/token/" data-i18n="encrypted.rsa.guide.rel2">JWT 签名调试</a></li>
+                        <li><a href="/encrypted/cert/" data-i18n="encrypted.rsa.guide.rel3">X.509 证书解析</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="encrypted.rsa.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
                 </div>
             </article>
         </div>
@@ -581,7 +646,7 @@
 
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script>
         /**

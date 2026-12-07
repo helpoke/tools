@@ -10,9 +10,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -43,7 +43,7 @@
     <link rel="alternate" hreflang="x-default" href="https://helpoke.com/image/compressor/">
     <link rel="stylesheet" href="style.css?v=0c6c91205f">
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
 
     <script src="/common/lib/jszip.min.js?v=f12f367798" defer></script>
@@ -154,16 +154,13 @@
                         </select>
                     </div>
                     <p class="setting-tip" data-i18n="image.compressor.algorithmTip">
-                        <b>没有最优的压缩算法，只有最适合自己的压缩策略</b>。不同的压缩算法适用于不同的场景：</br> - <b>默认压缩</b>：平衡质量和大小，保持原始图片格式。<span
+                        <b>没有最优的压缩算法，只有最适合自己的压缩策略</b>。不同的压缩算法适用于不同的场景：</br> -
+                        <b>默认压缩</b>：平衡质量和大小，保持原始图片格式。<span
                             class="orange-text">不适用于PNG透明图片</span>。<b>推荐场景</b>：一般JPG图片，需要保持原始格式的非透明图片</br> -
                         <b>无损压缩</b>：保持最高质量和原始扩展名。<span
                             class="orange-text">不推荐用于JPG图片</span>，会导致图片增大或无法有效压缩。<b>推荐场景</b>：PNG透明图片、需要保留完整图像信息</br> -
                         <b>强力压缩</b>：优先减小文件大小，统一转换为JPG格式以获得最佳压缩率，会显著降低图像质量。<b>推荐场景</b>：极致减小文件体积，对图像质量要求不高</br> -
-                        <b>WebP格式</b>：现代浏览器高效图像格式，能在保持较高质量的同时显著减小文件体积。<b>推荐场景</b>：网站图片、支持WebP的应用，追求高质量和小体积平衡</span>。<b>推荐场景</b>：一般JPG图片，需要保持原始格式的非透明图片</br>
-                        - <b>无损压缩</b>：保持最高质量和原始扩展名。<span
-                            class="orange-text">不推荐用于JPG图片</span>，会导致图片增大或无法有效压缩。<b>推荐场景</b>：PNG透明图片、需要保留完整图像信息</br>
-                        - <b>强力压缩</b>：优先减小文件大小，统一转换为JPG格式以获得最佳压缩率，会显著降低图像质量。<b>推荐场景</b>：极致减小文件体积，对图像质量要求不高</br>
-                        - <b>WebP格式</b>：现代浏览器高效图像格式，能在保持较高质量的同时显著减小文件体积。<b>推荐场景</b>：网站图片、支持WebP的应用，追求高质量和小体积平衡
+                        <b>WebP格式</b>：现代浏览器高效图像格式，能在保持较高质量的同时显著减小文件体积。<b>推荐场景</b>：网站图片、支持WebP的应用，追求高质量和小体积平衡
                     </p>
                 </div>
                 <div class="settings-section-lg">
@@ -370,6 +367,82 @@
                     </ul>
                 </div>
             </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="image.compressor.guide.scenariosTitle">实战场景与参数速查</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="image.compressor.guide.scenariosIntro">压缩的目标不是“把图压到最小”，而是在不影响用途的前提下减小体积。先确定图片最终用在哪里，再决定尺寸和质量，通常比反复试参数更有效。</p>
+                    <ul>
+                        <li data-i18n="image.compressor.guide.scenarioEcom"><strong>电商商品图：</strong>平台通常限制单图大小，详情页又要加载多张图。建议宽度 1200–1600px、质量 75–85，优先 JPG 或 WebP；原始高清图单独存档。</li>
+                        <li data-i18n="image.compressor.guide.scenarioMedia"><strong>公众号与自媒体配图：</strong>手机原图常见 5–10MB，上传慢、排版卡。建议长边 1920px、质量 75–85，肉眼几乎看不出差别。</li>
+                        <li data-i18n="image.compressor.guide.scenarioWeb"><strong>网站与小程序：</strong>图片直接影响首屏加载速度。优先 WebP，宽度取实际展示宽度的 2 倍即可，不必保留原图分辨率。</li>
+                        <li data-i18n="image.compressor.guide.scenarioEmail"><strong>邮件与表单附件：</strong>多数邮箱限制 10–25MB。先缩小尺寸，再降质量，通常比只降质量更有效。</li>
+                    </ul>
+                    <h4 data-i18n="image.compressor.guide.tableTitle">四种算法怎么选</h4>
+                    <table class="info-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="image.compressor.guide.tableAlgorithm">算法</th>
+                                <th data-i18n="image.compressor.guide.tableBest">适合</th>
+                                <th data-i18n="image.compressor.guide.tableAvoid">不适合</th>
+                                <th data-i18n="image.compressor.guide.tableQuality">建议质量</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td data-i18n="image.compressor.guide.algoDefault">默认压缩</td>
+                                <td data-i18n="image.compressor.guide.algoDefaultBest">JPG、普通照片、需要保持原格式</td>
+                                <td data-i18n="image.compressor.guide.algoDefaultAvoid">PNG 透明图</td>
+                                <td data-i18n="image.compressor.guide.algoDefaultQuality">75–85</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="image.compressor.guide.algoLossless">无损压缩</td>
+                                <td data-i18n="image.compressor.guide.algoLosslessBest">PNG 透明图、图标、需要保留像素</td>
+                                <td data-i18n="image.compressor.guide.algoLosslessAvoid">JPG（可能不降反增）</td>
+                                <td data-i18n="image.compressor.guide.algoLosslessQuality">无需设置</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="image.compressor.guide.algoAggressive">强力压缩</td>
+                                <td data-i18n="image.compressor.guide.algoAggressiveBest">只求最小体积、可接受画质下降</td>
+                                <td data-i18n="image.compressor.guide.algoAggressiveAvoid">文字截图、透明图</td>
+                                <td data-i18n="image.compressor.guide.algoAggressiveQuality">60–75</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="image.compressor.guide.algoWebp">WebP</td>
+                                <td data-i18n="image.compressor.guide.algoWebpBest">网站、小程序、现代浏览器</td>
+                                <td data-i18n="image.compressor.guide.algoWebpAvoid">需要兼容老旧系统</td>
+                                <td data-i18n="image.compressor.guide.algoWebpQuality">75–85</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p data-i18n="image.compressor.guide.qualityGuide"><strong>质量怎么填：</strong>网页配图 70–80；公众号/社交媒体 75–85；打印或需要保留细节 90–100。把宽度减半，像素总量会降到四分之一，往往比单纯降质量更有效。</p>
+                    <h4 data-i18n="image.compressor.guide.mistakesTitle">四个常见错误</h4>
+                    <ul>
+                        <li data-i18n="image.compressor.guide.mistake1">PNG 透明图用默认或强力压缩：透明区域会变黑，应选无损或 WebP。</li>
+                        <li data-i18n="image.compressor.guide.mistake2">对已压缩的 JPG 反复压缩：每次有损编码都会叠加损失，尽量从原图开始。</li>
+                        <li data-i18n="image.compressor.guide.mistake3">质量拉到 95% 以上：体积明显变大，肉眼却几乎看不出差别。</li>
+                        <li data-i18n="image.compressor.guide.mistake4">给小图设置更大的最大尺寸：工具只缩小、不放大，不会提升清晰度。</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="image.compressor.guide.relatedTitle">相关工具与教程</h3>
+                </header>
+                <div class="info-content">
+                    <ul class="related-tools">
+                        <li><a href="/image/convert/" data-i18n="image.compressor.guide.relatedConvert">图片格式转换：JPG / PNG / WebP / ICO 互转</a></li>
+                        <li><a href="/image/resizer/" data-i18n="image.compressor.guide.relatedResizer">图片尺寸缩放：按平台要求调整分辨率</a></li>
+                        <li><a href="/image/cropping/" data-i18n="image.compressor.guide.relatedCropping">图片裁剪：去掉多余画面，减少无效像素</a></li>
+                        <li><a href="/blog/webp-image-optimization.html" data-i18n="image.compressor.guide.relatedWebp">教程：WebP 为什么能比 PNG 小 30%</a></li>
+                        <li><a href="/privacy/" data-i18n="image.compressor.guide.relatedPrivacy">隐私说明：图片为什么不需要上传</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="image.compressor.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-06。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
         </div>
 
 
@@ -391,7 +464,7 @@
         </div>
     </main>
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="script.js?v=f1dd564709" defer></script>

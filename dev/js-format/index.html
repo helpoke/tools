@@ -11,9 +11,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -44,7 +44,7 @@
     <link rel="alternate" hreflang="x-default" href="https://helpoke.com/dev/js-format/">
 
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <link rel="stylesheet" href="style.css?v=46bb77037d">
     <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=ce6f72d6b4">
@@ -182,13 +182,11 @@
                     </ul>
                     <h4 data-i18n="dev.jsFormat.featuresTitle">核心功能</h4>
                     <ul>
-                        <li data-i18n="dev.jsFormat.featureOnline"><strong>格式化与验证：</strong>一键格式化 JavaScript
-                            代码——自动修正缩进、对齐括号、统一分号。验证模式检查语法错误并显示错误行号。</li>
+                        <li data-i18n="dev.jsFormat.featureOnline"><strong>格式化与验证：</strong>格式化只会 trim 每行、删除空行，并按行尾的 {、[、( 与行首闭合符号增加或减少 2 空格缩进；不会统一分号或完整重排括号。验证先尝试 new Function，失败后用 Lezer 复核模块语法，不执行代码。</li>
                         <li data-i18n="dev.jsFormat.featurePreview">
                             <strong>语法高亮：</strong>格式化后的代码自动高亮显示——关键字、字符串、数字、注释用不同颜色标记，提升可读性。
                         </li>
-                        <li data-i18n="dev.jsFormat.featureExport"><strong>压缩输出：</strong>去除空格和注释，生成紧凑的 JavaScript
-                            代码——适合生产环境部署。</li>
+                        <li data-i18n="dev.jsFormat.featureExport"><strong>简化压缩：</strong>压缩会删除块注释和 // 行注释、合并空白，并去掉部分标点周围的空格；它不是完整的 JavaScript 压缩器，不会缩短变量名或做安全语法转换，处理字符串、模板字面量和自动分号插入时需要复核。</li>
                         <li data-i18n="dev.jsFormat.featureSecurity"><strong>纯前端处理：</strong>所有处理在浏览器中完成——代码不上传到服务器。</li>
                     </ul>
                 </div>
@@ -228,8 +226,7 @@
                     </ul>
                     <h4 data-i18n="dev.jsFormat.usageShortcutsTitle">注意事项</h4>
                     <ul>
-                        <li data-i18n="dev.jsFormat.shortcut1"><strong>分号规则：</strong>JavaScript
-                            有自动分号插入（ASI）机制——但建议显式添加分号避免歧义。格式化会统一分号风格。</li>
+                        <li data-i18n="dev.jsFormat.shortcut1"><strong>分号规则：</strong>JavaScript 的自动分号插入不能覆盖所有续写场景，但当前格式化器不会添加或统一分号；是否补分号需要按项目风格手动处理，压缩后尤其要检查语句连接。</li>
                         <li data-i18n="dev.jsFormat.shortcut2"><strong>缩进风格：</strong>社区主流使用 2 空格或 4 空格缩进——格式化默认使用 2 空格。
                         </li>
                         <li data-i18n="dev.jsFormat.shortcut3"><strong>引号选择：</strong>字符串可用单引号或双引号——建议项目内统一。格式化不改变引号类型。
@@ -286,7 +283,72 @@
                     </ul>
                 </div>
             </article>
-        </div>
+                    <article class="info-details">
+                <header><h3 data-i18n="dev.jsFormat.guide.scenarioTitle">适用场景与边界</h3></header>
+                <div class="info-content">
+                    <p data-i18n="dev.jsFormat.guide.scenarioIntro">适合整理已有换行的 JavaScript/ES 模块片段、做基础语法检查和轻度去空白；不是 Prettier、ESLint、Terser 或完整构建工具，也不会运行代码或检查业务逻辑。</p>
+                    <h4 data-i18n="dev.jsFormat.guide.tableTitle">按钮的真实处理方式</h4>
+                    <table class="info-table">
+                        <thead><tr>
+                            <th data-i18n="dev.jsFormat.guide.thScene">操作</th>
+                            <th data-i18n="dev.jsFormat.guide.thEffect">实际效果</th>
+                            <th data-i18n="dev.jsFormat.guide.thTip">限制</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr>
+                            <td data-i18n="dev.jsFormat.guide.row1Scene">格式化</td>
+                            <td data-i18n="dev.jsFormat.guide.row1Effect">先做语法检查，再删除空行、trim 每行并按简单规则增减 2 空格缩进。</td>
+                            <td data-i18n="dev.jsFormat.guide.row1Tip">同一行中的多个语句、对象或回调不会被完整展开重排。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="dev.jsFormat.guide.row2Scene">校验语法</td>
+                            <td data-i18n="dev.jsFormat.guide.row2Effect">先以脚本方式解析；失败时再用 Lezer 检查 import/export 等模块语法，并显示首个错误及附近代码。</td>
+                            <td data-i18n="dev.jsFormat.guide.row2Tip">通过解析不代表没有运行时错误、类型问题或安全问题。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="dev.jsFormat.guide.row3Scene">压缩</td>
+                            <td data-i18n="dev.jsFormat.guide.row3Effect">删除注释并合并空白，再移除 {}();,: 等标点附近的部分空格。</td>
+                            <td data-i18n="dev.jsFormat.guide.row3Tip">没有变量改名、死代码消除或 source map；不能直接等同于生产级压缩。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="dev.jsFormat.guide.row4Scene">折叠与展开</td>
+                            <td data-i18n="dev.jsFormat.guide.row4Effect">格式化成功后启用，可使用 CodeMirror 的全部折叠与展开命令。</td>
+                            <td data-i18n="dev.jsFormat.guide.row4Tip">手动编辑或压缩后按钮会停用，需重新格式化。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="dev.jsFormat.guide.row5Scene">示例、复制与清空</td>
+                            <td data-i18n="dev.jsFormat.guide.row5Effect">示例会载入代码并自动格式化；复制读取整个编辑器，清空同时清除错误面板。</td>
+                            <td data-i18n="dev.jsFormat.guide.row5Tip">复制前请确认当前编辑器中的版本，页面没有独立输出窗格。</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="dev.jsFormat.guide.tipsTitle">使用建议</h4>
+                    <ul>
+                        <li data-i18n="dev.jsFormat.guide.tip1">先备份原始代码，再格式化；复杂表达式、单行对象和依赖 ASI 的代码应人工复核。</li>
+                        <li data-i18n="dev.jsFormat.guide.tip2">需要团队统一风格或 ESLint 规则时，把结果交给项目自己的 Prettier/ESLint 配置处理。</li>
+                        <li data-i18n="dev.jsFormat.guide.tip3">压缩后先做测试再部署，尤其检查字符串中的 //、/*、模板字面量和下一行以 (、[ 开头的情况。</li>
+                    </ul>
+                    <h4 data-i18n="dev.jsFormat.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="dev.jsFormat.guide.mistake1">以为格式化会补分号、改变引号或完整对齐括号；这些转换均未实现。</li>
+                        <li data-i18n="dev.jsFormat.guide.mistake2">把“语法有效”当成“压缩安全”；正则删除注释和空白可能改变某些字符串或语句边界。</li>
+                        <li data-i18n="dev.jsFormat.guide.mistake3">认为工具会执行 fetch、修改文件或检查 TypeScript 类型；它只处理浏览器中的文本。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header><h3 data-i18n="dev.jsFormat.guide.relatedTitle">相关前端工具</h3></header>
+                <div class="info-content">
+                    <p data-i18n="dev.jsFormat.guide.relatedIntro">继续整理 HTML、Pug 或测试正则表达式。</p>
+                    <ul class="related-tools">
+                        <li><a href="/dev/htm5/" data-i18n="dev.jsFormat.guide.rel1">HTML 格式化</a></li>
+                        <li><a href="/dev/pug/" data-i18n="dev.jsFormat.guide.rel2">Pug 格式化</a></li>
+                        <li><a href="/dev/regex/" data-i18n="dev.jsFormat.guide.rel3">正则表达式测试</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="dev.jsFormat.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
+</div>
 
 
         <!-- Footer component container -->
@@ -308,7 +370,7 @@
     </main>
 
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
 </body>

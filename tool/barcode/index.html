@@ -10,9 +10,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -49,7 +49,7 @@
     <script src="./lib/JsBarcode.all.min.js?v=6cce269ab3" defer></script>
     <style>
         @import '/common/css/style.css?v=eba2470d7b';
-        @import '/common/css/utils.css?v=9a85e39f1f';
+        @import '/common/css/utils.css?v=31945d77ee';
         @import '/common/css/i18n.css?v=11aac644e3';
     </style>
     <style>
@@ -437,14 +437,11 @@
                 <div class="info-content">
                     <h4 data-i18n="tool.barcode.problemsTitle">条形码背后的编码规则</h4>
                     <ul>
-                        <li data-i18n="tool.barcode.problem1">
-                            超市收银台"滴"的一声、快递单上的黑色条纹、图书封底的数字图案——这些都是条形码，但它们遵循完全不同的编码标准。CODE128 可以编码任意 ASCII
-                            字符，EAN-13 只能编码 13 位数字但全球通用，UPC-A 是北美商品标准，CODE39 用于工业和军事领域——选错编码格式，扫描枪就读不出来。</li>
+                        <li data-i18n="tool.barcode.problem1">超市收银台、快递面单和图书封底的条纹可能遵循不同编码标准。CODE128 可编码其字符集内的 ASCII 内容；标准 EAN-13 为 13 位数字，本工具也接受 12 位并自动补校验位；UPC-A 用于北美商品，CODE39 常见于工业编号。选错位制或输入不符合字符集，都可能无法扫描。</li>
                         <li data-i18n="tool.barcode.problem2">本工具支持 8
                             种条形码标准：CODE128（通用）、EAN-13（商品）、EAN-8（小型商品）、UPC-A（美国）、CODE39（工业）、ITF-14（物流外箱）、MSI（库存）、Pharmacode（药品）。每种格式都有严格的字符集和位数限制——工具自动校验输入是否符合所选格式的要求，避免生成无法扫描的"废码"。
                         </li>
-                        <li data-i18n="tool.barcode.problem3">基于 JsBarcode 库在浏览器中生成矢量条形码——输出为 SVG
-                            格式，无论放大多少倍都不会模糊。可以自定义宽度、高度、是否显示文字等参数。生成的条形码可以直接下载为 SVG 文件或打印到标签上。</li>
+                        <li data-i18n="tool.barcode.problem3">JsBarcode 在浏览器中生成 SVG 预览，可调整线宽、高度和是否显示文字。点击下载时，页面会把条码绘制到 Canvas 并导出 PNG；不会直接保存 SVG，也不承诺特定 DPI 下的印刷尺寸。</li>
                     </ul>
                     <h4 data-i18n="tool.barcode.formatTitle">八种编码标准的适用场景</h4>
                     <ul>
@@ -457,15 +454,9 @@
                     </ul>
                     <h4 data-i18n="tool.barcode.featuresTitle">生成参数详解</h4>
                     <ul>
-                        <li data-i18n="tool.barcode.featureOnline"><strong>SVG 矢量输出：</strong>条形码使用 SVG
-                            格式渲染——每条线都是矢量路径，不是像素。这意味着无论放大到多大，线条边缘都锐利清晰。打印到标签上、嵌入到文档中、显示在网页上——都不会模糊。</li>
-                        <li data-i18n="tool.barcode.featurePreview">
-                            <strong>实时预览：</strong>输入内容后条形码立即生成并显示。切换格式、调整宽度/高度时实时更新——不需要点击"生成"按钮。
-                        </li>
-                        <li data-i18n="tool.barcode.featureExport">
-                            <strong>自定义尺寸：</strong>宽度（单条线的粗细，1-5px）和高度（条形码整体高度，20-200px）都可以调节。宽度过小可能导致扫描枪无法识别——建议不低于
-                            2px。
-                        </li>
+                        <li data-i18n="tool.barcode.featureOnline"><strong>SVG 预览：</strong>页面中的条码由 SVG 线条和文字构成，适合清晰显示和另行提取；但“下载 PNG”会位图化，放大后的清晰度取决于下载像素尺寸和排版缩放。</li>
+                        <li data-i18n="tool.barcode.featurePreview"><strong>校验与生成：</strong>输入时会检查当前格式的位数和字符要求，但不会每次按键都重绘条码。点击“生成条形码”后才更新预览；切换格式或选项后也应重新生成。</li>
+                        <li data-i18n="tool.barcode.featureExport"><strong>实际尺寸选项：</strong>线宽只能选 1、2、3，高度只能选 50、80、120、150px，并非 1~5px 或 20~200px 的任意数值。它们不是毫米尺寸，打印前需实测。</li>
                         <li data-i18n="tool.barcode.featureSecurity">
                             <strong>显示/隐藏文字：</strong>条形码下方的文字（人类可读字符）可以选择显示或隐藏。显示文字方便人工核对，隐藏文字适合只需要机器扫描的场景。
                         </li>
@@ -480,8 +471,7 @@
                 <div class="info-content">
                     <h4 data-i18n="tool.barcode.usageInputTitle">输入内容</h4>
                     <ul>
-                        <li data-i18n="tool.barcode.usageInput1"><strong>输入编码内容：</strong>根据选择的格式输入对应内容——CODE128
-                            可以输入任意文字，EAN-13 必须输入 13 位数字，UPC-A 必须输入 12 位数字。</li>
+                        <li data-i18n="tool.barcode.usageInput1"><strong>输入编码内容：</strong>CODE128 支持其字符集内的 ASCII 内容；EAN-13 可输入 12 位（自动补校验位）或 13 位数字，UPC-A 对应 11/12 位，EAN-8 对应 7/8 位。</li>
                         <li data-i18n="tool.barcode.usageInput2">
                             <strong>格式校验：</strong>工具实时检查输入是否符合格式要求。不符合时显示红色提示——比如 EAN-13 输入了字母会提示"只能包含数字"。
                         </li>
@@ -506,30 +496,24 @@
                     </ul>
                     <h4 data-i18n="tool.barcode.usageStyleTitle">调整样式</h4>
                     <ul>
-                        <li data-i18n="tool.barcode.usageStyle1"><strong>宽度：</strong>每条线的粗细（1-5px）。打印用途建议
-                            2-3px，屏幕显示可以 1-2px。</li>
-                        <li data-i18n="tool.barcode.usageStyle2"><strong>高度：</strong>条形码整体高度（20-200px）。建议不低于
-                            50px——太矮的条形码扫描枪可能难以识别。</li>
+                        <li data-i18n="tool.barcode.usageStyle1"><strong>线宽：</strong>下拉选项为 1、2、3，默认 2，单位是 JsBarcode 的绘制像素倍数，并非任意 1~5px 输入。打印后应实测扫描效果。</li>
+                        <li data-i18n="tool.barcode.usageStyle2"><strong>高度：</strong>可选 50、80、120、150px，默认 80px。这里不是毫米尺寸，也不能直接设置 20~200 的任意值。</li>
                         <li data-i18n="tool.barcode.usageStyle3">
                             <strong>显示文字：</strong>条形码下方是否显示编码内容。打印标签建议显示，嵌入网页可以隐藏。
                         </li>
                     </ul>
                     <h4 data-i18n="tool.barcode.usageGenerateTitle">下载结果</h4>
                     <ul>
-                        <li data-i18n="tool.barcode.usageGenerate1"><strong>SVG 下载：</strong>点击下载按钮保存 SVG 文件。SVG
-                            是矢量格式，可以无损缩放。</li>
-                        <li data-i18n="tool.barcode.usageGenerate2"><strong>打印使用：</strong>SVG 可以直接导入到 AI/CDR
-                            等设计软件中排版打印。也可以直接在浏览器中打印。</li>
-                        <li data-i18n="tool.barcode.usageGenerate3"><strong>PNG 需求：</strong>如果目标系统不支持
-                            SVG，可以在设计软件中导出为 PNG——建议分辨率不低于 300dpi。</li>
+                        <li data-i18n="tool.barcode.usageGenerate1"><strong>PNG 下载：</strong>点击下载按钮会把当前 SVG 绘制到 Canvas 并保存为 PNG，文件名包含条码内容；不会直接保存 SVG。</li>
+                        <li data-i18n="tool.barcode.usageGenerate2"><strong>打印使用：</strong>PNG 可直接放入文档或排版软件；若需要矢量条码，可从页面中的 SVG 另行导出，并检查最终印刷尺寸。</li>
+                        <li data-i18n="tool.barcode.usageGenerate3"><strong>需要矢量图时：</strong>当前下载按钮只导出 PNG。若排版流程必须使用 SVG，可从页面生成的 SVG 元素另行导出，并在设计软件中检查尺寸、文字和静区。</li>
                     </ul>
                     <h4 data-i18n="tool.barcode.usageAdviceTitle">条形码设计建议</h4>
                     <ul>
                         <li data-i18n="tool.barcode.usageAdvice1">
                             <strong>对比度：</strong>条形码必须高对比度——黑条白底是最安全的组合。避免使用彩色条码（红色条码很多扫描枪读不出来）。
                         </li>
-                        <li data-i18n="tool.barcode.usageAdvice2"><strong>留白区域：</strong>条形码左右两侧需要留出"静区"（至少 5mm
-                            的空白区域）——扫描枪依靠静区识别条形码的起始和结束位置。</li>
+                        <li data-i18n="tool.barcode.usageAdvice2"><strong>留白区域：</strong>条码两侧需要足够静区，具体宽度取决于码制和扫描规范，不能一概写成至少 5mm。不要让文字、边框或裁剪线侵入静区。</li>
                         <li data-i18n="tool.barcode.usageAdvice3"><strong>最小尺寸：</strong>EAN-13 的标准尺寸是 37.29mm x
                             25.93mm，可以缩小到 80%（约 30mm 宽）。低于 80% 可能影响扫描成功率。</li>
                         <li data-i18n="tool.barcode.usageAdvice4">
@@ -568,26 +552,95 @@
                     <ul>
                         <li data-i18n="tool.barcode.noteCheck1">EAN和UPC格式需要正确的校验码。</li>
                         <li data-i18n="tool.barcode.noteCheck2">校验码计算错误会导致条形码无法扫描。</li>
-                        <li data-i18n="tool.barcode.noteCheck3">建议使用标准的校验码生成工具计算。</li>
+                        <li data-i18n="tool.barcode.noteCheck3">输入少一位的 EAN/UPC 内容时，工具会计算校验位；输入完整位数但校验位不符时，会按前面的数字重算并覆盖最后一位。生成后仍应核对原始编号。</li>
                     </ul>
                     <h4 data-i18n="tool.barcode.notesPrintTitle">打印注意事项</h4>
                     <ul>
                         <li data-i18n="tool.barcode.notePrint1">
                             条码印刷需要足够的对比度——黑色条码配白色背景是最安全的组合。避免使用红色条码（许多扫描枪使用红光，红色条码会被"看不见"）或彩色背景上的深色条码。</li>
-                        <li data-i18n="tool.barcode.notePrint2">条码尺寸不能随意缩放——每个条码模块的宽度不能小于 0.19mm（7.5
-                            mil），否则扫描枪可能无法读取。下载的高清 PNG 在 300 DPI 印刷时可以保证模块宽度足够。</li>
+                        <li data-i18n="tool.barcode.notePrint2">条码模块宽度、静区和缩放比例应按所选码制及扫描环境确定。本工具不会根据 300 DPI 自动保证模块宽度；将 PNG 放入文档后，应按最终打印尺寸检查并实际扫码。</li>
                         <li data-i18n="tool.barcode.notePrint3">条码周围需要留出"静区"（空白区域）——至少 10
                             个模块宽度。如果静区不足，扫描枪可能无法正确识别条码边界。本工具生成的图片已包含适当的静区。</li>
                     </ul>
                     <h4 data-i18n="tool.barcode.notesFaqTitle">常见问题</h4>
                     <ul>
-                        <li data-i18n="tool.barcode.noteFaq1"><strong>Q: 生成的条形码扫描枪读不出来？</strong>A: 检查：1)
-                            格式是否正确（EAN-13 内容必须是 13 位数字）；2) 宽度是否太小（建议 ≥2px）；3) 打印是否清晰（无模糊/断线）。</li>
+                        <li data-i18n="tool.barcode.noteFaq1"><strong>Q: 生成的条形码扫描枪读不出来？</strong>A: 先确认码制、字符集和位数，再检查校验位、线宽、打印分辨率、静区和对比度。工具会修正 EAN/UPC 校验位，但不会验证商品注册信息。</li>
                         <li data-i18n="tool.barcode.noteFaq2"><strong>Q: 能生成彩色条形码吗？</strong>A:
                             技术上可以，但强烈不建议。大多数扫描枪使用红色 LED，红色条码在红光下几乎不可见——扫描枪会认为"没有条形码"。</li>
                         <li data-i18n="tool.barcode.noteFaq3"><strong>Q: 能一次生成多个条形码吗？</strong>A:
                             当前版本一次生成一个。如需批量生成，可以修改输入内容后逐个生成下载。</li>
                     </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.barcode.guide.scenarioTitle">适用场景：生成一维条形码，而不是二维码</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="tool.barcode.guide.scenarioIntro">本工具用 JsBarcode 在浏览器中生成 SVG 条码，再导出 PNG。支持 CODE128、EAN-13、EAN-8、UPC-A、CODE39、ITF-14、MSI 和 Pharmacode；一次只能生成一个，不支持批量、扫码识别或二维码。</p>
+                    <h4 data-i18n="tool.barcode.guide.tableTitle">格式、校验码与导出参数</h4>
+                    <table class="info-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="tool.barcode.guide.thScene">项目</th>
+                                <th data-i18n="tool.barcode.guide.thEffect">实际行为</th>
+                                <th data-i18n="tool.barcode.guide.thTip">输入要求</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                    <tr>
+                        <td data-i18n="tool.barcode.guide.row1Scene">CODE128 / CODE39</td>
+                        <td data-i18n="tool.barcode.guide.row1Effect">CODE128 接受较广的 ASCII 内容；CODE39 受其字符集限制</td>
+                        <td data-i18n="tool.barcode.guide.row1Tip">内部资产、编号和标签常用 CODE128；内容不符合字符集时 JsBarcode 会报错</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="tool.barcode.guide.row2Scene">EAN-13 / EAN-8 / UPC-A</td>
+                        <td data-i18n="tool.barcode.guide.row2Effect">分别接受 12~13、7~8、11~12 位数字</td>
+                        <td data-i18n="tool.barcode.guide.row2Tip">少一位时自动计算校验码；位数完整但校验码错误时，会按前 N-1 位重新计算并覆盖最后一位</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="tool.barcode.guide.row3Scene">ITF-14 / Pharmacode</td>
+                        <td data-i18n="tool.barcode.guide.row3Effect">ITF-14 必须为 14 位数字；Pharmacode 为 3~131070 的整数</td>
+                        <td data-i18n="tool.barcode.guide.row3Tip">ITF-14 用于外箱；Pharmacode 主要用于药品包装，不是普通商品码</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="tool.barcode.guide.row4Scene">线条与高度</td>
+                        <td data-i18n="tool.barcode.guide.row4Effect">线宽 1/2/3，高度 50/80/120/150px；固定白底、10px 边距</td>
+                        <td data-i18n="tool.barcode.guide.row4Tip">这些是屏幕绘制参数，不等于毫米尺寸；印刷前需按实际分辨率和缩放比例测试</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="tool.barcode.guide.row5Scene">导出</td>
+                        <td data-i18n="tool.barcode.guide.row5Effect">页面显示 SVG；下载按钮生成 PNG</td>
+                        <td data-i18n="tool.barcode.guide.row5Tip">PNG 画布高度使用所选高度加 40px，底部预留人眼可读文字区域；不是 SVG 文件下载</td>
+                    </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="tool.barcode.guide.tipsTitle">提高扫码成功率的建议</h4>
+                    <ul>
+                        <li data-i18n="tool.barcode.guide.tip1"><strong>先确认编码体系：</strong>零售商品、外箱、内部资产和药品编码不是同一套规则；随意把数字放进 EAN-13 并不代表它是已注册的商品条码。</li>
+                        <li data-i18n="tool.barcode.guide.tip2"><strong>保留足够静区：</strong>条码两侧和上下不要紧贴其他文字、边框或图片。生成器的 10px margin 只是基础留白，印刷时仍应按码制和扫描设备要求检查。</li>
+                        <li data-i18n="tool.barcode.guide.tip3"><strong>用真实设备测试：</strong>打印后用实际扫码枪和手机分别测试，避免缩放、油墨扩散、低分辨率或红色条码导致无法识别。</li>
+                    </ul>
+                    <h4 data-i18n="tool.barcode.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="tool.barcode.guide.mistake1"><strong>以为 13 位数字一定合法：</strong>工具会重算校验位，但不会验证 GS1 厂商前缀、商品归属或是否已注册。</li>
+                        <li data-i18n="tool.barcode.guide.mistake2"><strong>以为可以下载矢量 SVG：</strong>预览是 SVG，但当前下载逻辑把它绘制到 Canvas 后输出 PNG；需要矢量文件时可从浏览器 DOM 中另行导出。</li>
+                        <li data-i18n="tool.barcode.guide.mistake3"><strong>以为高度选 50 就得到精确 50mm：</strong>选项单位是 px，不是毫米；300 DPI 印刷尺寸取决于最终排版和像素密度。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.barcode.guide.relatedTitle">相关工具与教程</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="tool.barcode.guide.relatedIntro">如果需要二维码、给标签加文字或转换图片格式：</p>
+                    <ul class="related-tools">
+                        <li><a href="/tool/qrcode/" data-i18n="tool.barcode.guide.rel1">二维码生成</a></li>
+                        <li><a href="/image/watermark-add/" data-i18n="tool.barcode.guide.rel2">图片加水印</a></li>
+                        <li><a href="/image/convert/" data-i18n="tool.barcode.guide.rel3">图片格式转换</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="tool.barcode.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
                 </div>
             </article>
         </div>
@@ -610,7 +663,7 @@
     </main>
 
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="script.js?v=407a40b6de" defer></script>

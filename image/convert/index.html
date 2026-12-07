@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -28,7 +28,7 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
     <link rel="apple-touch-icon" href="/common/img/helpoke.webp">
     <title>图片格式转换工具 - 在线免费转换Base64/SVG/图片文件</title>
@@ -51,7 +51,7 @@
     <link rel="alternate" hreflang="x-default" href="https://helpoke.com/image/convert/">
 
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <link rel="stylesheet" href="styles.css?v=7a7cacf234">
     <!-- 引入Tailwind CSS（本地化；data-cfasync="false" 防止 Cloudflare Rocket Loader 延迟加载导致工具类样式不生成） -->
@@ -388,8 +388,7 @@
                             <li data-i18n="image.convert.featureExport">
                                 <strong>体积实时对比：</strong>转换后显示原始和转换后大小。同一张图不同格式体积差异可达 5-10 倍。
                             </li>
-                            <li data-i18n="image.convert.featureSecurity"><strong>ICO 格式支持：</strong>可将任意图片转为 ICO（自动缩放
-                                16/32/64px），方便制作网站 favicon。</li>
+                            <li data-i18n="image.convert.featureSecurity"><strong>ICO 格式支持：</strong>可将任意图片转为 ICO，图标内嵌当前画布尺寸的 PNG 数据；制作 favicon 时建议先用正方形源图（如 256×256）。</li>
                         </ul>
                     </div>
                 </article>
@@ -416,7 +415,7 @@
                                 <strong>输出格式：</strong>选择输出图片格式，包括JPG、PNG、WebP、GIF、BMP、ICO、Base64编码。
                             </li>
                             <li data-i18n="image.convert.usageResolution">
-                                <strong>输出分辨率：</strong>仅对SVG有效，可选1024x1024、2048x2048、4096x4096、8192x8192。
+                                <strong>输出分辨率：</strong>仅对 SVG 有效，可选 1024、2048、4096、8192 作为画布长边；转换后会按内容边界裁剪并保留 5px 边距。
                             </li>
                             <li data-i18n="image.convert.usageQuality">
                                 <strong>图片质量：</strong>拖动滑块调整图片质量（1%-100%），质量越高文件越大。
@@ -466,7 +465,7 @@
                         </ul>
                         <h4 data-i18n="image.convert.notesFormatTitle">常见格式误区</h4>
                         <ul>
-                            <li data-i18n="image.convert.noteFormat1">PNG → JPG：透明区域会变为黑色。如需白色背景，请先用背景色工具处理。</li>
+                            <li data-i18n="image.convert.noteFormat1">PNG → JPG：透明区域会填充为白色。如需其他底色，请先用背景色工具处理。</li>
                             <li data-i18n="image.convert.noteFormat2">JPG → PNG：不会恢复已丢失的画质，但可以获得无损格式和透明通道支持。</li>
                             <li data-i18n="image.convert.noteFormat3">SVG → 位图：推荐输出 PNG 格式以保留透明。复杂 SVG 可能需要较长转换时间。</li>
                             <li data-i18n="image.convert.noteFormat4">Base64 编码会使文件体积增大约 33%，适合短代码嵌入，不适合大图片。</li>
@@ -485,8 +484,7 @@
                         </ul>
                         <h4 data-i18n="image.convert.notesFaqTitle">FAQ</h4>
                         <ul>
-                            <li data-i18n="image.convert.noteFaq1"><strong>转换后透明背景变黑：</strong>JPG 不支持透明通道，请选择 PNG 或 WebP
-                                格式输出。</li>
+                            <li data-i18n="image.convert.noteFaq1"><strong>转换后透明背景消失：</strong>JPG 不支持透明通道，透明区域会被铺成白色；需要透明请选择 PNG 或 WebP 输出。</li>
                             <li data-i18n="image.convert.noteFaq2"><strong>SVG 转换失败：</strong>检查 SVG 代码是否完整，是否包含 xmlns
                                 声明。</li>
                             <li data-i18n="image.convert.noteFaq3"><strong>Base64 粘贴后无法识别：</strong>确认格式为
@@ -494,6 +492,103 @@
                             <li data-i18n="image.convert.noteFaq4"><strong>批量转换后部分失败：</strong>可能某些文件格式不受支持，请检查上传的文件类型。
                             </li>
                         </ul>
+                    </div>
+                </article>
+
+                <article class="info-details">
+                    <header>
+                        <h3 data-i18n="image.convert.guide.scenariosTitle">按用途选格式：场景与输出对照</h3>
+                    </header>
+                    <div class="info-content">
+                        <p data-i18n="image.convert.guide.scenariosIntro">格式没有绝对的好坏，只有是否匹配用途。先想清楚图片最终放在哪里、需不需要透明、对方平台限制多大，再选输出格式，通常比反复转换试效果更省事。</p>
+                        <table class="info-table">
+                            <thead>
+                                <tr>
+                                    <th data-i18n="image.convert.guide.tableFormat">输出格式</th>
+                                    <th data-i18n="image.convert.guide.tableUse">典型用途</th>
+                                    <th data-i18n="image.convert.guide.tableAlpha">透明</th>
+                                    <th data-i18n="image.convert.guide.tableSize">体积</th>
+                                    <th data-i18n="image.convert.guide.tableNote">注意</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td data-i18n="image.convert.guide.rowJpgName">JPG</td>
+                                    <td data-i18n="image.convert.guide.rowJpgUse">照片、电商主图、邮件附件</td>
+                                    <td data-i18n="image.convert.guide.rowJpgAlpha">不支持（自动铺白）</td>
+                                    <td data-i18n="image.convert.guide.rowJpgSize">最小</td>
+                                    <td data-i18n="image.convert.guide.rowJpgNote">文字和线条边缘易出现压缩伪影</td>
+                                </tr>
+                                <tr>
+                                    <td data-i18n="image.convert.guide.rowPngName">PNG</td>
+                                    <td data-i18n="image.convert.guide.rowPngUse">Logo、截图、透明素材</td>
+                                    <td data-i18n="image.convert.guide.rowPngAlpha">支持</td>
+                                    <td data-i18n="image.convert.guide.rowPngSize">较大</td>
+                                    <td data-i18n="image.convert.guide.rowPngNote">无损，适合反复编辑</td>
+                                </tr>
+                                <tr>
+                                    <td data-i18n="image.convert.guide.rowWebpName">WebP</td>
+                                    <td data-i18n="image.convert.guide.rowWebpUse">网页、小程序、移动端</td>
+                                    <td data-i18n="image.convert.guide.rowWebpAlpha">支持</td>
+                                    <td data-i18n="image.convert.guide.rowWebpSize">比 JPG 小 25–35%</td>
+                                    <td data-i18n="image.convert.guide.rowWebpNote">极旧系统可能无法显示</td>
+                                </tr>
+                                <tr>
+                                    <td data-i18n="image.convert.guide.rowIcoName">ICO</td>
+                                    <td data-i18n="image.convert.guide.rowIcoUse">网站 favicon、Windows 图标</td>
+                                    <td data-i18n="image.convert.guide.rowIcoAlpha">支持</td>
+                                    <td data-i18n="image.convert.guide.rowIcoSize">小</td>
+                                    <td data-i18n="image.convert.guide.rowIcoNote">单尺寸嵌入，源图先用正方形</td>
+                                </tr>
+                                <tr>
+                                    <td data-i18n="image.convert.guide.rowBase64Name">Base64</td>
+                                    <td data-i18n="image.convert.guide.rowBase64Use">CSS / HTML 内嵌小图标</td>
+                                    <td data-i18n="image.convert.guide.rowBase64Alpha">取决于源格式</td>
+                                    <td data-i18n="image.convert.guide.rowBase64Size">增大约 33%</td>
+                                    <td data-i18n="image.convert.guide.rowBase64Note">不适合大图</td>
+                                </tr>
+                                <tr>
+                                    <td data-i18n="image.convert.guide.rowLegacyName">GIF / BMP</td>
+                                    <td data-i18n="image.convert.guide.rowLegacyUse">兼容旧系统或特殊流程</td>
+                                    <td data-i18n="image.convert.guide.rowLegacyAlpha">GIF 支持简单透明</td>
+                                    <td data-i18n="image.convert.guide.rowLegacySize">较大</td>
+                                    <td data-i18n="image.convert.guide.rowLegacyNote">输出编码依赖浏览器，可能回退为 PNG</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <h4 data-i18n="image.convert.guide.sceneTitle">五个常见场景</h4>
+                        <ul>
+                            <li data-i18n="image.convert.guide.sceneEcom"><strong>电商主图：</strong>统一输出 JPG，质量 85–90，宽度按平台要求（常见 800–1500px）。平台要求白底时，先用背景色工具处理，再转 JPG。</li>
+                            <li data-i18n="image.convert.guide.sceneWeb"><strong>网页提速：</strong>把 PNG/JPG 转为 WebP，质量 80–90。同一张图通常能再缩小 25–35%，同时保留透明区域。</li>
+                            <li data-i18n="image.convert.guide.sceneLogo"><strong>透明 Logo 与图标：</strong>输出 PNG 或 WebP。不要转 JPG，否则透明区域会被白底替代。</li>
+                            <li data-i18n="image.convert.guide.sceneFavicon"><strong>网站图标：</strong>先把源图裁成正方形（建议 256×256），再转 ICO。尺寸过大的源图会让图标文件偏大。</li>
+                            <li data-i18n="image.convert.guide.sceneSvg"><strong>SVG 转位图：</strong>按最终展示尺寸选择长边分辨率。PNG 保留透明，JPG 自动铺白底；分辨率越高，文件越大。</li>
+                        </ul>
+                        <h4 data-i18n="image.convert.guide.mistakesTitle">五个常见误区</h4>
+                        <ul>
+                            <li data-i18n="image.convert.guide.mistake1">以为 JPG 转 PNG 能变清晰：PNG 只保留现有像素，无法恢复 JPG 已丢失的细节。</li>
+                            <li data-i18n="image.convert.guide.mistake2">把带透明的 PNG 转成 JPG：透明区域会铺成白色，需要其他底色请先用背景色工具处理。</li>
+                            <li data-i18n="image.convert.guide.mistake3">SVG 转 JPG 时反复调质量滑块：SVG 渲染固定使用最高质量，体积主要由分辨率决定。</li>
+                            <li data-i18n="image.convert.guide.mistake4">用 GIF 保存照片：GIF 最多 256 色，照片会出现明显色带，应该用 JPG 或 WebP。</li>
+                            <li data-i18n="image.convert.guide.mistake5">把大图转成 Base64 内嵌：体积会增大约三分之一，还会拖慢页面渲染，小图标才适合。</li>
+                        </ul>
+                    </div>
+                </article>
+
+                <article class="info-details">
+                    <header>
+                        <h3 data-i18n="image.convert.guide.relatedTitle">相关工具与教程</h3>
+                    </header>
+                    <div class="info-content">
+                        <ul class="related-tools">
+                            <li><a href="/image/compressor/" data-i18n="image.convert.guide.relatedCompressor">图片压缩：转换后再压一遍，进一步减小体积</a></li>
+                            <li><a href="/image/resizer/" data-i18n="image.convert.guide.relatedResizer">图片缩放：按平台要求调整宽高</a></li>
+                            <li><a href="/image/cropping/" data-i18n="image.convert.guide.relatedCropping">图片裁剪：先裁掉多余画面再转换</a></li>
+                            <li><a href="/image/backcolor/" data-i18n="image.convert.guide.relatedBackcolor">背景色替换：给透明图换底色</a></li>
+                            <li><a href="/blog/webp-image-optimization.html" data-i18n="image.convert.guide.relatedWebp">教程：WebP 为什么能比 PNG 小 30%</a></li>
+                            <li><a href="/privacy/" data-i18n="image.convert.guide.relatedPrivacy">隐私说明：图片为什么不需要上传</a></li>
+                        </ul>
+                        <p class="content-meta" data-i18n="image.convert.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-06。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
                     </div>
                 </article>
             </div>
@@ -526,13 +621,13 @@
 
     </main>
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <!-- 引用JSZip库用于批量下载 -->
     <script src="/common/lib/jszip.min.js?v=f12f367798" defer></script>
     <!-- 引用外部JavaScript文件 -->
-    <script src="script.js?v=500b256e7c" defer></script>
+    <script src="script.js?v=0dc5fb612e" defer></script>
 </body>
 
 </html>

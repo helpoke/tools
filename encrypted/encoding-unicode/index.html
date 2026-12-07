@@ -11,9 +11,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -47,7 +47,7 @@
     <script src="/common/js/ads.js?v=dfd522d58c" async></script>
     <style>
         @import '/common/css/style.css?v=eba2470d7b';
-        @import '/common/css/utils.css?v=9a85e39f1f';
+        @import '/common/css/utils.css?v=31945d77ee';
         @import '/common/css/i18n.css?v=11aac644e3';
     </style>
     <script src="/common/js/i18n/i18n.js?v=b42b7d305f" defer></script>
@@ -547,8 +547,7 @@
         <div class="info-section">
             <article class="info-details">
                 <header>
-                    <h3 data-i18n="encrypted.encoding-unicode.infoIntro">Unicode 编码转换：Unicode、UTF-8、UTF-16 的互转工具
-                    </h3>
+                    <h3 data-i18n="encrypted.encoding-unicode.infoIntro">Unicode 转义：在普通文本与 \uXXXX / \u{HEX} 转义序列之间转换</h3>
                 </header>
                 <div class="info-content">
                     <h4 data-i18n="encrypted.encoding-unicode.problemsTitle">Unicode 编码的困惑</h4>
@@ -559,8 +558,7 @@
                         <li data-i18n="encrypted.encoding-unicode.problem2">本工具支持 Unicode 编码的各种转换——将中文文本转为
                             Unicode 转义序列（\u4F60\u597D），也可将转义序列还原为原始文字。支持 \uXXXX 和 \u{XXXXX} 两种格式，支持只编码中文字符（保留
                             ASCII 不变）。</li>
-                        <li data-i18n="encrypted.encoding-unicode.problem3">在 JavaScript、Java、JSON 等语言中，Unicode
-                            转义序列有特殊的语法规则——本工具生成的格式与这些语言完全兼容，可以直接粘贴到代码中使用。</li>
+                        <li data-i18n="encrypted.encoding-unicode.problem3">生成的普通 \uXXXX 转义可直接用于支持该语法的 JavaScript、Java、JSON 等字符串；\u{HEX} 仅用于解码部分扩展写法，并不保证所有语言或 JSON 解析器接受。它不是加密，也不改变源文件的 UTF-8 存储方式。</li>
                     </ul>
                     <h4 data-i18n="encrypted.encoding-unicode.formatTitle">Unicode 编码格式</h4>
                     <ul>
@@ -576,10 +574,8 @@
                     </ul>
                     <h4 data-i18n="encrypted.encoding-unicode.featuresTitle">核心功能</h4>
                     <ul>
-                        <li data-i18n="encrypted.encoding-unicode.featureOnline"><strong>编码转换：</strong>中文文本 →
-                            Unicode 转义序列（\u4F60\u597D）。支持只编码中文字符——英文和数字保持原样不变。</li>
-                        <li data-i18n="encrypted.encoding-unicode.featurePreview"><strong>解码还原：</strong>Unicode
-                            转义序列 → 原始文本。支持 \uXXXX 和 \u{XXXXX} 两种格式混合解码。</li>
+                        <li data-i18n="encrypted.encoding-unicode.featureOnline"><strong>编码转换：</strong>默认把所有字符转为 \uXXXX；勾选“仅编码中文”后只处理 U+4E00~U+9FFF 的基本汉字，其他字符原样保留。</li>
+                        <li data-i18n="encrypted.encoding-unicode.featurePreview"><strong>解码还原：</strong>支持四位 \uXXXX 和 \u{HEX} 花括号形式混合解码，不支持 \UXXXXXXXX；无法匹配的转义可能原样保留。</li>
                         <li data-i18n="encrypted.encoding-unicode.featureExport">
                             <strong>批量处理：</strong>支持大段文本的一次性编解码——适合处理配置文件、国际化资源文件。
                         </li>
@@ -600,9 +596,7 @@
                         <li data-i18n="encrypted.encoding-unicode.usageEncodeInput">
                             <strong>输入文本：</strong>在输入框中输入需要编码的文字——支持中文、日文、韩文、emoji 等。
                         </li>
-                        <li data-i18n="encrypted.encoding-unicode.usageEncodeChineseOnly">
-                            <strong>仅编码中文：</strong>勾选此选项后，英文字母和数字保持原样——只将非 ASCII 字符转为 \uXXXX 格式。
-                        </li>
+                        <li data-i18n="encrypted.encoding-unicode.usageEncodeChineseOnly"><strong>仅编码中文：</strong>勾选后只转换 U+4E00~U+9FFF 的基本汉字；英文字母、数字、标点、中文标点、扩展汉字和 emoji 都保持原样。</li>
                         <li data-i18n="encrypted.encoding-unicode.usageEncodeConvert">
                             <strong>点击编码：</strong>文本自动转为 Unicode 转义序列。
                         </li>
@@ -667,8 +661,7 @@
                         <li data-i18n="encrypted.encoding-unicode.noteRange1">
                             <strong>基本多文种平面（BMP）：</strong>U+0000 到 U+FFFF——包含几乎所有常用文字。\uXXXX 格式可覆盖此范围。
                         </li>
-                        <li data-i18n="encrypted.encoding-unicode.noteRange2"><strong>扩展平面：</strong>U+10000 到
-                            U+10FFFF——包含罕见汉字、历史文字、emoji 等。需要 \u{XXXXX} 格式。</li>
+                        <li data-i18n="encrypted.encoding-unicode.noteRange2"><strong>扩展平面：</strong>U+10000 到 U+10FFFF 包含罕见汉字、历史文字和 emoji。本工具编码时把它们拆成 UTF-16 代理对的两个 \uXXXX，而不是自动输出一个 \u{XXXXX}。</li>
                         <li data-i18n="encrypted.encoding-unicode.noteRange3"><strong>私有区域：</strong>U+E000 到
                             U+F8FF 为私有使用区域——不同字体可能显示不同字符。</li>
                     </ul>
@@ -685,15 +678,83 @@
                     </ul>
                     <h4 data-i18n="encrypted.encoding-unicode.notesFaqTitle">常见问题</h4>
                     <ul>
-                        <li data-i18n="encrypted.encoding-unicode.noteFaq1"><strong>Q: \u 和 \U 有什么区别？</strong>A:
-                            \u 后跟 4 位十六进制（JavaScript/Java），\U 后跟 8 位（Python/C++）。本工具支持 \u 格式。</li>
-                        <li data-i18n="encrypted.encoding-unicode.noteFaq2"><strong>Q: emoji 编码后变成两个
-                                \u？</strong>A: emoji 在 BMP 之外——UTF-16 用代理对表示，所以一个 emoji 变成两个 \uXXXX。这是正常的。</li>
+                        <li data-i18n="encrypted.encoding-unicode.noteFaq1"><strong>Q: \u 和 \U 有什么区别？</strong>A: 本工具支持四位十六进制的 \uXXXX，也支持解码 \u{HEX}；不支持 Python/C++ 等风格的八位 \UXXXXXXXX。</li>
+                        <li data-i18n="encrypted.encoding-unicode.noteFaq2"><strong>Q: emoji 编码后变成两个 \u？</strong>A: 是的。emoji 位于 BMP 之外，工具按 UTF-16 代理对处理，因此一个 emoji 通常输出两个四位 \uXXXX；解码后两个代理单元会共同还原为原字符。</li>
                         <li data-i18n="encrypted.encoding-unicode.noteFaq3"><strong>Q: 编码结果在 JSON
                                 中能用吗？</strong>A: 可以。JSON 规范支持 \uXXXX 转义——编码结果可直接放入 JSON 字符串值中。</li>
-                        <li data-i18n="encrypted.encoding-unicode.noteFaq4"><strong>Q: 只编码中文是什么意思？</strong>A:
-                            勾选后，ASCII 字符（英文、数字、标点）保持原样——只有非 ASCII 字符被转为 \uXXXX。适合在保留可读性的同时编码特殊字符。</li>
+                        <li data-i18n="encrypted.encoding-unicode.noteFaq4"><strong>Q: 只编码中文是什么意思？</strong>A: 只转换 U+4E00~U+9FFF 的基本汉字，不是所有非 ASCII 字符。英文、数字、中文标点、扩展区汉字和 emoji 会保留原文。</li>
                     </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="encrypted.encoding-unicode.guide.scenarioTitle">适用场景：把中文转成 \uXXXX 转义，或还原 Unicode 转义文本</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="encrypted.encoding-unicode.guide.scenarioIntro">本页将文本按 UTF-16 代码单元转为反斜杠 u 加十六进制形式，默认编码所有字符；勾选“仅编码中文”后，只处理 U+4E00~U+9FFF 范围内的字符。解码支持 4 位 \uXXXX 和花括号形式 \u{HEX}。</p>
+                    <h4 data-i18n="encrypted.encoding-unicode.guide.tableTitle">编码范围与结果示例</h4>
+                    <table class="info-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="encrypted.encoding-unicode.guide.thScene">项目</th>
+                                <th data-i18n="encrypted.encoding-unicode.guide.thEffect">实际行为</th>
+                                <th data-i18n="encrypted.encoding-unicode.guide.thTip">注意事项</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                    <tr>
+                        <td data-i18n="encrypted.encoding-unicode.guide.row1Scene">默认编码全部字符</td>
+                        <td data-i18n="encrypted.encoding-unicode.guide.row1Effect">英文、数字、标点和中文都转为 \uXXXX</td>
+                        <td data-i18n="encrypted.encoding-unicode.guide.row1Tip">例如“中”输出 \u4E2D；十六进制使用大写，但解码不区分大小写</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="encrypted.encoding-unicode.guide.row2Scene">仅编码中文</td>
+                        <td data-i18n="encrypted.encoding-unicode.guide.row2Effect">只转换 U+4E00~U+9FFF 的基本汉字</td>
+                        <td data-i18n="encrypted.encoding-unicode.guide.row2Tip">中文标点、扩展区汉字、emoji 和英文字母会原样保留，并不是“所有非 ASCII 字符”</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="encrypted.encoding-unicode.guide.row3Scene">emoji 等扩展平面字符</td>
+                        <td data-i18n="encrypted.encoding-unicode.guide.row3Effect">按 UTF-16 代理对拆成两个 \uXXXX</td>
+                        <td data-i18n="encrypted.encoding-unicode.guide.row3Tip">一个 emoji 通常显示为两个转义序列，合起来才表示原字符；它不属于“仅中文”的转换范围</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="encrypted.encoding-unicode.guide.row4Scene">解码格式</td>
+                        <td data-i18n="encrypted.encoding-unicode.guide.row4Effect">支持 \uXXXX 与 \u{1F600} 形式混合出现</td>
+                        <td data-i18n="encrypted.encoding-unicode.guide.row4Tip">不支持 \UXXXXXXXX；无法识别的转义可能原样保留，不一定报错</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="encrypted.encoding-unicode.guide.row5Scene">使用方式</td>
+                        <td data-i18n="encrypted.encoding-unicode.guide.row5Effect">点击编码/解码按钮后转换，支持复制和清空</td>
+                        <td data-i18n="encrypted.encoding-unicode.guide.row5Tip">生成的中文转义可用于 JavaScript、Java、JSON 等支持该语法的字符串；不要放进字符串引号外</td>
+                    </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="encrypted.encoding-unicode.guide.tipsTitle">避免转义不兼容</h4>
+                    <ul>
+                        <li data-i18n="encrypted.encoding-unicode.guide.tip1"><strong>按目标语言选择格式：</strong>普通 \uXXXX 适合常见代码和 JSON；\u{HEX} 是部分语言/正则的扩展写法，并不是所有 JSON 解析器都接受花括号形式。</li>
+                        <li data-i18n="encrypted.encoding-unicode.guide.tip2"><strong>注意“仅中文”的范围：</strong>它只覆盖基本 CJK 统一表意文字；如果需要保留英文但编码中文标点或扩展汉字，不能依赖该复选框。</li>
+                        <li data-i18n="encrypted.encoding-unicode.guide.tip3"><strong>核对反斜杠层数：</strong>代码字符串中需要一个反斜杠，而要在运行时显示字面 \u 时可能需要双反斜杠；粘贴到 JSON 或配置文件前先确认转义层级。</li>
+                    </ul>
+                    <h4 data-i18n="encrypted.encoding-unicode.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="encrypted.encoding-unicode.guide.mistake1"><strong>把 Unicode 转义当成 UTF-8 编码：</strong>UTF-8 是字节编码，而这里是 ASCII 文本转义；两者不是同一件事，也不会改变文件的实际存储编码。</li>
+                        <li data-i18n="encrypted.encoding-unicode.guide.mistake2"><strong>以为支持所有 \U 八种十六进制：</strong>解码器只处理小写 u 的四位或花括号形式，不处理 Python/C++ 风格的 \UXXXXXXXX。</li>
+                        <li data-i18n="encrypted.encoding-unicode.guide.mistake3"><strong>以为所有无效输入都会报错：</strong>部分无法匹配的反斜杠序列会被保留；看到原文未变化时，应检查是格式不受支持，而不是转换成功。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="encrypted.encoding-unicode.guide.relatedTitle">相关工具与教程</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="encrypted.encoding-unicode.guide.relatedIntro">还需要 Base64、URL 编码或校验 JSON 时：</p>
+                    <ul class="related-tools">
+                        <li><a href="/encrypted/encoding-base64/" data-i18n="encrypted.encoding-unicode.guide.rel1">Base64 编解码</a></li>
+                        <li><a href="/encrypted/urlcode/" data-i18n="encrypted.encoding-unicode.guide.rel2">URL 编码</a></li>
+                        <li><a href="/json/" data-i18n="encrypted.encoding-unicode.guide.rel3">JSON 格式化</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="encrypted.encoding-unicode.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
                 </div>
             </article>
         </div>
@@ -716,7 +777,7 @@
     </main>
 
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="script.js?v=01d6c68dff" defer></script>

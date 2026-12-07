@@ -11,9 +11,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
     script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://*.googlesyndication.com https://*.doubleclick.net https://*.googleadservices.com https://*.adtrafficquality.google https://*.cloudflareinsights.com https://*.google.com; 
@@ -48,7 +48,7 @@
     <script src="/common/js/ads.js?v=dfd522d58c" async></script>
     <style>
         @import '/common/css/style.css?v=eba2470d7b';
-        @import '/common/css/utils.css?v=9a85e39f1f';
+        @import '/common/css/utils.css?v=31945d77ee';
         @import '/common/css/i18n.css?v=11aac644e3';
     </style>
     <link rel="stylesheet" href="style.css?v=030858d8b0">
@@ -151,8 +151,7 @@
                     <ul>
                         <li data-i18n="encrypted.fileEncrypt.problem1">
                             在传输或备份敏感文件时，您可能需要先对文件进行加密，以防止未经授权的访问。本工具使用 AES-256-GCM 算法，提供认证加密。</li>
-                        <li data-i18n="encrypted.fileEncrypt.problem2">
-                            所有加密/解密操作在浏览器本地完成，文件内容不会上传到服务器，适合处理隐私文档、照片、视频等。</li>
+                        <li data-i18n="encrypted.fileEncrypt.problem2">使用 AES-256-GCM，密钥由 PBKDF2-SHA-256 固定迭代 100,000 次派生；每次生成 16 字节盐和 12 字节 IV。加密头保存这些参数，后接 GCM 密文和认证标签。</li>
                     </ul>
                     <h4 data-i18n="encrypted.fileEncrypt.featuresTitle">核心功能</h4>
                     <ul>
@@ -248,15 +247,78 @@
                         是目前推荐的文件加密方案。请使用强密码并通过不同渠道发送密码。建议保留本地备份以防密码丢失。</p>
                     <h4 data-i18n="encrypted.fileEncrypt.notesFaqTitle">常见问题</h4>
                     <ul>
-                        <li data-i18n="encrypted.fileEncrypt.noteFaq1"><strong>Q: 忘记密码能恢复吗？</strong>A: 不能。AES-256-GCM
-                            的密钥由密码通过 PBKDF2 派生，没有密码就无法解密。请务必牢记密码或安全记录。</li>
+                        <li data-i18n="encrypted.fileEncrypt.noteFaq1"><strong>Q: 忘记密码能恢复文件吗？</strong>A: 不能。密钥由密码和随机盐经 PBKDF2 派生，没有后门、密码提示或服务器备份；请使用可靠的密码管理方式并先做恢复测试。</li>
                         <li data-i18n="encrypted.fileEncrypt.noteFaq2"><strong>Q: 加密后文件会变大吗？</strong>A:
                             会略微增大——加密文件包含盐值（16 字节）、IV（12 字节）和认证标签（16 字节），总计增加约 44 字节。对于大文件可忽略不计。</li>
-                        <li data-i18n="encrypted.fileEncrypt.noteFaq3"><strong>Q: 同一个文件用相同密码加密两次，结果一样吗？</strong>A:
-                            不一样。每次加密都会生成新的随机盐和 IV，所以密文不同。这是安全优势——攻击者无法通过对比密文判断两个文件是否相同。</li>
+                        <li data-i18n="encrypted.fileEncrypt.noteFaq3"><strong>Q: 能加密文件夹或批量处理吗？</strong>A: 当前只处理单个文件，且会一次性读入内存。可先把目录制作成归档，再加密该归档；但这仍不是流式或批量文件夹方案。</li>
                         <li data-i18n="encrypted.fileEncrypt.noteFaq4"><strong>Q: 加密大文件会很慢吗？</strong>A: AES-256-GCM 使用
                             Web Crypto API 原生实现，速度接近系统级加密库。100MB 文件通常在 1-3 秒内完成加密。</li>
                     </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header><h3 data-i18n="encrypted.fileEncrypt.guide.scenarioTitle">适用场景：用密码在浏览器中加密单个文件并自行保存 .enc</h3></header>
+                <div class="info-content">
+                    <p data-i18n="encrypted.fileEncrypt.guide.scenarioIntro">本页使用 AES-256-GCM，密钥由密码经 PBKDF2-SHA-256 迭代 100,000 次派生，随机盐 16 字节、IV 12 字节。加密头保存 magic、版本、盐长度、盐、IV 长度和 IV，后接密文及 GCM 标签。文件会一次性读入内存，不支持批量、文件夹、流式大文件或与其他加密软件互通。</p>
+                    <h4 data-i18n="encrypted.fileEncrypt.guide.tableTitle">文件格式、密码与输出规则</h4>
+                    <table class="info-table">
+                        <thead><tr>
+                            <th data-i18n="encrypted.fileEncrypt.guide.thScene">项目</th>
+                            <th data-i18n="encrypted.fileEncrypt.guide.thEffect">实际行为</th>
+                            <th data-i18n="encrypted.fileEncrypt.guide.thTip">注意事项</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr>
+                            <td data-i18n="encrypted.fileEncrypt.guide.row1Scene">加密算法</td>
+                            <td data-i18n="encrypted.fileEncrypt.guide.row1Effect">AES-256-GCM；PBKDF2-SHA-256 固定 100,000 次，输出 256 位密钥</td>
+                            <td data-i18n="encrypted.fileEncrypt.guide.row1Tip">GCM 同时提供机密性和完整性；错误密码或文件被篡改通常在解密认证时失败</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="encrypted.fileEncrypt.guide.row2Scene">随机参数</td>
+                            <td data-i18n="encrypted.fileEncrypt.guide.row2Effect">每次加密生成新的 16 字节盐和 12 字节 IV</td>
+                            <td data-i18n="encrypted.fileEncrypt.guide.row2Tip">盐无需保密，但必须随文件保存；IV 不能在同一密钥和盐下重复</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="encrypted.fileEncrypt.guide.row3Scene">文件头</td>
+                            <td data-i18n="encrypted.fileEncrypt.guide.row3Effect">4 字节 HPKE magic、1 字节版本、1 字节盐长、盐、1 字节 IV 长、IV</td>
+                            <td data-i18n="encrypted.fileEncrypt.guide.row3Tip">HPKE 只是格式标识，不代表实现了 HPKE 协议；没有保存原文件名、MIME 或密码提示</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="encrypted.fileEncrypt.guide.row4Scene">文件名</td>
+                            <td data-i18n="encrypted.fileEncrypt.guide.row4Effect">加密下载为“原文件名.enc”；解密时去掉末尾 .enc，否则加 .decrypted</td>
+                            <td data-i18n="encrypted.fileEncrypt.guide.row4Tip">解密结果统一为 octet-stream，不自动恢复原 MIME；需自行保留原扩展名和文件类型</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="encrypted.fileEncrypt.guide.row5Scene">大小与批量</td>
+                            <td data-i18n="encrypted.fileEncrypt.guide.row5Effect">单文件处理，使用 file.arrayBuffer() 完整读取并生成 Blob 下载</td>
+                            <td data-i18n="encrypted.fileEncrypt.guide.row5Tip">没有大小上限校验、分片或进度条；超大文件可能耗尽内存，PBKDF2 也会带来等待</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="encrypted.fileEncrypt.guide.tipsTitle">安全备份与恢复建议</h4>
+                    <ul>
+                        <li data-i18n="encrypted.fileEncrypt.guide.tip1"><strong>先小文件验证：</strong>加密后保留原文件，并用本页在另一浏览器会话中成功解密，再删除未加密副本；确认下载文件名和扩展名。</li>
+                        <li data-i18n="encrypted.fileEncrypt.guide.tip2"><strong>使用高熵密码并妥善保存：</strong>100,000 次迭代可增加猜测成本，但不能弥补弱密码；忘记密码后没有恢复后门。</li>
+                        <li data-i18n="encrypted.fileEncrypt.guide.tip3"><strong>同时备份 .enc 与必要说明：</strong>文件头包含解密所需盐和 IV，但不包含原文件名；请另行记录文件用途、来源和恢复方式。</li>
+                    </ul>
+                    <h4 data-i18n="encrypted.fileEncrypt.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="encrypted.fileEncrypt.guide.mistake1"><strong>以为是标准 HPKE 或通用 .enc 格式：</strong>magic 写为 HPKE，但格式是本页自定义的 header + AES-GCM 密文，其他工具通常无法直接解密。</li>
+                        <li data-i18n="encrypted.fileEncrypt.guide.mistake2"><strong>以为保存了原文件名：</strong>文件名只用于生成下载名称，没有写入加密内容；改名后的 .enc 仍可尝试解密，但输出名只取决于当前文件名。</li>
+                        <li data-i18n="encrypted.fileEncrypt.guide.mistake3"><strong>以为支持大文件分块或文件夹批量：</strong>实现会把整个文件和密文同时放在内存中，也没有多文件队列；重要大型备份应使用成熟的加密归档工具。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header><h3 data-i18n="encrypted.fileEncrypt.guide.relatedTitle">相关工具</h3></header>
+                <div class="info-content">
+                    <p data-i18n="encrypted.fileEncrypt.guide.relatedIntro">需要调整 PBKDF2 参数、加密文本或计算文件摘要时：</p>
+                    <ul class="related-tools">
+                        <li><a href="/encrypted/pbkdf2/" data-i18n="encrypted.fileEncrypt.guide.rel1">PBKDF2 密钥派生</a></li>
+                        <li><a href="/encrypted/aes/" data-i18n="encrypted.fileEncrypt.guide.rel2">AES 文本加密</a></li>
+                        <li><a href="/encrypted/file-hash/" data-i18n="encrypted.fileEncrypt.guide.rel3">文件哈希校验</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="encrypted.fileEncrypt.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
                 </div>
             </article>
         </div>
@@ -279,7 +341,7 @@
     </main>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="script.js?v=481e441274" defer></script>
 </body>

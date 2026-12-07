@@ -10,9 +10,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -44,7 +44,7 @@
 
     <link rel="stylesheet" href="styles.css?v=77c7cee8f5">
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=ce6f72d6b4">
 
@@ -209,16 +209,12 @@
                         <li data-i18n="docu.rotate.problem1">扫描件 PDF
                             经常出现页面方向错误——横向扫描的文档变成了纵向，某些页面被倒置。阅读和打印这些方向错误的页面极其不便。更常见的场景是：合并多个 PDF
                             时，不同来源的页面方向不一致——需要统一旋转为同一方向。</li>
-                        <li data-i18n="docu.rotate.problem2">本工具支持三种操作：旋转（顺时针旋转
-                            90°/180°/270°）、水平翻转（镜像）和垂直翻转。可以对全部页面统一操作，也可以只对指定页面执行不同方向的旋转——比如第 3 页旋转 90°，第 7 页旋转 180°。
-                        </li>
-                        <li data-i18n="docu.rotate.problem3">旋转操作不改变页面内容质量——只是修改 PDF 的页面方向元数据。处理后的 PDF
-                            保持原始文字清晰度、可搜索性和可复制性——不像截图旋转那样会损失画质。</li>
+                        <li data-i18n="docu.rotate.problem2">工具支持旋转、水平翻转和垂直翻转。角度范围为 -180° 至 180°，可输入或选择预设；同一时间只应用一种操作和一个角度到所选页面，不能为不同页面分别设置不同方向。</li>
+                        <li data-i18n="docu.rotate.problem3">当前实现不会只修改 PDF 的 /Rotate 元数据，而是把每一页渲染到画布、执行旋转或翻转，再以 JPEG 质量 0.92 重建 PDF。因此文字层会丢失，清晰度、文件大小和可搜索性都可能变化。</li>
                     </ul>
                     <h4 data-i18n="docu.rotate.formatTitle">PDF 旋转的技术原理</h4>
                     <ul>
-                        <li data-i18n="docu.rotate.formatPdf"><strong>页面旋转：</strong>PDF 规范中每个页面都有一个 /Rotate 属性——值为
-                            0/90/180/270。旋转操作只修改这个属性值，不改变页面内容——因此处理速度极快且无质量损失。翻转操作则需要重新渲染页面内容。</li>
+                        <li data-i18n="docu.rotate.formatPdf"><strong>实际处理方式：</strong>虽然 PDF 规范可用 /Rotate 表示 0/90/180/270°，但本工具没有采用仅改属性的方式。所有页面都以 2 倍比例渲染，所选页执行画布变换，未选页也会被编码进新 PDF。</li>
                     </ul>
                     <h4 data-i18n="docu.rotate.featuresTitle">核心功能</h4>
                     <ul>
@@ -335,7 +331,72 @@
                     </ul>
                 </div>
             </article>
-        </div>
+                    <article class="info-details">
+                <header><h3 data-i18n="docu.rotate.guide.scenarioTitle">统一调整所选页面方向</h3></header>
+                <div class="info-content">
+                    <p data-i18n="docu.rotate.guide.scenarioIntro">适合把一批方向一致的页面旋转任意角度，或做水平、垂直镜像。一次任务只有一种操作和一个角度；输出是整页重建的图像 PDF，不是无损的页面属性修改。</p>
+                    <h4 data-i18n="docu.rotate.guide.tableTitle">角度、页面选择与输出</h4>
+                    <table class="info-table">
+                        <thead><tr>
+                            <th data-i18n="docu.rotate.guide.thScene">场景</th>
+                            <th data-i18n="docu.rotate.guide.thEffect">实际效果</th>
+                            <th data-i18n="docu.rotate.guide.thTip">操作建议</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr>
+                            <td data-i18n="docu.rotate.guide.row1Scene">旋转页面</td>
+                            <td data-i18n="docu.rotate.guide.row1Effect">角度滑块为 -180° 至 180°、步进 1°，预设包括 0°、45°、90°、180°；负值逆时针，正值顺时针。</td>
+                            <td data-i18n="docu.rotate.guide.row1Tip">90°/270° 会交换宽高；任意角度使用包围画布并填充白色，可能产生空白边。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="docu.rotate.guide.row2Scene">水平或垂直翻转</td>
+                            <td data-i18n="docu.rotate.guide.row2Effect">水平翻转产生镜像，垂直翻转产生上下镜像；翻转不使用角度值，画布尺寸保持不变。</td>
+                            <td data-i18n="docu.rotate.guide.row2Tip">镜像会反转文字和图像方向，适合特殊图像需求，不是普通阅读方向校正的首选。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="docu.rotate.guide.row3Scene">选择页面</td>
+                            <td data-i18n="docu.rotate.guide.row3Effect">“全部页面”选择所有页；“自定义页面”接受如 1,3,5-8，也可点击缩略图。只有选中页执行当前变换。</td>
+                            <td data-i18n="docu.rotate.guide.row3Tip">不同页需要不同角度时分多次处理；每次更换设置后重新生成并核对结果。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="docu.rotate.guide.row4Scene">导出与文本层</td>
+                            <td data-i18n="docu.rotate.guide.row4Effect">所有页按 2 倍比例渲染，所选页变换后与未选页一起以 JPEG 0.92 写入新 PDF；原文字层和矢量内容不会保留。</td>
+                            <td data-i18n="docu.rotate.guide.row4Tip">需要可搜索文字或无损旋转时，应使用直接修改页对象/旋转属性的专用流程，而不是这里的图像导出。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="docu.rotate.guide.row5Scene">限制与下载</td>
+                            <td data-i18n="docu.rotate.guide.row5Effect">单文件上限 200MB，无固定页数上限；输出名为 helpoke_rotated_时间戳.pdf，完成后通过浏览器下载。</td>
+                            <td data-i18n="docu.rotate.guide.row5Tip">高分辨率和长文档占用较多内存；处理前保留原件，完成后检查所有页面。</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="docu.rotate.guide.tipsTitle">方向校正提示</h4>
+                    <ul>
+                        <li data-i18n="docu.rotate.guide.tip1">预览中的选中状态决定处理范围；未选中页看起来不变，但同样会被重新编码。</li>
+                        <li data-i18n="docu.rotate.guide.tip2">一次只能设置一个角度，不能在同一次任务中让第 3 页转 90°、第 7 页转 180°。</li>
+                        <li data-i18n="docu.rotate.guide.tip3">旋转不等于镜像：倒置文档通常用 180°，横向扫描方向错误可尝试 90° 或 -90°，不要误用翻转。</li>
+                    </ul>
+                    <h4 data-i18n="docu.rotate.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="docu.rotate.guide.mistake1">以为工具只修改 /Rotate 且完全无质量损失：当前导出会栅格化并重新压缩全部页面。</li>
+                        <li data-i18n="docu.rotate.guide.mistake2">尝试一次给不同页面设置不同角度：当前所有选中页共用同一操作和角度。</li>
+                        <li data-i18n="docu.rotate.guide.mistake3">认为旋转后仍可搜索和复制原文：重建后的页面是 JPEG 图像，文本层已丢失。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header><h3 data-i18n="docu.rotate.guide.relatedTitle">继续处理扫描页</h3></header>
+                <div class="info-content">
+                    <p data-i18n="docu.rotate.guide.relatedIntro">以下工具也会重建页面或用于整理 PDF。</p>
+                    <ul class="related-tools">
+                        <li><a href="/docu/blurr/" data-i18n="docu.rotate.guide.rel1">整页模糊</a></li>
+                        <li><a href="/docu/filter/" data-i18n="docu.rotate.guide.rel2">筛选并保留页面</a></li>
+                        <li><a href="/docu/merge/" data-i18n="docu.rotate.guide.rel3">合并与拆分</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="docu.rotate.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
+</div>
 
 
         <div id="footer-container">
@@ -378,7 +439,7 @@
 
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="script.js?v=570a5ed716" defer></script>
 </body>

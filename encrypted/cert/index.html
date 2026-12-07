@@ -11,9 +11,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
     script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://*.googlesyndication.com https://*.doubleclick.net https://*.googleadservices.com https://*.adtrafficquality.google https://*.cloudflareinsights.com https://*.google.com; 
@@ -48,7 +48,7 @@
     <script src="/common/js/ads.js?v=dfd522d58c" async></script>
     <style>
         @import '/common/css/style.css?v=eba2470d7b';
-        @import '/common/css/utils.css?v=9a85e39f1f';
+        @import '/common/css/utils.css?v=31945d77ee';
         @import '/common/css/i18n.css?v=11aac644e3';
     </style>
     <link rel="stylesheet" href="style.css?v=3d28379b23">
@@ -118,8 +118,7 @@
                     <ul>
                         <li data-i18n="encrypted.cert.problem1">X.509 证书用于 HTTPS、代码签名、邮件加密等场景。手动阅读 PEM
                             文件不直观，本工具将证书中的关键字段提取为可读信息。</li>
-                        <li data-i18n="encrypted.cert.problem2">通过解析证书，您可以快速确认域名归属、颁发机构、有效期和公钥算法，排查 SSL 配置问题。
-                        </li>
+                        <li data-i18n="encrypted.cert.problem2">本工具解析单张 PEM X.509 证书，提取主题、颁发者、序列号、有效期、公钥和部分扩展，并计算整张 DER 证书的 SHA-1/SHA-256 指纹。它不验证证书链、签名、主机名或吊销状态。</li>
                     </ul>
                     <h4 data-i18n="encrypted.cert.featuresTitle">核心功能</h4>
                     <ul>
@@ -130,7 +129,7 @@
                             Alternative Name、Key Usage 等常用扩展。</li>
                         <li data-i18n="encrypted.cert.featureFingerprint"><strong>指纹计算：</strong>自动计算 SHA-1 和
                             SHA-256 指纹。</li>
-                        <li data-i18n="encrypted.cert.featureSecurity"><strong>本地解析：</strong>证书数据不上传服务器。</li>
+                        <li data-i18n="encrypted.cert.featureSecurity"><strong>本地解析：</strong>PEM 不会上传，指纹使用 Web Crypto 计算；但“本地解析”不等于“完成可信验证”。</li>
                     </ul>
                 </div>
             </article>
@@ -169,9 +168,7 @@
                         <li data-i18n="encrypted.cert.scenarioHTTPS">
                             <strong>HTTPS 证书检查：</strong>快速查看网站 SSL/TLS 证书的颁发者、有效期、域名覆盖范围和签名算法，排查证书配置问题。
                         </li>
-                        <li data-i18n="encrypted.cert.scenarioCodeSigning">
-                            <strong>代码签名验证：</strong>解析软件发布者的代码签名证书，确认签名者身份和证书链可信度。
-                        </li>
+                        <li data-i18n="encrypted.cert.scenarioCodeSigning"><strong>代码签名证书：</strong>可查看发布者证书中的主题、颁发者、有效期、公钥和扩展，辅助整理信息；但本页不验证签名值，也不判断证书链是否可信。</li>
                         <li data-i18n="encrypted.cert.scenarioEmail">
                             <strong>邮件加密与签名：</strong>查看 S/MIME 证书中的公钥和身份信息，确保加密邮件和数字签名的合法性。
                         </li>
@@ -210,6 +207,71 @@
                     </ul>
                 </div>
             </article>
+            <article class="info-details">
+                <header><h3 data-i18n="encrypted.cert.guide.scenarioTitle">适用场景：查看单张 PEM X.509 证书的字段与指纹</h3></header>
+                <div class="info-content">
+                    <p data-i18n="encrypted.cert.guide.scenarioIntro">本页用 JavaScript 解析 PEM 证书的 ASN.1 DER 内容，显示版本、序列号、签名算法、主题、颁发者、有效期、公钥信息、部分扩展，以及整张 DER 证书的 SHA-1/SHA-256 指纹。只需粘贴一张证书文本并点击解析；没有文件上传、证书链验证、签名验证或下载功能。</p>
+                    <h4 data-i18n="encrypted.cert.guide.tableTitle">可提取字段与验证边界</h4>
+                    <table class="info-table">
+                        <thead><tr>
+                            <th data-i18n="encrypted.cert.guide.thScene">项目</th>
+                            <th data-i18n="encrypted.cert.guide.thEffect">实际行为</th>
+                            <th data-i18n="encrypted.cert.guide.thTip">注意事项</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr>
+                            <td data-i18n="encrypted.cert.guide.row1Scene">输入格式</td>
+                            <td data-i18n="encrypted.cert.guide.row1Effect">粘贴带 BEGIN/END 标记的 PEM 证书文本，点击按钮解析</td>
+                            <td data-i18n="encrypted.cert.guide.row1Tip">不直接读取二进制 DER，也不批量解析证书链中的多张证书</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="encrypted.cert.guide.row2Scene">主体字段</td>
+                            <td data-i18n="encrypted.cert.guide.row2Effect">版本、序列号、签名算法、Issuer、Subject、Not Before/After</td>
+                            <td data-i18n="encrypted.cert.guide.row2Tip">时间按 UTC 显示；页面不会根据当前时间判断是否过期</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="encrypted.cert.guide.row3Scene">公钥与扩展</td>
+                            <td data-i18n="encrypted.cert.guide.row3Effect">识别 RSA/EC 公钥概要，并解析 SAN、Key Usage、Basic Constraints 等部分扩展</td>
+                            <td data-i18n="encrypted.cert.guide.row3Tip">未专门解码的扩展会显示 OID；复杂或罕见扩展可能只列名称</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="encrypted.cert.guide.row4Scene">指纹</td>
+                            <td data-i18n="encrypted.cert.guide.row4Effect">对完整 DER 字节计算 SHA-1 和 SHA-256，输出冒号分隔的大写 Hex</td>
+                            <td data-i18n="encrypted.cert.guide.row4Tip">这是整张证书的摘要，不是公钥指纹，也不是证书签名本身</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="encrypted.cert.guide.row5Scene">复制与隐私</td>
+                            <td data-i18n="encrypted.cert.guide.row5Effect">可复制整理后的文本结果；解析和摘要在本地完成</td>
+                            <td data-i18n="encrypted.cert.guide.row5Tip">复制内容不含原始 PEM；不要把私钥粘贴到证书输入框</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="encrypted.cert.guide.tipsTitle">检查证书时的建议</h4>
+                    <ul>
+                        <li data-i18n="encrypted.cert.guide.tip1"><strong>重点核对 SAN 与有效期：</strong>域名是否覆盖目标站点、证书是否在有效期内，是常见检查项；同时确认 Issuer 和序列号与预期一致。</li>
+                        <li data-i18n="encrypted.cert.guide.tip2"><strong>验证请回到可信客户端：</strong>浏览器、操作系统或 openssl verify 才能结合信任库、证书链、主机名和吊销策略判断是否可信。</li>
+                        <li data-i18n="encrypted.cert.guide.tip3"><strong>指纹用于比对：</strong>将 SHA-256 与可信渠道公布或另一工具计算的值比较；不要仅凭 SHA-1 指纹或“解析成功”判断安全。</li>
+                    </ul>
+                    <h4 data-i18n="encrypted.cert.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="encrypted.cert.guide.mistake1"><strong>以为解析成功代表证书受信任：</strong>ASN.1 能读出字段，不代表签名有效、由可信 CA 签发、域名匹配或未被吊销。</li>
+                        <li data-i18n="encrypted.cert.guide.mistake2"><strong>以为会验证证书链：</strong>本页没有内置根证书库，也不做链构建、签名校验、CRL/OCSP 检查。</li>
+                        <li data-i18n="encrypted.cert.guide.mistake3"><strong>以为支持私钥或任意证书格式：</strong>输入是证书 PEM，不是私钥；二进制 DER、PKCS#12、JKS 和多证书链需先转换或使用专业工具。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header><h3 data-i18n="encrypted.cert.guide.relatedTitle">相关工具</h3></header>
+                <div class="info-content">
+                    <p data-i18n="encrypted.cert.guide.relatedIntro">需要计算文件摘要、生成 RSA 或 EC 密钥时：</p>
+                    <ul class="related-tools">
+                        <li><a href="/encrypted/file-hash/" data-i18n="encrypted.cert.guide.rel1">文件哈希与指纹</a></li>
+                        <li><a href="/encrypted/rsa/" data-i18n="encrypted.cert.guide.rel2">RSA 密钥生成</a></li>
+                        <li><a href="/encrypted/ec/" data-i18n="encrypted.cert.guide.rel3">EC 密钥生成</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="encrypted.cert.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
         </div>
 
         <div id="footer-container">
@@ -230,7 +292,7 @@
     </main>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="script.js?v=94cc386d9f" defer></script>
 </body>

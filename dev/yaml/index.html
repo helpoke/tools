@@ -10,9 +10,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -43,7 +43,7 @@
     <link rel="alternate" hreflang="x-default" href="https://helpoke.com/dev/yaml/">
 
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <link rel="stylesheet" href="style.css?v=851ddb86da">
     <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=ce6f72d6b4">
@@ -185,8 +185,7 @@
                             工具链几乎全部使用 YAML 作为配置格式。</li>
                         <li data-i18n="dev.yaml.problem2">但 YAML 的缩进语法也是双刃剑——一个空格错位就可能导致整个配置文件解析失败。Kubernetes 的 YAML
                             配置动辄数百行，缩进错误是新手最常遇到的问题。本工具提供 YAML 的格式化、验证、压缩和转换功能。</li>
-                        <li data-i18n="dev.yaml.problem3">支持 YAML 转 Properties 格式——Java/Spring 项目中经常需要将 YAML 配置转换为
-                            .properties 文件。也支持 YAML 到 JSON 的互转——方便在不同工具间迁移配置。</li>
+                        <li data-i18n="dev.yaml.problem3">支持 YAML 转 Properties，以及 Properties 转 YAML；不支持 YAML 与 JSON 互转。嵌套对象使用点号展开，数组使用索引或按脚本中的特殊规则处理，复杂配置转换后需要核对。</li>
                     </ul>
                     <h4 data-i18n="dev.yaml.formatTitle">YAML 语法特点</h4>
                     <ul>
@@ -201,8 +200,7 @@
                             代码——自动修正缩进和对齐。验证模式检查语法错误并精确定位行号和列号。</li>
                         <li data-i18n="dev.yaml.featurePreview"><strong>压缩输出：</strong>去除空行和注释，生成紧凑的 YAML
                             代码——适合嵌入其他配置文件。</li>
-                        <li data-i18n="dev.yaml.featureExport"><strong>格式转换：</strong>YAML 转 JSON（标准数据结构映射）、YAML 转
-                            Properties（Java/Spring 配置格式）。每种转换保留完整的层级信息。</li>
+                        <li data-i18n="dev.yaml.featureExport"><strong>双向 Properties 转换：</strong>YAML 转 Properties 将嵌套键展开为点号路径；Properties 转 YAML 根据点号和 [索引] 重建层级，并推断 true/false、null、整数和小数。没有 YAML 转 JSON 功能。</li>
                         <li data-i18n="dev.yaml.featureSecurity"><strong>纯前端处理：</strong>所有处理在浏览器中完成——配置文件不上传到服务器。
                         </li>
                     </ul>
@@ -265,8 +263,7 @@
                             会被解析为字符串而不是键值对。</li>
                         <li data-i18n="dev.yaml.noteFormat3"><strong>特殊字符引号：</strong>包含 :、#、{、}、[、]
                             等特殊字符的字符串需要用引号包裹——否则会被解析为其他类型。</li>
-                        <li data-i18n="dev.yaml.noteFormat4"><strong>Tab 禁止：</strong>YAML 规范禁止使用 Tab 缩进——只能用空格。工具自动将
-                            Tab 转换为空格。</li>
+                        <li data-i18n="dev.yaml.noteFormat4"><strong>Tab 与缩进：</strong>YAML 缩进应使用空格；当前脚本不会自动把 Tab 转换为空格，包含非法 Tab 缩进时解析会报错，需要先在编辑器中手动替换。</li>
                         <li data-i18n="dev.yaml.noteFormat5"><strong>文档分隔：</strong>--- 表示文档开始，... 表示文档结束——一个 YAML
                             文件可以包含多个文档。</li>
                     </ul>
@@ -306,7 +303,72 @@
                     </ul>
                 </div>
             </article>
-        </div>
+                    <article class="info-details">
+                <header><h3 data-i18n="dev.yaml.guide.scenarioTitle">适用场景与边界</h3></header>
+                <div class="info-content">
+                    <p data-i18n="dev.yaml.guide.scenarioIntro">适合格式化 YAML、定位解析错误、去除注释并在简单 YAML 与 .properties 之间转换；不提供 JSON 转换，也不是 Spring Boot 配置语义、占位符、profile 或完整 Java Properties 转义的验证器。</p>
+                    <h4 data-i18n="dev.yaml.guide.tableTitle">格式化、压缩与双向转换</h4>
+                    <table class="info-table">
+                        <thead><tr>
+                            <th data-i18n="dev.yaml.guide.thScene">功能</th>
+                            <th data-i18n="dev.yaml.guide.thEffect">实际行为</th>
+                            <th data-i18n="dev.yaml.guide.thTip">注意事项</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr>
+                            <td data-i18n="dev.yaml.guide.row1Scene">格式化与校验</td>
+                            <td data-i18n="dev.yaml.guide.row1Effect">使用 YAML.parseDocument 检查 errors，再以 lineWidth: 0、minContentWidth: 0 输出文档，错误显示行列和附近源码。</td>
+                            <td data-i18n="dev.yaml.guide.row1Tip">解析通过只表示 YAML 语法有效，不代表配置键、类型或应用行为正确。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="dev.yaml.guide.row2Scene">内容类型检测</td>
+                            <td data-i18n="dev.yaml.guide.row2Effect">根据 YAML 行和 key=value 行的数量猜测 YAML 或 Properties，并据此切换可用按钮和校验方式。</td>
+                            <td data-i18n="dev.yaml.guide.row2Tip">混合或简短内容可能误判；转换前确认当前输入被识别为预期格式。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="dev.yaml.guide.row3Scene">压缩</td>
+                            <td data-i18n="dev.yaml.guide.row3Effect">先解析为普通数据，再用 YAML.stringify 输出，从而去除注释并重新整理结构。</td>
+                            <td data-i18n="dev.yaml.guide.row3Tip">输出仍是 YAML 块结构，不是单行文本；锚点、别名、标签和注释等细节可能不保留。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="dev.yaml.guide.row4Scene">YAML 转 Properties</td>
+                            <td data-i18n="dev.yaml.guide.row4Effect">对象层级用点号连接；标量数组写成 key[0]、key[1]，null 输出空值，对象数组按当前递归规则展开。</td>
+                            <td data-i18n="dev.yaml.guide.row4Tip">对象数组的索引处理可能与预期不同，转换后应逐项检查键名、数组和空值。</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="dev.yaml.guide.row5Scene">Properties 转 YAML</td>
+                            <td data-i18n="dev.yaml.guide.row5Effect">只处理含 = 的行，按点号和数字索引创建对象或数组；true/false、null、空值、整数和小数会转成对应类型。</td>
+                            <td data-i18n="dev.yaml.guide.row5Tip"># 和 ! 开头的行会被忽略；值两侧 trim，不实现完整 Properties 的转义、续行或冒号分隔语法。</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="dev.yaml.guide.tipsTitle">使用建议</h4>
+                    <ul>
+                        <li data-i18n="dev.yaml.guide.tip1">转换前备份带注释的 YAML，转换后检查点号键、数组下标、null 和数字是否被目标应用按预期读取。</li>
+                        <li data-i18n="dev.yaml.guide.tip2">Properties 输入统一使用 key=value，避免依赖反斜杠续行、Unicode 转义或 key: value 等未完整支持的写法。</li>
+                        <li data-i18n="dev.yaml.guide.tip3">遇到 Tab 错误时在编辑器中把行首 Tab 替换为空格，并核对同级键和序列项的缩进。</li>
+                    </ul>
+                    <h4 data-i18n="dev.yaml.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="dev.yaml.guide.mistake1">寻找 YAML 转 JSON；当前页面只有 YAML↔Properties 双向转换。</li>
+                        <li data-i18n="dev.yaml.guide.mistake2">以为 Properties 中所有字符串都会原样保留；true、false、null、空值及数字会被推断为其他 YAML 类型。</li>
+                        <li data-i18n="dev.yaml.guide.mistake3">认为压缩会保留注释或把 YAML 压成一行；实际上注释会随数据序列化被去除，输出也不是单行。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header><h3 data-i18n="dev.yaml.guide.relatedTitle">相关配置与文本工具</h3></header>
+                <div class="info-content">
+                    <p data-i18n="dev.yaml.guide.relatedIntro">继续处理 XML 配置、Python 代码或批量文本转换。</p>
+                    <ul class="related-tools">
+                        <li><a href="/dev/xml/" data-i18n="dev.yaml.guide.rel1">XML 格式化与转换</a></li>
+                        <li><a href="/dev/python-format/" data-i18n="dev.yaml.guide.rel2">Python 格式化</a></li>
+                        <li><a href="/tool/text-transform/" data-i18n="dev.yaml.guide.rel3">文本转换</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="dev.yaml.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
+</div>
 
 
         <!-- Footer component container -->
@@ -328,7 +390,7 @@
     </main>
 
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
 </body>

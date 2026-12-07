@@ -10,9 +10,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -50,7 +50,7 @@
 
     <style>
         @import '/common/css/style.css?v=eba2470d7b';
-        @import '/common/css/utils.css?v=9a85e39f1f';
+        @import '/common/css/utils.css?v=31945d77ee';
         @import '/common/css/i18n.css?v=11aac644e3';
     </style>
     <style>
@@ -957,6 +957,94 @@
                     </ul>
                 </div>
             </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="encrypted.md5.guide.verifyTitle">文件校验的正确姿势：从下载到比对</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="encrypted.md5.guide.intro">MD5 不是“加密”，而是把任意内容映射成固定长度指纹。校验是否成功，取决于你是否用同样的内容、同样的编码去计算。下面按场景说明该怎么用。</p>
+                    <table class="info-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="encrypted.md5.guide.tableScene">场景</th>
+                                <th data-i18n="encrypted.md5.guide.tableDo">推荐做法</th>
+                                <th data-i18n="encrypted.md5.guide.tableWhy">原因</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td data-i18n="encrypted.md5.guide.rowDownloadScene">下载安装包</td>
+                                <td data-i18n="encrypted.md5.guide.rowDownloadDo">与官方页面公布的哈希逐字符比对</td>
+                                <td data-i18n="encrypted.md5.guide.rowDownloadWhy">发现下载损坏或被镜像替换</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="encrypted.md5.guide.rowTransferScene">传输大文件</td>
+                                <td data-i18n="encrypted.md5.guide.rowTransferDo">发送方和接收方各计算一次</td>
+                                <td data-i18n="encrypted.md5.guide.rowTransferWhy">网络传输错误会导致哈希不一致</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="encrypted.md5.guide.rowDedupScene">批量去重</td>
+                                <td data-i18n="encrypted.md5.guide.rowDedupDo">先统一编码与换行，再计算 MD5</td>
+                                <td data-i18n="encrypted.md5.guide.rowDedupWhy">同一内容必须产生同一哈希</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="encrypted.md5.guide.rowPasswordScene">密码存储</td>
+                                <td data-i18n="encrypted.md5.guide.rowPasswordDo">不要用 MD5，改用 bcrypt / Argon2</td>
+                                <td data-i18n="encrypted.md5.guide.rowPasswordWhy">彩虹表可反查，碰撞已被实际构造</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="encrypted.md5.guide.rowSignScene">数字签名 / 证书</td>
+                                <td data-i18n="encrypted.md5.guide.rowSignDo">不要用 MD5，改用 SHA-256</td>
+                                <td data-i18n="encrypted.md5.guide.rowSignWhy">攻击者可构造哈希相同的不同文件</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="encrypted.md5.guide.stepsTitle">文本校验的四步</h4>
+                    <ul>
+                        <li data-i18n="encrypted.md5.guide.step1">从官方渠道复制完整的 32 位哈希，去掉空格、换行以及“MD5:”之类的前缀。</li>
+                        <li data-i18n="encrypted.md5.guide.step2">在“MD5 校验”里粘贴原文和预期哈希，工具会自动忽略大小写并给出匹配结果。</li>
+                        <li data-i18n="encrypted.md5.guide.step3">16 位格式只是取 32 位哈希的第 9–24 个字符，碰撞概率更高，不适合正式的文件校验。</li>
+                        <li data-i18n="encrypted.md5.guide.step4">文件本身请使用文件哈希工具，本页只处理文本；直接把二进制文件当文本粘贴会得到错误结果。</li>
+                    </ul>
+                    <h4 data-i18n="encrypted.md5.guide.whyTitle">同一段文字，为什么哈希不一样</h4>
+                    <ul>
+                        <li data-i18n="encrypted.md5.guide.why1">末尾多了一个空格或换行：复制文本时最常见的问题，先用“批量生成”检查每一行。</li>
+                        <li data-i18n="encrypted.md5.guide.why2">中文全角与半角混用：标点、空格、数字的全角半角是不同字符，会产生不同哈希。</li>
+                        <li data-i18n="encrypted.md5.guide.why3">编码不同：同一段中文用 UTF-8 和 GBK 编码后字节不同，MD5 自然不同。本工具固定使用 UTF-8。</li>
+                        <li data-i18n="encrypted.md5.guide.why4">复制时带入零宽字符或不可见符号：从网页或聊天软件复制时偶尔出现，建议先粘贴到纯文本框检查。</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="encrypted.md5.guide.securityTitle">安全边界、常见错误与相关工具</h3>
+                </header>
+                <div class="info-content">
+                    <h4 data-i18n="encrypted.md5.guide.canTitle">MD5 能做什么，不能做什么</h4>
+                    <ul>
+                        <li data-i18n="encrypted.md5.guide.canDo"><strong>可以做：</strong>文件完整性检查、缓存键、数据去重、非安全场景的内容标识。意外损坏导致哈希碰撞的概率极低。</li>
+                        <li data-i18n="encrypted.md5.guide.cannotDo"><strong>不要做：</strong>密码存储、数字签名、证书、防篡改证明。MD5 的碰撞抗性已被攻破，攻击者可以构造两个内容不同但哈希相同的文件。</li>
+                        <li data-i18n="encrypted.md5.guide.collision"><strong>碰撞与长度扩展：</strong>2004 年王小云团队首次实现 MD5 碰撞；Merkle–Damgård 结构还存在长度扩展问题。安全场景请改用 SHA-256 或 SHA-3。</li>
+                    </ul>
+                    <h4 data-i18n="encrypted.md5.guide.mistakesTitle">四个常见错误</h4>
+                    <ul>
+                        <li data-i18n="encrypted.md5.guide.mistake1">用 16 位 MD5 校验文件：只截取了中间 16 个字符，碰撞概率更高，正式校验请用 32 位完整值。</li>
+                        <li data-i18n="encrypted.md5.guide.mistake2">原文带了尾部空格或换行：哈希会完全不同，比对前先确认内容完全一致。</li>
+                        <li data-i18n="encrypted.md5.guide.mistake3">把 MD5 当加密：它是单向哈希，不能还原原文；弱密码还可能被彩虹表反查。</li>
+                        <li data-i18n="encrypted.md5.guide.mistake4">认为哈希相同就一定安全：碰撞可以被刻意构造，安全场景不要用 MD5 做证明。</li>
+                    </ul>
+                    <ul class="related-tools">
+                        <li><a href="/encrypted/file-hash/" data-i18n="encrypted.md5.guide.relatedFileHash">文件哈希：直接计算安装包、压缩包的 MD5</a></li>
+                        <li><a href="/encrypted/sha/" data-i18n="encrypted.md5.guide.relatedSha">SHA 哈希：SHA-1 / SHA-256 / SHA-512 生成</a></li>
+                        <li><a href="/encrypted/crc/" data-i18n="encrypted.md5.guide.relatedCrc">CRC 校验：传输错误的快速检查</a></li>
+                        <li><a href="/encrypted/hmac/" data-i18n="encrypted.md5.guide.relatedHmac">HMAC：带密钥的消息认证</a></li>
+                        <li><a href="/privacy/" data-i18n="encrypted.md5.guide.relatedPrivacy">隐私说明：文本为什么不需要上传</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="encrypted.md5.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-06。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
         </div>
 
 
@@ -980,7 +1068,7 @@
 
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script>
         function computeMD5(text) {

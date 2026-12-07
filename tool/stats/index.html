@@ -11,9 +11,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -45,7 +45,7 @@
     <link rel="alternate" hreflang="x-default" href="https://helpoke.com/tool/stats/">
 
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <link rel="stylesheet" href="style.css?v=bb31c9c54d">
     <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=ce6f72d6b4">
@@ -192,7 +192,7 @@
                     <ul>
                         <li data-i18n="tool.stats.intro.core1">集中趋势：算术均值、中位数、众数（多峰自动全部列出），一眼看清数据的典型水平与最常见取值。</li>
                         <li data-i18n="tool.stats.intro.core2">离散程度：极差、总体与样本方差、标准差、四分位距 IQR，帮助判断数据是否稳定、有无离群点。</li>
-                        <li data-i18n="tool.stats.intro.core3">分位数：Q1 / Q3 / P90 等任意百分位，配合多列分别统计，可对整张表逐列出一份摘要。</li>
+                        <li data-i18n="tool.stats.intro.core3">分位数固定提供 Q1（P25）、Q3（P75）、P10 和 P90，采用线性插值；没有任意百分位输入，也没有 P99。多列可分别统计，图表展示当前选中列。</li>
                         <li data-i18n="tool.stats.intro.core4">可视化与文件：直方图叠加箱线图直观展示分布形态与离群点，关键指标卡片化呈现；支持直接上传 Excel(.xlsx)、CSV、TXT 文件。</li>
                     </ul>
                 </div>
@@ -208,7 +208,7 @@
                             CSV/TSV（可从 Excel 复制）。</li>
                         <li data-i18n="tool.stats.instructions.step2">选择分隔符（默认自动识别）与“首行为表头”；“统计列”可选全部数值列或指定某一列。</li>
                         <li data-i18n="tool.stats.instructions.step3">设置结果保留的小数位，点击“统计”，右侧生成完整统计报告。</li>
-                        <li data-i18n="tool.stats.instructions.step4">复制或下载报告，也可直接下载为 CSV 摘要文件，粘进表格或文档继续分析。</li>
+                        <li data-i18n="tool.stats.instructions.step4">复制文本报告，或下载 .txt 摘要文件；页面没有单独的 CSV 摘要下载。若需要 CSV，可复制报告后自行整理，或使用分组聚合工具导出结构化结果。</li>
                     </ol>
                 </div>
             </article>
@@ -236,13 +236,78 @@
                         <li data-i18n="tool.stats.scenarios.s1">成绩与考核：粘贴一列分数，立刻得到平均分、及格线附近的中位数、分布是否偏斜（均值 vs
                             中位数）、最高最低与标准差。</li>
                         <li data-i18n="tool.stats.scenarios.s2">运营指标：对日订单量、客单价、转化率序列求均值与波动（标准差/IQR），判断指标是否稳定。</li>
-                        <li data-i18n="tool.stats.scenarios.s3">性能分析：把接口响应时间列表粘进来，用 P90/P99 分位数评估长尾延迟，比平均值更能反映体验。</li>
+                        <li data-i18n="tool.stats.scenarios.s3">性能分析：可把接口响应时间列表粘进来，用 P90 和 P10 观察分布与长尾的一部分；本页不计算 P95/P99，也不按时间窗口、地区或接口分组，完整长尾分析需使用APM或支持自定义分位数的工具。</li>
                         <li data-i18n="tool.stats.scenarios.s4">财务核对：一列金额快速求和、找极值与众数（重复出现的异常金额），配合去重排查问题账单。</li>
                         <li data-i18n="tool.stats.scenarios.s5">数据预处理：入库前先逐列看计数、缺失（非数值）与分布范围，及时发现脏数据与异常量纲。</li>
                     </ul>
                 </div>
             </article>
-        </div>
+                    <article class="info-details">
+                <header><h3 data-i18n="tool.stats.guide.scenarioTitle">适用场景：快速查看一列或多列数值的描述性统计</h3></header>
+                <div class="info-content">
+                    <p data-i18n="tool.stats.guide.scenarioIntro">本工具从粘贴文本、CSV/TSV 或 XLSX 首个工作表提取数值列，计算计数、求和、均值、中位数、众数、方差、标准差、IQR、Q1/Q3/P10/P90，并提供直方图和箱线图。它不做假设检验、回归、时间序列或按维度分组，也不替代完整统计软件。</p>
+                    <h4 data-i18n="tool.stats.guide.tableTitle">指标口径与数据处理</h4>
+                    <table class="info-table">
+                        <thead><tr>
+                            <th data-i18n="tool.stats.guide.thScene">项目</th>
+                            <th data-i18n="tool.stats.guide.thEffect">实际行为</th>
+                            <th data-i18n="tool.stats.guide.thTip">注意事项</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr>
+                            <td data-i18n="tool.stats.guide.row1Scene">数值解析</td>
+                            <td data-i18n="tool.stats.guide.row1Effect">单元格 trim 后必须整体符合数字语法；0 会保留，空值与非数值分别计数</td>
+                            <td data-i18n="tool.stats.guide.row1Tip">千分位、货币符号、百分号和单位不会自动清理；12%、¥99、1,234 都会被剔除</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.stats.guide.row2Scene">均值与众数</td>
+                            <td data-i18n="tool.stats.guide.row2Effect">均值使用全部有效数值；众数按 Number 转字符串后的频次，只有重复出现时才显示</td>
+                            <td data-i18n="tool.stats.guide.row2Tip">所有值频次相同时没有众数；多个并列众数会全部列出</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.stats.guide.row3Scene">方差与标准差</td>
+                            <td data-i18n="tool.stats.guide.row3Effect">总体除以 n；样本除以 n−1，n=1 时样本方差和标准差显示为 -</td>
+                            <td data-i18n="tool.stats.guide.row3Tip">样本口径假设数据来自抽样；时间序列、非独立样本和有偏采样不能只靠标准差解释</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.stats.guide.row4Scene">分位数与离群点</td>
+                            <td data-i18n="tool.stats.guide.row4Effect">Q1/Q3/P10/P90 使用 (n−1)p 位置线性插值；箱线图须线为 1.5×IQR，圆点标记之外的值</td>
+                            <td data-i18n="tool.stats.guide.row4Tip">1.5×IQR 只是一种规则，不等于业务异常；小样本的四分位数和离群点尤其不稳定</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.stats.guide.row5Scene">多列、图表与下载</td>
+                            <td data-i18n="tool.stats.guide.row5Effect">可统计全部数值列或指定列；图表跟随选中列，报告可复制或下载为 .txt</td>
+                            <td data-i18n="tool.stats.guide.row5Tip">XLSX 仅读取首个工作表；报告小数位可调整，显示舍入不改变底层计算</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="tool.stats.guide.tipsTitle">正确解读统计结果</h4>
+                    <ul>
+                        <li data-i18n="tool.stats.guide.tip1">先检查有效数值、空值和非数值剔除数量；如果大量数据被剔除，均值和分位数可能只代表一个子集。</li>
+                        <li data-i18n="tool.stats.guide.tip2">比较均值与中位数，并结合直方图、IQR 和业务时间范围判断偏斜、重尾和混合总体。</li>
+                        <li data-i18n="tool.stats.guide.tip3">报告前注明样本范围、单位、剔除规则和总体/样本口径；涉及因果或显著性结论时使用进一步的统计方法。</li>
+                    </ul>
+                    <h4 data-i18n="tool.stats.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="tool.stats.guide.mistake1">把 P90 当成 P99：页面只计算 P10/P90 和四分位数，无法直接得到 P95/P99 或任意百分位。</li>
+                        <li data-i18n="tool.stats.guide.mistake2">以为带千分位或百分号的数字会自动转换：严格解析会剔除这些文本，可能造成有效样本数偏少。</li>
+                        <li data-i18n="tool.stats.guide.mistake3">把箱线图外侧点直接判定为错误数据：它们只是统计规则下的候选异常，可能来自真实峰值、录入错误或不同业务群体。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header><h3 data-i18n="tool.stats.guide.relatedTitle">相关工具</h3></header>
+                <div class="info-content">
+                    <p data-i18n="tool.stats.guide.relatedIntro">需要按维度汇总、清理数值行或绘制更完整图表时：</p>
+                    <ul class="related-tools">
+                        <li><a href="/tool/csv-group/" data-i18n="tool.stats.guide.rel1">CSV 分组聚合</a></li>
+                        <li><a href="/tool/lines/" data-i18n="tool.stats.guide.rel2">行处理工具</a></li>
+                        <li><a href="/tool/chart/" data-i18n="tool.stats.guide.rel3">JSON/CSV 图表工具</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="tool.stats.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
+</div>
 
         <!-- Footer component container -->
         <div id="footer-container">
@@ -263,7 +328,7 @@
     </main>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="/common/lib/jszip.min.js?v=f12f367798" defer></script>
     <script src="script.js?v=b5107388a8" defer></script>

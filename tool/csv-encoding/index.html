@@ -12,9 +12,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -47,7 +47,7 @@
     <link rel="alternate" hreflang="x-default" href="https://helpoke.com/tool/csv-encoding/">
 
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <link rel="stylesheet" href="style.css?v=8daf962f66">
     <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=ce6f72d6b4">
@@ -181,15 +181,11 @@
                 <div class="info-content">
                     <h4 data-i18n="tool.csvEncoding.intro.problemTitle">Excel 一打开就乱码的 CSV，换个编码就好</h4>
                     <ul>
-                        <li data-i18n="tool.csvEncoding.intro.problem1">系统或数据库导出的 CSV 多为 GBK/GB18030 编码，Excel
-                            默认按另一种编码解析，中文列全变成“æ±‰å­—”“娑堟伅”这类乱码；改成 UTF-8 又发现 Excel
-                            2016 之前的版本不认无 BOM 的 UTF-8。本工具就是专门解决这一条链路：检测真实编码 → 重新解码 → 输出带 BOM 的
-                            UTF-8，Excel 双击即正常显示。</li>
+                        <li data-i18n="tool.csvEncoding.intro.problem1">系统或数据库导出的 CSV 可能使用 GBK、Big5、Shift_JIS 等编码，按错误编码打开会出现乱码。本工具按“读取原始字节→选择或识别源编码→解码为文本→选择目标编码和换行→下载”的链路处理。UTF-8 BOM 可帮助部分 Excel 版本识别中文，但具体显示仍取决于 Excel 版本、区域设置和导入方式。</li>
                         <li data-i18n="tool.csvEncoding.intro.problem2">基于浏览器原生 <code>TextDecoder</code> 实现
                             GBK、GB18030、Big5、EUC-KR、Shift_JIS、UTF-16 等遗留编码的读取；输出
                             GBK/Big5 所用的字符映射表由浏览器解码器在本地即时反查构建，不引入任何第三方编码转换库。</li>
-                        <li data-i18n="tool.csvEncoding.intro.problem3">工具做的是字节级转码，不解析、不重排、不格式化
-                            CSV：字段里的逗号、引号、换行、前后空格都逐字符原样保留，避免“转一次码多出几列”的二次伤害。</li>
+                        <li data-i18n="tool.csvEncoding.intro.problem3">默认不改变 CSV 的字段分隔、引号和字段内容，也不会重排列；但可主动统一换行符，且错误解码产生的 U+FFFD 或 GBK/Big5 无法映射字符不能靠“转码”恢复。行数和列数统计只是简单文本估算，不替代完整 CSV 解析。</li>
                     </ul>
                     <h4 data-i18n="tool.csvEncoding.intro.coreTitle">核心功能</h4>
                     <ul>
@@ -213,8 +209,7 @@
                     <ol>
                         <li data-i18n="tool.csvEncoding.instructions.step1">点击“上传 CSV/TXT”选择乱码文件（或点击“载入示例（GBK
                             文件）”先体验一次），文件内容会以自动识别出的编码解码显示在左侧。</li>
-                        <li data-i18n="tool.csvEncoding.instructions.step2">如果左侧仍有乱码，把“源编码”手动改成
-                            GBK/GB18030/Big5 等，页面会立即按新编码重新解码；确认文字正常后选择“输出编码”和“换行符”。</li>
+                        <li data-i18n="tool.csvEncoding.instructions.step2">如果左侧仍有乱码，可在尚未手动编辑文本时更改“源编码”，页面会用原始字节重新解码；若已编辑，需重新上传原文件后再切换。确认文字正常后选择“输出编码”和“换行符”。</li>
                         <li data-i18n="tool.csvEncoding.instructions.step3">点击“转码”查看结果与输出统计，再点“下载”保存新文件（文件名自动追加编码后缀，如
                             <code>-utf8bom</code>），或点“复制”取用文本。
                         </li>
@@ -238,7 +233,7 @@
                         </li>
                         <li data-i18n="tool.csvEncoding.notes.note4">工具不会替你判断“业务上正确的编码”：GBK 与 Big5
                             的字节流都可能被对方解成另一种“看起来通顺”的文字，请以预览语义为准。</li>
-                        <li data-i18n="tool.csvEncoding.notes.note5">单文件建议不超过 50MB，超大会占用较多浏览器内存；全程本地处理，关闭页面即清除数据。</li>
+                        <li data-i18n="tool.csvEncoding.notes.note5">单个文件超过 50MB 会被直接拒绝；50MB 及以下可读取，但仍会占用较多浏览器内存。工具没有批量文件队列，也不会把文件上传到服务器。</li>
                     </ul>
                 </div>
             </article>
@@ -251,8 +246,7 @@
                     <ul>
                         <li data-i18n="tool.csvEncoding.scenarios.s1">财务/运营对账：ERP 导出的 GBK 报表在 Excel
                             里是乱码，转成 UTF-8 + BOM 后双击即读，再进“CSV 数据转换”工具做去重与排序。</li>
-                        <li data-i18n="tool.csvEncoding.scenarios.s2">银行与社保批量代付：网银前置机只认
-                            ANSI(GBK) 文本，把 UTF-8 模板转回 GBK 上传，避免整批打回重做。</li>
+                        <li data-i18n="tool.csvEncoding.scenarios.s2">旧系统对接：只有当银行、社保或企业网关的接口规范明确要求 GBK/ANSI 等编码时，才把 UTF-8 文本转成 GBK；转换后应检查无法映射计数，并用小样例验证上传和回读。</li>
                         <li data-i18n="tool.csvEncoding.scenarios.s3">两岸三地资料交换：台湾合作伙伴发来的
                             Big5 客户名单，在本地转成 UTF-8 后交给 CRM 导入，姓名不再是一串符号。</li>
                         <li data-i18n="tool.csvEncoding.scenarios.s4">开发调试：老项目遗留的 GBK
@@ -263,7 +257,72 @@
                     </ul>
                 </div>
             </article>
-        </div>
+                    <article class="info-details">
+                <header><h3 data-i18n="tool.csvEncoding.guide.scenarioTitle">适用场景：修复文本编码并导出目标字节</h3></header>
+                <div class="info-content">
+                    <p data-i18n="tool.csvEncoding.guide.scenarioIntro">本工具处理 CSV、TSV、TXT、LOG 的原始字节，支持多种遗留编码解码和 UTF-8、UTF-8 BOM、GBK、Big5、UTF-16LE BOM 输出。它不解析或修复列结构，也不能凭猜测保证还原所有乱码；单个上传文件上限为 50MB。</p>
+                    <h4 data-i18n="tool.csvEncoding.guide.tableTitle">编码选择、预览与下载</h4>
+                    <table class="info-table">
+                        <thead><tr>
+                            <th data-i18n="tool.csvEncoding.guide.thScene">项目</th>
+                            <th data-i18n="tool.csvEncoding.guide.thEffect">实际行为</th>
+                            <th data-i18n="tool.csvEncoding.guide.thTip">注意事项</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr>
+                            <td data-i18n="tool.csvEncoding.guide.row1Scene">上传文件</td>
+                            <td data-i18n="tool.csvEncoding.guide.row1Effect">用 ArrayBuffer 读取原始字节；自动识别先看 BOM，再严格检查 UTF-8，最后对前 256KB 打分</td>
+                            <td data-i18n="tool.csvEncoding.guide.row1Tip">超过 50MB 拒绝；采样之外的编码异常不会参与自动识别</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.csvEncoding.guide.row2Scene">直接粘贴文本</td>
+                            <td data-i18n="tool.csvEncoding.guide.row2Effect">文本已经是浏览器解码后的 Unicode，没有原始字节可供再次选择源编码</td>
+                            <td data-i18n="tool.csvEncoding.guide.row2Tip">粘贴乱码本身不能通过切换源编码还原，应重新上传原始文件</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.csvEncoding.guide.row3Scene">重新解码</td>
+                            <td data-i18n="tool.csvEncoding.guide.row3Effect">未编辑时切换源编码会重新解码原始字节；手动编辑后 dirty 状态会阻止覆盖</td>
+                            <td data-i18n="tool.csvEncoding.guide.row3Tip">需要尝试其他编码时重新上传；留意 U+FFFD 替换符统计</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.csvEncoding.guide.row4Scene">输出与换行</td>
+                            <td data-i18n="tool.csvEncoding.guide.row4Effect">输出五种编码；换行可选 CRLF、LF 或保持当前文本，目标编码无法表示的字符写成 ?</td>
+                            <td data-i18n="tool.csvEncoding.guide.row4Tip">GBK/Big5 输出后必须检查“无法映射”数量；百分号、引号和字段内容不会因此被修正</td>
+                        </tr>
+                        <tr>
+                            <td data-i18n="tool.csvEncoding.guide.row5Scene">复制与下载</td>
+                            <td data-i18n="tool.csvEncoding.guide.row5Effect">复制的是右侧 Unicode 预览文本；下载才按所选编码生成字节，并使用原文件名加编码后缀</td>
+                            <td data-i18n="tool.csvEncoding.guide.row5Tip">下载 Blob 的 MIME 仍写 charset=utf-8，实际字节以所选编码为准；不要仅凭响应类型判断编码</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="tool.csvEncoding.guide.tipsTitle">避免二次乱码的建议</h4>
+                    <ul>
+                        <li data-i18n="tool.csvEncoding.guide.tip1">保留原始文件，先比较不同源编码下的表头、姓名和生僻字段；不要在已有替换符的文本上反复另存。</li>
+                        <li data-i18n="tool.csvEncoding.guide.tip2">跨系统交换优先使用双方明确支持的 UTF-8；确需 GBK/Big5/UTF-16 时，以接口规范和小样例回读结果为准。</li>
+                        <li data-i18n="tool.csvEncoding.guide.tip3">入库前用标准 CSV 解析器检查列数、引号和字段内换行；本页行列统计不是完整语法校验。</li>
+                    </ul>
+                    <h4 data-i18n="tool.csvEncoding.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="tool.csvEncoding.guide.mistake1">把自动识别当成确定结论：同一字节序列可能被多种遗留编码合法解码，常用字打分不能保证业务语义正确。</li>
+                        <li data-i18n="tool.csvEncoding.guide.mistake2">以为复制按钮会复制 GBK 或 UTF-16 字节：剪贴板复制的是文本字符，只有下载文件才经过目标编码。</li>
+                        <li data-i18n="tool.csvEncoding.guide.mistake3">以为转码能恢复已经丢失的信息：错误解码、U+FFFD、被替换成 ? 或原本缺失的字符无法通过再次转换还原。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header><h3 data-i18n="tool.csvEncoding.guide.relatedTitle">相关工具</h3></header>
+                <div class="info-content">
+                    <p data-i18n="tool.csvEncoding.guide.relatedIntro">编码确认后，需要转换格式、拆分文件或整理文本时：</p>
+                    <ul class="related-tools">
+                        <li><a href="/tool/csv/" data-i18n="tool.csvEncoding.guide.rel1">CSV 数据转换</a></li>
+                        <li><a href="/tool/csv-split/" data-i18n="tool.csvEncoding.guide.rel2">CSV 拆分与合并</a></li>
+                        <li><a href="/tool/text-format/" data-i18n="tool.csvEncoding.guide.rel3">文本格式化</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="tool.csvEncoding.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-07。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
+</div>
 
         <!-- Footer component container -->
         <div id="footer-container">
@@ -284,7 +343,7 @@
     </main>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="script.js?v=3c5ec46c15" defer></script>
 

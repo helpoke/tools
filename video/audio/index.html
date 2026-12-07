@@ -10,9 +10,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -44,7 +44,7 @@
 
     <link rel="stylesheet" href="styles.css?v=4d7217f072">
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=ce6f72d6b4">
     <script src="/common/js/i18n/i18n.js?v=b42b7d305f" defer></script>
@@ -102,8 +102,7 @@
         </section>
 
         <div class="container">
-            <p class="description" data-i18n="video.audio.note"><b>注意：</b> 为保证浏览器运算流畅，建议上传 <b>200MB 以内</b> 的视频文件。支持
-                MP4、WebM、AVI、MOV、MKV 等常见格式。</p>
+            <p class="description" data-i18n="video.audio.note"><b>注意：</b> 单个视频最大支持 <b>300MB</b>。使用 FFmpeg 引擎处理，首次使用需要加载引擎；支持 MP4、WebM、AVI、MOV、MKV 等常见格式，实际兼容性取决于浏览器和解码器。</p>
 
             <div class="upload-section">
                 <label for="videoUpload" class="upload-area">
@@ -227,10 +226,7 @@
                 </header>
                 <div class="info-content">
                     <ul>
-                        <li data-i18n="video.audio.feature1">
-                            <strong>音频码率：</strong>96kbps（语音最低可接受）、128kbps（语音推荐）、192kbps（音乐可接受）、256kbps（音乐推荐）、320kbps（CD
-                            级品质）。码率越高文件越大。
-                        </li>
+                        <li data-i18n="video.audio.feature1"><strong>音频码率：</strong>96~320kbps 可选，仅对 MP3、AAC、M4A、OGG 生效；WAV 固定使用 PCM S16LE，不受码率设置影响。码率越高通常文件越大，但无法修复源音频已有的损失。</li>
                         <li data-i18n="video.audio.feature2">
                             <strong>时间范围：</strong>可选只提取视频的某个时间段——设置开始时间和持续时长。留空表示提取整个视频的音频。
                         </li>
@@ -256,6 +252,77 @@
                     </ul>
                 </div>
             </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="video.audio.guide.scenarioTitle">适用场景与格式选择：先确认视频里确实有音轨</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="video.audio.guide.scenarioIntro">本工具使用 FFmpeg 从单个视频中分离音频，可提取整条音轨或指定时间段。它适合保存视频中的配乐、会议发言和课程声音，不能分离人声与背景伴奏，也不能把多个音频混合。</p>
+                    <h4 data-i18n="video.audio.guide.tableTitle">输出格式与参数速查</h4>
+                    <table class="info-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="video.audio.guide.thScene">项目</th>
+                                <th data-i18n="video.audio.guide.thEffect">实际行为</th>
+                                <th data-i18n="video.audio.guide.thTip">选择建议</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                    <tr>
+                        <td data-i18n="video.audio.guide.row1Scene">MP3 / AAC / M4A / OGG</td>
+                        <td data-i18n="video.audio.guide.row1Effect">按所选码率重新编码</td>
+                        <td data-i18n="video.audio.guide.row1Tip">通用播放选 MP3；Apple 设备常用 M4A；开源场景可选 OGG。码率选项为 96~320kbps</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="video.audio.guide.row2Scene">WAV</td>
+                        <td data-i18n="video.audio.guide.row2Effect">输出 PCM S16LE，码率选项不生效</td>
+                        <td data-i18n="video.audio.guide.row2Tip">适合后续剪辑和存档，文件通常明显大于 MP3；不要以为选择 320kbps 会提高 WAV 音质</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="video.audio.guide.row3Scene">开始时间</td>
+                        <td data-i18n="video.audio.guide.row3Effect">单位为秒，默认 0</td>
+                        <td data-i18n="video.audio.guide.row3Tip">例如从第 30 秒开始填 30；开始时间必须小于视频总时长</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="video.audio.guide.row4Scene">持续时长</td>
+                        <td data-i18n="video.audio.guide.row4Effect">留空或 0 表示提取到结尾</td>
+                        <td data-i18n="video.audio.guide.row4Tip">开始时间 + 时长不能超过视频结尾；可只截取一段发言或副歌</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="video.audio.guide.row5Scene">文件与结果</td>
+                        <td data-i18n="video.audio.guide.row5Effect">单个视频最大 300MB，结果可试听和下载</td>
+                        <td data-i18n="video.audio.guide.row5Tip">下载文件名沿用原视频主文件名，因此扩展名可能与实际音频格式不一致，请按所选格式手动确认</td>
+                    </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="video.audio.guide.tipsTitle">减少提取失败的建议</h4>
+                    <ul>
+                        <li data-i18n="video.audio.guide.tip1"><strong>先试听原视频：</strong>确认文件包含音轨且浏览器能读取时长。纯画面、静音轨或编码不受支持的视频会提取失败。</li>
+                        <li data-i18n="video.audio.guide.tip2"><strong>语音与音乐区别设置：</strong>语音可从 128kbps 的 MP3/AAC 开始；音乐建议 192kbps 或更高。源音频本身质量差时，提高码率不会恢复细节。</li>
+                        <li data-i18n="video.audio.guide.tip3"><strong>只取需要的片段：</strong>设置开始时间和持续时长可减小输出、缩短编码时间；需要多段音频时，只能分别提取。</li>
+                    </ul>
+                    <h4 data-i18n="video.audio.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="video.audio.guide.mistake1"><strong>把“提取音频”当成人声分离：</strong>输出的是视频中的完整音轨，不会去掉背景音乐或环境噪声。</li>
+                        <li data-i18n="video.audio.guide.mistake2"><strong>认为 WAV 也受 320kbps 控制：</strong>WAV 使用无压缩 PCM，码率下拉框对它无效，文件大小主要取决于采样率、声道数和时长。</li>
+                        <li data-i18n="video.audio.guide.mistake3"><strong>忽略下载扩展名：</strong>当前下载名沿用源文件名。若原文件是 movie.mp4，提取为 MP3 后仍可能保存成 movie.mp4，请改成 .mp3 等正确扩展名。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="video.audio.guide.relatedTitle">相关工具与教程</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="video.audio.guide.relatedIntro">提取后如果还需要转换、压缩或处理画面，可以使用：</p>
+                    <ul class="related-tools">
+                        <li><a href="/video/convert/" data-i18n="video.audio.guide.rel1">视频格式转换</a></li>
+                        <li><a href="/video/compress/" data-i18n="video.audio.guide.rel2">视频压缩</a></li>
+                        <li><a href="/video/edit/" data-i18n="video.audio.guide.rel3">视频编辑</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="video.audio.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-06。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
         </div>
 
 
@@ -277,7 +344,7 @@
     </main>
 
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="script.js?v=dd121bd2a8" defer></script>

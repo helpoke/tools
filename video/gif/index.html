@@ -10,9 +10,9 @@
     <!-- 初始化主题 -->
     <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=252cd2dad8"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=21708995da"></script>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; 
@@ -44,7 +44,7 @@
 
     <link rel="stylesheet" href="styles.css?v=2f86623c9b">
     <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
-    <link rel="stylesheet" href="/common/css/utils.css?v=9a85e39f1f">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
     <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
     <script src="../lib/ffmpeg.js?v=0606b9ff08" defer></script>
     <script src="../lib/ffmpeg-parallel.js?v=e10885553b" defer></script>
@@ -101,7 +101,7 @@
                 *（<b><em>所有处理完全在您本地浏览器中完成，本站绝不收集、不存储、不传播、不上传您的任何数据文件</em></b>）</p>
         </section>
         <div class="container">
-            <p class="description" data-i18n="video.gif.note"><b>注意：</b> 最大支持200MB视频文件。建议先裁剪视频到所需片段再转换为GIF。</p>
+            <p class="description" data-i18n="video.gif.note"><b>注意：</b> 单个视频最大支持 <b>300MB</b>，时长输入框建议不超过 60 秒。GIF 不保留声音；建议先截取关键片段并降低分辨率。</p>
 
             <div class="upload-section">
                 <label for="videoUpload" class="upload-area">
@@ -214,17 +214,13 @@
                         <li data-i18n="video.gif.problem1">一段产品演示、一个搞笑瞬间、一个教程步骤——这些内容用 GIF
                             动图表达比视频更合适：自动播放无需点击、循环播放反复展示、体积小方便嵌入文档和聊天。但把视频转成 GIF
                             不是简单地"改个后缀"——需要处理帧率、分辨率、颜色量化等一系列技术问题。</li>
-                        <li data-i18n="video.gif.problem2">本工具基于 FFmpeg WASM 实现高质量视频转
-                            GIF——支持设置开始时间、持续时长、帧率（5/15/30fps）、缩放比例和画质等级。可以从长视频中精确截取任意时间段转为 GIF 动图。输出为标准 GIF
-                            格式，所有浏览器和即时通讯软件都支持。</li>
+                        <li data-i18n="video.gif.problem2">本工具基于 FFmpeg WASM，可设置开始时间、持续时长（输入框上限为 60 秒）、5/10/15/20/25/30fps、缩放比例、三档质量和循环次数。输出为标准 GIF，不包含音轨；生成时间取决于片段长度、分辨率和编码性能。</li>
                         <li data-i18n="video.gif.problem3">GIF 生成的核心挑战是文件大小——GIF 格式限制 256
                             色，且帧率越高、分辨率越大文件越大。本工具提供多种参数控制，帮你在画质和文件大小之间找到平衡。社交媒体用 GIF 建议控制在 2-5MB 以内。</li>
                     </ul>
                     <h4 data-i18n="video.gif.formatTitle">GIF 编码的技术挑战</h4>
                     <ul>
-                        <li data-i18n="video.gif.formatMp4"><strong>256 色限制：</strong>GIF 格式每帧最多使用 256
-                            种颜色——而视频每帧有数百万种颜色。FFmpeg 使用调色板生成（palettegen）+
-                            调色板使用（paletteuse）两步流程：先分析所有帧的颜色分布生成最优调色板，然后将每帧颜色映射到调色板中最近的颜色。</li>
+                        <li data-i18n="video.gif.formatMp4"><strong>颜色量化：</strong>GIF 每帧最多 256 色。工具使用 palettegen 的 stats_mode=diff 分析画面变化，再由 paletteuse 将像素映射到调色板；低质量档限制为 128 色并关闭抖动。</li>
                         <li data-i18n="video.gif.formatAvi"><strong>帧率选择：</strong>帧率直接决定流畅度和文件大小。5fps
                             适合幻灯片式展示（文件最小），15fps 适合一般动画（平衡选择），30fps 适合需要流畅运动的场景（文件最大）。推荐 10-15fps 作为起始值。</li>
                         <li data-i18n="video.gif.formatGif"><strong>分辨率缩放：</strong>原始视频通常是 1080p 甚至 4K——直接转 GIF
@@ -232,8 +228,7 @@
                     </ul>
                     <h4 data-i18n="video.gif.featuresTitle">GIF 参数控制</h4>
                     <ul>
-                        <li data-i18n="video.gif.featureOnline"><strong>时间范围控制：</strong>设置开始时间和持续时长，从视频中精确截取目标片段。支持
-                            HH:MM:SS 格式。建议 GIF 时长控制在 3-10 秒——太长文件大且注意力分散。</li>
+                        <li data-i18n="video.gif.featureOnline"><strong>时间范围控制：</strong>开始时间和持续时长均以秒填写，不支持 HH:MM:SS；持续时长输入框最大值为 60 秒，但脚本不会单独强制截断；结束时间不能超过视频总时长。</li>
                         <li data-i18n="video.gif.featurePreview"><strong>循环设置：</strong>GIF 的循环次数——无限循环（默认）、循环
                             1/2/3/5 次。大多数场景使用无限循环。</li>
                         <li data-i18n="video.gif.featureExport">
@@ -258,7 +253,7 @@
                             等格式。</li>
                         <li data-i18n="video.gif.usageUpload2"><strong>视频信息：</strong>上传后显示文件名、大小、时长和分辨率。</li>
                         <li data-i18n="video.gif.usageUpload3"><strong>预览定位：</strong>在视频预览中播放到 GIF 起始位置，记下时间戳。</li>
-                        <li data-i18n="video.gif.usageUpload4"><strong>文件大小：</strong>建议不超过 200MB。超大视频的处理时间较长。</li>
+                        <li data-i18n="video.gif.usageUpload4"><strong>文件大小：</strong>单个视频最大 300MB。超大文件读取到 FFmpeg 虚拟文件系统会占用较多内存，处理前最好先裁短或压缩。</li>
                     </ul>
                     <h4 data-i18n="video.gif.usageRangeTitle">设置时间范围</h4>
                     <ul>
@@ -270,8 +265,7 @@
                     </ul>
                     <h4 data-i18n="video.gif.usageParamTitle">设置 GIF 参数</h4>
                     <ul>
-                        <li data-i18n="video.gif.usageParam1"><strong>帧率：</strong>5fps（最小文件）、15fps（推荐）、30fps（最流畅）。
-                        </li>
+                        <li data-i18n="video.gif.usageParam1"><strong>帧率：</strong>可选 5、10、15、20、25、30fps。5fps 适合简单步骤，10~15fps 是常用起点，30fps 更流畅但帧数和体积明显增加。</li>
                         <li data-i18n="video.gif.usageParam2"><strong>缩放比例：</strong>原始（最大文件）、75%、50%、25%。推荐 50%
                             作为平衡。</li>
                         <li data-i18n="video.gif.usageParam3"><strong>画质：</strong>高（最多颜色）、中（推荐）、低（最少颜色）。</li>
@@ -282,13 +276,13 @@
                             GIF。</li>
                         <li data-i18n="video.gif.usageGenerate2"><strong>进度显示：</strong>实时显示转换进度。通常 10 秒视频约 10-30
                             秒完成。</li>
-                        <li data-i18n="video.gif.usageGenerate3"><strong>生成信息：</strong>完成后显示 GIF 文件大小、帧率和尺寸信息。</li>
+                        <li data-i18n="video.gif.usageGenerate3"><strong>生成信息：</strong>完成后显示生成时间、GIF 片段时长、帧率和文件大小；页面不直接列出输出宽高。</li>
                     </ul>
                     <h4 data-i18n="video.gif.usageDownloadTitle">下载结果</h4>
                     <ul>
                         <li data-i18n="video.gif.usageDownload1"><strong>预览 GIF：</strong>生成的 GIF 可以直接在页面上预览播放。</li>
                         <li data-i18n="video.gif.usageDownload2"><strong>下载文件：</strong>点击下载按钮保存 GIF 文件。</li>
-                        <li data-i18n="video.gif.usageDownload3"><strong>文件命名：</strong>自动在原文件名后添加 _gif 后缀。</li>
+                        <li data-i18n="video.gif.usageDownload3"><strong>文件命名：</strong>下载文件名为 helpoke_时间戳.gif，不会沿用原视频文件名。</li>
                     </ul>
                     <h4 data-i18n="video.gif.usageSceneTitle">典型应用场景</h4>
                     <ul>
@@ -318,8 +312,7 @@
                     </ul>
                     <h4 data-i18n="video.gif.notesPerfTitle">性能说明</h4>
                     <ul>
-                        <li data-i18n="video.gif.notePerf1"><strong>处理时间：</strong>约 2-3x 视频时长。10 秒视频约 20-30 秒完成。
-                        </li>
+                        <li data-i18n="video.gif.notePerf1"><strong>处理时间：</strong>没有固定的“视频时长倍数”。它取决于待编码帧数、输出分辨率、质量档位和设备性能；调色板分析与逐帧量化都需要时间。</li>
                         <li data-i18n="video.gif.notePerf2"><strong>文件大小因素：</strong>帧率 x 分辨率 x 时长 x 颜色复杂度
                             共同决定最终文件大小。</li>
                         <li data-i18n="video.gif.notePerf3"><strong>内存需求：</strong>30fps 的 10 秒 GIF 需要存储 300
@@ -356,6 +349,77 @@
                     </ul>
                 </div>
             </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="video.gif.guide.scenarioTitle">适用场景：把短视频片段转成无声 GIF</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="video.gif.guide.scenarioIntro">本工具用 FFmpeg 从单个视频片段生成 GIF，通过 palettegen/paletteuse 分析并应用调色板。它适合表情包、产品演示和教程动图；GIF 不包含声音，也不适合长时间、高分辨率或照片级色彩的内容。</p>
+                    <h4 data-i18n="video.gif.guide.tableTitle">参数与成品影响</h4>
+                    <table class="info-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="video.gif.guide.thScene">项目</th>
+                                <th data-i18n="video.gif.guide.thEffect">实际行为</th>
+                                <th data-i18n="video.gif.guide.thTip">建议</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                    <tr>
+                        <td data-i18n="video.gif.guide.row1Scene">开始时间 / 时长</td>
+                        <td data-i18n="video.gif.guide.row1Effect">单位为秒；输入框 max=60，但仅校验结束时间不超过视频总长</td>
+                        <td data-i18n="video.gif.guide.row1Tip">开始时间 + 时长不能超过视频结尾；先截取最关键的 2~10 秒更容易控制体积</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="video.gif.guide.row2Scene">帧率</td>
+                        <td data-i18n="video.gif.guide.row2Effect">5、10、15、20、25、30fps</td>
+                        <td data-i18n="video.gif.guide.row2Tip">帧率越高通常越流畅，帧数和文件也越多；教程和简单演示可从 10~15fps 开始</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="video.gif.guide.row3Scene">尺寸缩放</td>
+                        <td data-i18n="video.gif.guide.row3Effect">原始、75%、50%、25%</td>
+                        <td data-i18n="video.gif.guide.row3Tip">按原视频宽高乘以比例，宽高为奇数时各减 1；聊天和文档常用 50% 或更小尺寸</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="video.gif.guide.row4Scene">质量等级</td>
+                        <td data-i18n="video.gif.guide.row4Effect">低：128 色、无抖动；中/高：256 色与不同 Bayer 抖动</td>
+                        <td data-i18n="video.gif.guide.row4Tip">低质量更适合简单图形；中高质量的渐变和照片仍可能出现色带，文件也更大</td>
+                    </tr>
+                    <tr>
+                        <td data-i18n="video.gif.guide.row5Scene">循环与音频</td>
+                        <td data-i18n="video.gif.guide.row5Effect">支持无限、1、2、3、5 次循环；始终丢弃音频</td>
+                        <td data-i18n="video.gif.guide.row5Tip">需要声音时请导出 MP4/WebM；部分阅读器对有限循环次数的解释可能不同</td>
+                    </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="video.gif.guide.tipsTitle">控制 GIF 体积的顺序</h4>
+                    <ul>
+                        <li data-i18n="video.gif.guide.tip1"><strong>先缩短时长，再降低帧率：</strong>减少不必要的片段通常比一味牺牲流畅度更有效。</li>
+                        <li data-i18n="video.gif.guide.tip2"><strong>最后缩小尺寸：</strong>1080p 原尺寸 GIF 的像素量很大，先降到 50% 或 25%，再检查文字是否仍然可读。</li>
+                        <li data-i18n="video.gif.guide.tip3"><strong>按画面选择质量：</strong>录屏、图标等颜色简单的内容可用低/中；复杂实景视频应预期明显色带，必要时改用 WebP 动画或短视频。</li>
+                    </ul>
+                    <h4 data-i18n="video.gif.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="video.gif.guide.mistake1"><strong>以为质量选项代表保留全部色彩：</strong>GIF 本身最多 256 色，低质量模式还限制为 128 色，无法保留视频的全部颜色。</li>
+                        <li data-i18n="video.gif.guide.mistake2"><strong>以为会显示输出宽高：</strong>结果信息显示生成时间、片段时长、帧率和文件大小；实际尺寸可按缩放比例与原视频分辨率计算。</li>
+                        <li data-i18n="video.gif.guide.mistake3"><strong>以为下载名保留原视频名：</strong>下载文件使用 helpoke_时间戳.gif，不沿用原视频文件名。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="video.gif.guide.relatedTitle">相关工具与教程</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="video.gif.guide.relatedIntro">如果只需要封面图片，或想先裁短素材：</p>
+                    <ul class="related-tools">
+                        <li><a href="/video/thumbnail/" data-i18n="video.gif.guide.rel1">提取视频封面</a></li>
+                        <li><a href="/video/cropping/" data-i18n="video.gif.guide.rel2">裁剪视频片段</a></li>
+                        <li><a href="/image/compressor/" data-i18n="video.gif.guide.rel3">压缩 GIF 或图片</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="video.gif.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-06。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
         </div>
 
 
@@ -376,7 +440,7 @@
         </div>
     </main>
     <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
-    <script src="/common/js/tools-data.js?v=bd34130b17" defer></script>
+    <script src="/common/js/tools-data.js?v=93c30e479f" defer></script>
     <script src="/common/js/nav.js?v=d215d68f34" defer></script>
     <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
     <script src="script.js?v=8fd8667618" defer></script>
