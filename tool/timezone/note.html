@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="时区转换器使用说明：多时区查看、基准时区切换、夏令时识别、时区收藏与常见问题。">
+    <meta name="keywords" content="时区转换器教程, 夏令时说明, UTC 偏移, 多时区查看">
+    <meta name="author" content="余一叶知秋尽">
+    <link rel="icon" href="/common/img/helpoke.webp" type="image/x-icon">
+    <script src="/common/js/theme-init.js?v=2c38121178"></script>
+    <title>时区转换器使用说明与 FAQ | Helpoke 助点站</title>
+    <meta property="og:title" content="时区转换器使用说明与 FAQ | Helpoke 助点站">
+    <meta property="og:description" content="了解多时区查看、基准时区联动与夏令时识别规则。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://helpoke.com/tool/timezone/note.html">
+    <link rel="canonical" href="https://helpoke.com/tool/timezone/note.html">
+    <meta name="robots" content="index, follow">
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+        {"@type":"Question","name":"夏令时期间时间为什么会变？","acceptedAnswer":{"@type":"Answer","text":"部分国家在特定时段把当地时间拨快一小时。工具使用浏览器内置的 IANA 时区数据库，会自动套用夏令时规则，并在卡片上标注 DST。"}},
+        {"@type":"Question","name":"点击城市卡片后时间不再跳动，正常吗？","acceptedAnswer":{"@type":"Answer","text":"正常。点击城市会进入基准时区编辑模式，实时走时暂停，方便你填一个具体的日期和时间。点击“现在”或“取消”即可恢复实时时间。"}},
+        {"@type":"Question","name":"时区列表保存在哪里？","acceptedAnswer":{"@type":"Answer","text":"保存在浏览器 localStorage，只在本机生效，不会上传。换浏览器或清理缓存后会恢复默认列表。"}},
+        {"@type":"Question","name":"为什么有些城市没有？","acceptedAnswer":{"@type":"Answer","text":"列表内置了常用城市。如果你需要其他城市，可以先用附近同一时区的城市代替，例如使用 UTC 偏移相同的城市。"}},
+        {"@type":"Question","name":"显示的时间包含节假日或作息吗？","acceptedAnswer":{"@type":"Answer","text":"不包含。工具只负责时区换算，不涉及法定节假日、工作日历或航班休息时间。"}},
+        {"@type":"Question","name":"数据会上传吗？","acceptedAnswer":{"@type":"Answer","text":"不会。所有换算使用浏览器内置的 Intl.DateTimeFormat 与 IANA 时区数据库在本地完成，没有网络请求。"}}
+    ]}
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--bg-primary); color: var(--text-primary); line-height: 1.8; }
+        .note-container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+        header { background: linear-gradient(135deg, #4f46e5, #0f766e); color: #fff; padding: 48px 28px; text-align: center; border-radius: 16px; margin-bottom: 28px; }
+        h1 { font-size: 2.3rem; margin-bottom: 12px; } .subtitle { opacity: .92; margin-bottom: 20px; }
+        .content-wrapper { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+        .info-section { background: var(--bg-card); padding: 30px; border-radius: 14px; border: 1px solid var(--border-color); box-shadow: var(--box-shadow); margin-bottom: 26px; }
+        .info-section.full { grid-column: 1 / -1; }
+        h2 { color: var(--accent-color); margin-bottom: 16px; padding-bottom: 10px; border-bottom: 2px solid var(--border-color); font-size: 1.45rem; }
+        h3 { margin: 22px 0 10px; font-size: 1.15rem; } p { margin-bottom: 14px; } ul, ol { padding-left: 26px; margin-bottom: 14px; } li { margin-bottom: 9px; }
+        code { background: var(--bg-tertiary); padding: 2px 6px; border-radius: 4px; }
+        .code-block { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--bg-tertiary); border: 1px solid var(--border-color); padding: 14px; border-radius: 8px; font-family: Consolas, monospace; }
+        .feature-list { display: flex; flex-wrap: wrap; gap: 10px; } .feature-tag { background: var(--bg-tertiary); border: 1px solid var(--border-color); padding: 5px 13px; border-radius: 18px; font-size: .92rem; }
+        .warning-box { background: var(--bg-tertiary); border-left: 4px solid var(--warning-color); padding: 15px 20px; border-radius: 0 8px 8px 0; margin: 18px 0; }
+        .related-tools { background: var(--bg-card); padding: 26px; border-radius: 14px; border: 1px solid var(--border-color); }
+        .tool-links { display: flex; flex-wrap: wrap; gap: 12px; } .tool-links a { color: var(--accent-color); }
+        @media (max-width: 768px) { .content-wrapper { grid-template-columns: 1fr; } h1 { font-size: 1.75rem; } .info-section { padding: 21px; } }
+    </style>
+    <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
+    <link rel="stylesheet" href="/common/css/note.css?v=3e7f4a22ac">
+    <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
+    <script src="/common/js/note.js?v=9643b8b343" defer></script>
+    <script src="/common/js/layout.js?v=181de34ac6" defer></script>
+</head>
+
+<body>
+<div class="note-container">
+    <header>
+        <h1>时区转换器：使用说明与 FAQ</h1>
+        <p class="subtitle">看懂基准时区联动、夏令时识别与收藏保存规则，再约跨时区会议</p>
+        <a href="/" class="back-link">返回首页</a>
+        <a href="index.html" class="back-link">打开时区转换器</a>
+    </header>
+
+    <div class="content-wrapper">
+        <section class="info-section">
+            <h2>什么是时区转换器？</h2>
+            <p>时区转换器把多个城市的时间排在同一屏，点击任意城市即可设为<strong>基准时区</strong>，再用日期与时间选择器调整，其余城市同步显示同一瞬间的当地时间。</p>
+            <p>时区偏移与夏令时规则来自浏览器内置的 IANA 时区数据库，无需手动加减小时。</p>
+
+            <h2>输入与输出</h2>
+            <ul>
+                <li><strong>添加：</strong>点击“＋ 添加时区”，从城市列表中选一个加入。</li>
+                <li><strong>基准：</strong>点击城市卡片进入编辑模式，上方出现日期与时间选择器。</li>
+                <li><strong>输出：</strong>每张卡片显示城市名、当地时间、日期与 UTC 偏移；夏令时期间额外标注 DST。</li>
+            </ul>
+
+            <h2>快速开始</h2>
+            <ol>
+                <li>打开页面，默认已加入 8 个常用城市。</li>
+                <li>用“＋ 添加时区”补充你需要关注的城市。</li>
+                <li>点击城市卡片，填入会议时间，查看其他城市对应的当地时间。</li>
+            </ol>
+        </section>
+
+        <section class="info-section">
+            <h2>典型使用场景</h2>
+            <p><strong>跨时区会议：</strong>确定会议时刻后，一眼看清各参会城市的当地时间。</p>
+            <p><strong>远程协作：</strong>判断对方是否处于工作时段，避免半夜打扰。</p>
+            <p><strong>发布与运维：</strong>把发布时间统一到某个城市，再逐个核对其他地区的展示时间。</p>
+            <p><strong>出行：</strong>提前适应当地时间，了解与家乡的时差。</p>
+
+            <h2>特点</h2>
+            <div class="feature-list">
+                <span class="feature-tag">纯本地计算</span><span class="feature-tag">多时区同屏</span>
+                <span class="feature-tag">基准时区联动</span><span class="feature-tag">夏令时自动识别</span>
+                <span class="feature-tag">收藏本地保存</span><span class="feature-tag">城市快速搜索</span>
+            </div>
+
+            <div class="warning-box">
+                <strong>注意事项</strong>
+                <ul>
+                    <li>点击城市会暂停实时走时，点“现在”恢复。</li>
+                    <li>时区列表保存在本机浏览器，换设备不会同步。</li>
+                    <li>只做时区换算，不含节假日与作息规则。</li>
+                    <li>城市列表有限，未收录时可用同偏移城市代替。</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="info-section full">
+            <h2>换算规则与示例</h2>
+            <h3>1. 基准时区联动</h3>
+            <p>同一瞬间在不同时区的本地时间不同，但都指向同一个 UTC 时刻。选择“北京 09:00”作为基准时，伦敦会显示同一时刻的当地钟表时间；因为伦敦有夏令时，冬夏两季的差值会相差一小时。</p>
+            <h3>2. 夏令时（DST）</h3>
+            <p>夏令时生效期间，当地时间会被拨快一小时，UTC 偏移随之改变，例如纽约从 <code>-05:00</code> 变为 <code>-04:00</code>。卡片右下角显示当前偏移，并在夏令时期间标注 DST。</p>
+            <h3>3. 收藏保存</h3>
+            <p>你添加的城市会写入浏览器 localStorage。“重置”会恢复默认 8 个城市；清理浏览器数据后也会回到默认列表。</p>
+            <h3>4. 实时走时</h3>
+            <p>默认每秒刷新一次，显示当前时间。点击任意城市会进入编辑模式并暂停走时，方便你填写具体的会议时间。</p>
+        </section>
+
+        <section class="info-section full">
+            <h2>常见问题</h2>
+            <h3>夏令时期间时间为什么会变？</h3>
+            <p><strong>答：</strong>夏令时会把当地时间拨快一小时。工具使用浏览器内置时区数据库自动套用规则，并在卡片上标注 DST。</p>
+            <h3>点击城市卡片后时间不再跳动，正常吗？</h3>
+            <p><strong>答：</strong>正常。进入基准时区编辑模式后会暂停实时走时；点击“现在”或“取消”即可恢复。</p>
+            <h3>时区列表保存在哪里？</h3>
+            <p><strong>答：</strong>保存在浏览器 localStorage，只在本机生效，不会上传。</p>
+            <h3>为什么有些城市没有？</h3>
+            <p><strong>答：</strong>列表内置常用城市，未收录时可用同一 UTC 偏移的城市代替。</p>
+            <h3>显示的时间包含节假日或作息吗？</h3>
+            <p><strong>答：</strong>不包含。工具只做时区换算。</p>
+            <h3>数据会上传吗？</h3>
+            <p><strong>答：</strong>不会。全部在本地用 Intl.DateTimeFormat 与 IANA 时区数据库完成。</p>
+        </section>
+    </div>
+
+    <div id="note-footer-container" data-tool-url="index.html" data-btn-color="#4f46e5"></div>
+    <div class="related-tools">
+        <h2>相关工具</h2>
+        <div class="tool-links">
+            <a href="/tool/date-calculator/">日期计算器</a>
+            <a href="/tool/timestamp/">时间戳转换器</a>
+            <a href="/tool/unit-converter/">单位转换器</a>
+        </div>
+    </div>
+    <div id="footer-container"></div>
+</div>
+</body>
+
+</html>

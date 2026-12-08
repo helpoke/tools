@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="description" content="免费在线 WCAG 对比度检查器，按 WCAG 2.2 标准检查 AA/AAA 等级，自动推荐无障碍色板。HEX 与取色器双向同步，所有计算在本地完成。">
+    <meta name="keywords" content="WCAG, 对比度, 颜色对比度, AA, AAA, 无障碍, 可访问性, 颜色, HEX">
+    <meta name="author" content="余一叶知秋尽">
+    <link rel="icon" href="/common/img/helpoke.webp" type="image/x-icon">
+    <script src="/common/js/theme-init.js?v=2c38121178"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=5e535e69ab"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self';
+    script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://*.googlesyndication.com https://*.doubleclick.net https://*.googleadservices.com https://*.adtrafficquality.google https://*.cloudflareinsights.com https://*.google.com;
+    style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://*.googlesyndication.com;
+    font-src 'self' https://cdnjs.cloudflare.com data:;
+    img-src 'self' data: https:;
+    media-src 'self' blob:;
+    worker-src 'self' blob:;
+    connect-src 'self' https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.googleadservices.com https://*.adtrafficquality.google https://cloudflareinsights.com https://*.cloudflareinsights.com;
+    frame-src 'self' https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google https://*.googlesyndication.com https://googleads.g.doubleclick.net;">
+    <meta name="robots" content="index, follow">
+    <title data-i18n="tool.contrast.pageTitle">颜色对比度检查器 - WCAG AA/AAA 无障碍合规 | Helpoke</title>
+    <meta property="og:title" content="颜色对比度检查器 - WCAG AA/AAA 无障碍合规 | Helpoke">
+    <meta property="og:description" content="免费在线 WCAG 2.2 对比度检查器，AA/AAA 等级自动判断，一键生成无障碍色板。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://helpoke.com/tool/contrast-checker/">
+    <meta property="og:site_name" content="Helpoke">
+    <meta property="og:locale" content="zh_CN">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta property="og:image" content="https://helpoke.com/common/img/helpoke.webp">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="颜色对比度检查器 - WCAG AA/AAA 无障碍合规 | Helpoke">
+    <meta name="twitter:description" content="免费在线 WCAG 对比度检查器，AA/AAA 自动判断。">
+    <meta name="twitter:image" content="https://helpoke.com/common/img/helpoke.webp">
+    <link rel="canonical" href="https://helpoke.com/tool/contrast-checker/">
+    <link rel="alternate" hreflang="zh" href="https://helpoke.com/tool/contrast-checker/">
+    <link rel="alternate" hreflang="x-default" href="https://helpoke.com/tool/contrast-checker/">
+    <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=ce6f72d6b4">
+    <script src="/common/js/i18n/i18n.js?v=611ab8e20a" defer></script>
+    <script async custom-element="amp-ad" src="/common/lib/amp-ad-0.1.js?v=329b8a2976"></script>
+    <script src="/common/js/ads.js?v=dfd522d58c" async></script>
+    <style>
+        @import '/common/css/style.css?v=eba2470d7b';
+        @import '/common/css/utils.css?v=31945d77ee';
+        @import '/common/css/i18n.css?v=11aac644e3';
+        .container { max-width: 100%; padding: 30px 20px 50px; }
+        .tool-card { background: var(--bg-card); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,.05); padding: 32px; max-width: 960px; margin: 0 auto; }
+        @media (max-width: 768px) { .tool-card { padding: 20px 16px; } .container { padding: 20px 12px 36px; } }
+    </style>
+    <link rel="stylesheet" href="style.css?v=e2158d256e">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "颜色对比度检查器",
+        "description": "按 WCAG 2.2 检查文字与背景的对比度，判断 AA/AAA 等级，并自动生成无障碍色板。",
+        "url": "https://helpoke.com/tool/contrast-checker/",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript",
+        "offers": { "@type": "Offer", "price": 0, "priceCurrency": "CNY" },
+        "featureList": ["WCAG 2.2 对比度计算", "AA/AAA 等级判断", "无障碍色板推荐", "HEX 与取色器同步"]
+    }
+    </script>
+</head>
+
+<body>
+    <div id="nav-container"></div>
+    <main class="main">
+        <section class="page-hero">
+            <h1 data-i18n="tool.contrast.title">颜色对比度检查器</h1>
+            <a href="note.html" class="doc-link" data-i18n="common.buttons.viewDoc"><i class="fas fa-book"></i> 查看详细使用文档与 FAQ</a>
+            <a href="javascript:void(0)" id="back-home-link" data-i18n-title="common.buttons.backHomeTitle" data-i18n="common.buttons.backHome"><i class="fas fa-home"></i> 返回首页</a>
+            <p data-i18n="tool.contrast.intro">输入前景色与背景色，按 WCAG 2.2 公式即时算出对比度，并逐项判断普通文字与大号文字的 AA、AAA 是否达标。若未达标，可一键套用自动生成的无障碍色板。</p>
+            <p class="description" data-i18n="common.privacyNote">*（所有处理完全在您本地浏览器中完成，本站绝不收集、不存储、不传播、不上传您的任何数据文件）</p>
+        </section>
+
+        <div class="container">
+            <div class="tool-card cc-card">
+                <div class="cc-inputs">
+                    <div class="cc-field">
+                        <label for="cc-fg-hex" data-i18n="tool.contrast.foreground">前景色（文字）</label>
+                        <div class="cc-row">
+                            <input type="color" id="cc-fg-color" class="cc-color">
+                            <input type="text" id="cc-fg-hex" class="cc-hex" value="#1a1a1a" maxlength="7" spellcheck="false">
+                        </div>
+                    </div>
+                    <div class="cc-field">
+                        <label for="cc-bg-hex" data-i18n="tool.contrast.background">背景色</label>
+                        <div class="cc-row">
+                            <input type="color" id="cc-bg-color" class="cc-color">
+                            <input type="text" id="cc-bg-hex" class="cc-hex" value="#ffffff" maxlength="7" spellcheck="false">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cc-preview" id="cc-preview">
+                    预览文字 Abc 你好世界 123
+                    <div class="cc-preview-sm" data-i18n="tool.contrast.smallText">小号文字 (14px)</div>
+                    <div class="cc-preview-lg" data-i18n="tool.contrast.largeText">大号文字 (24px)</div>
+                </div>
+
+                <div class="cc-ratio" id="cc-ratio">—</div>
+
+                <div class="cc-checks" id="cc-checks">
+                    <div class="cc-check" data-level="aa" data-size="small">
+                        <div class="cc-check-head">
+                            <span class="cc-check-badge">AA</span>
+                            <span class="cc-check-label" data-i18n="tool.contrast.aaSmall">普通文字 ≥ 4.5:1</span>
+                        </div>
+                        <div class="cc-check-val" id="cc-aa-small">—</div>
+                        <div class="cc-check-result" id="cc-aa-small-result"></div>
+                    </div>
+                    <div class="cc-check" data-level="aa" data-size="large">
+                        <div class="cc-check-head">
+                            <span class="cc-check-badge">AA</span>
+                            <span class="cc-check-label" data-i18n="tool.contrast.aaLarge">大号/粗体文字 ≥ 3:1</span>
+                        </div>
+                        <div class="cc-check-val" id="cc-aa-large">—</div>
+                        <div class="cc-check-result" id="cc-aa-large-result"></div>
+                    </div>
+                    <div class="cc-check" data-level="aaa" data-size="small">
+                        <div class="cc-check-head">
+                            <span class="cc-check-badge cc-badge-aaa">AAA</span>
+                            <span class="cc-check-label" data-i18n="tool.contrast.aaaSmall">AAA 普通文字 ≥ 7:1</span>
+                        </div>
+                        <div class="cc-check-val" id="cc-aaa-small">—</div>
+                        <div class="cc-check-result" id="cc-aaa-small-result"></div>
+                    </div>
+                    <div class="cc-check" data-level="aaa" data-size="large">
+                        <div class="cc-check-head">
+                            <span class="cc-check-badge cc-badge-aaa">AAA</span>
+                            <span class="cc-check-label" data-i18n="tool.contrast.aaaLarge">AAA 大号文字 ≥ 4.5:1</span>
+                        </div>
+                        <div class="cc-check-val" id="cc-aaa-large">—</div>
+                        <div class="cc-check-result" id="cc-aaa-large-result"></div>
+                    </div>
+                </div>
+
+                <div class="cc-suggestions">
+                    <h3 data-i18n="tool.contrast.suggestTitle">无障碍色板推荐（自动生成）</h3>
+                    <div class="cc-suggest-grid" id="cc-suggest-grid"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <article class="info-details">
+                <header><h3 data-i18n="tool.contrast.guide.introTitle">对比度检查能解决什么问题</h3></header>
+                <div class="info-content">
+                    <p data-i18n="tool.contrast.guide.introText">浅灰文字配白底、彩底配深色按钮，肉眼看着“还行”，实际可能达不到无障碍标准。本工具用 WCAG 2.2 的规范公式计算真实对比度，并直接给出各等级是否通过。</p>
+                    <ul>
+                        <li data-i18n="tool.contrast.guide.boundary1">对比度是相对亮度比值，与色相无关，黑底白字与白底黑字结果相同。</li>
+                        <li data-i18n="tool.contrast.guide.boundary2">规范要求的是文字与文字图像；纯装饰性图形没有强制门槛，但交互控件内的文字仍需满足。</li>
+                        <li data-i18n="tool.contrast.guide.boundary3">结果基于色值计算，实际观感还会受字体粗细、抗锯齿与屏幕影响。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header><h3 data-i18n="tool.contrast.guide.stepsTitle">使用方法</h3></header>
+                <div class="info-content">
+                    <p data-i18n="tool.contrast.guide.stepsText">在前景色与背景色处输入 HEX 值，或直接使用取色器，两者会双向同步。上方预览区实时反映实际观感，下方四张卡片分别判断 AA/AAA 的普通文字与大号文字。</p>
+                    <p data-i18n="tool.contrast.guide.suggestText">“无障碍色板推荐”会保持一方颜色不变、调整另一方，生成满足门槛的组合；点击任意色板即可套用到输入框。</p>
+                </div>
+            </article>
+            <article class="info-details">
+                <header><h3 data-i18n="tool.contrast.guide.relatedTitle">相关工具与说明</h3></header>
+                <div class="info-content">
+                    <ul class="related-tools">
+                        <li><a href="/tool/color-picker/" data-i18n="nav.tools.colorPicker">颜色选择器</a></li>
+                        <li><a href="/tool/contrast-checker/note.html" data-i18n="tool.contrast.guide.noteLink">颜色对比度检查器完整文档与 FAQ</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="tool.contrast.guide.byline">内容由 Helpoke 编辑团队撰写与维护，最后更新：2026-12-08。发现错误或有建议，欢迎联系我们。</p>
+                </div>
+            </article>
+        </div>
+
+        <div id="footer-container">
+            <footer class="footer">
+                <p data-i18n="footer.copyright">&copy; 2026 Helpoke 助点站. 保留所有权利.</p>
+                <p><a href="/privacy/" data-i18n="footer.privacy">隐私政策</a> | <a href="/terms/" data-i18n="footer.terms">服务条款</a> | <a href="/about/" data-i18n="footer.about">关于我们</a> | <a href="/contact/" data-i18n="footer.contact">联系我们</a></p>
+            </footer>
+        </div>
+    </main>
+
+    <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
+    <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
+    <script src="/common/js/tools-data.js?v=0aea2aa6da" defer></script>
+    <script src="/common/js/nav.js?v=d215d68f34" defer></script>
+    <script src="script.js?v=b6466c3a19" defer></script>
+</body>
+
+</html>

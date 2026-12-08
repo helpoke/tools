@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="颜色对比度检查器使用说明：WCAG 2.2 等级门槛、相对亮度公式、大号文字定义、无障碍色板生成规则与常见问题。">
+    <meta name="keywords" content="WCAG 对比度教程, AA AAA 门槛, 相对亮度, 无障碍配色">
+    <meta name="author" content="余一叶知秋尽">
+    <link rel="icon" href="/common/img/helpoke.webp" type="image/x-icon">
+    <script src="/common/js/theme-init.js?v=2c38121178"></script>
+    <title>颜色对比度检查器使用说明与 FAQ | Helpoke 助点站</title>
+    <meta property="og:title" content="颜色对比度检查器使用说明与 FAQ | Helpoke 助点站">
+    <meta property="og:description" content="了解 WCAG 2.2 对比度门槛与无障碍色板生成规则。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://helpoke.com/tool/contrast-checker/note.html">
+    <link rel="canonical" href="https://helpoke.com/tool/contrast-checker/note.html">
+    <meta name="robots" content="index, follow">
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+        {"@type":"Question","name":"AA 和 AAA 的门槛分别是多少？","acceptedAnswer":{"@type":"Answer","text":"普通文字：AA 要求对比度不低于 4.5:1，AAA 要求不低于 7:1；大号文字：AA 要求不低于 3:1，AAA 要求不低于 4.5:1。"}},
+        {"@type":"Question","name":"什么算大号文字？","acceptedAnswer":{"@type":"Answer","text":"按 WCAG 定义，大号文字指不小于 18pt（约 24px），或不小于 14pt（约 18.67px）的粗体文字。大号文字门槛更低。"}},
+        {"@type":"Question","name":"图标和图形也需要通过吗？","acceptedAnswer":{"@type":"Answer","text":"WCAG 强制要求的是文字与文字图像。纯装饰性图形没有硬性要求，但按钮、输入框等交互控件中的文字仍需满足门槛。"}},
+        {"@type":"Question","name":"自动生成的色板是怎么算的？","acceptedAnswer":{"@type":"Answer","text":"保持一方颜色不变，在 HSL 空间中调整另一方的亮度与饱和度，搜索能满足门槛的组合；若彩色方案仍不达标，再用中性灰兜底。"}},
+        {"@type":"Question","name":"对比度与色相有关吗？","acceptedAnswer":{"@type":"Answer","text":"无关。对比度基于相对亮度计算，只看明暗差异，因此颜色不同但亮度接近时对比度仍然很低。"}},
+        {"@type":"Question","name":"深色模式会影响结果吗？","acceptedAnswer":{"@type":"Answer","text":"不影响。计算只依赖输入的两个色值，与页面使用浅色还是深色主题无关。"}},
+        {"@type":"Question","name":"数据会上传到服务器吗？","acceptedAnswer":{"@type":"Answer","text":"不会。颜色解析与对比度计算全部在浏览器本地完成，最近一次输入只保存在本机 localStorage。"}}
+    ]}
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--bg-primary); color: var(--text-primary); line-height: 1.8; }
+        .note-container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+        header { background: linear-gradient(135deg, #4f46e5, #0f766e); color: #fff; padding: 48px 28px; text-align: center; border-radius: 16px; margin-bottom: 28px; }
+        h1 { font-size: 2.3rem; margin-bottom: 12px; } .subtitle { opacity: .92; margin-bottom: 20px; }
+        .content-wrapper { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+        .info-section { background: var(--bg-card); padding: 30px; border-radius: 14px; border: 1px solid var(--border-color); box-shadow: var(--box-shadow); margin-bottom: 26px; }
+        .info-section.full { grid-column: 1 / -1; }
+        h2 { color: var(--accent-color); margin-bottom: 16px; padding-bottom: 10px; border-bottom: 2px solid var(--border-color); font-size: 1.45rem; }
+        h3 { margin: 22px 0 10px; font-size: 1.15rem; } p { margin-bottom: 14px; } ul, ol { padding-left: 26px; margin-bottom: 14px; } li { margin-bottom: 9px; }
+        code { background: var(--bg-tertiary); padding: 2px 6px; border-radius: 4px; }
+        .code-block { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--bg-tertiary); border: 1px solid var(--border-color); padding: 14px; border-radius: 8px; font-family: Consolas, monospace; }
+        .feature-list { display: flex; flex-wrap: wrap; gap: 10px; } .feature-tag { background: var(--bg-tertiary); border: 1px solid var(--border-color); padding: 5px 13px; border-radius: 18px; font-size: .92rem; }
+        .warning-box { background: var(--bg-tertiary); border-left: 4px solid var(--warning-color); padding: 15px 20px; border-radius: 0 8px 8px 0; margin: 18px 0; }
+        .related-tools { background: var(--bg-card); padding: 26px; border-radius: 14px; border: 1px solid var(--border-color); }
+        .tool-links { display: flex; flex-wrap: wrap; gap: 12px; } .tool-links a { color: var(--accent-color); }
+        table { width: 100%; border-collapse: collapse; margin: 14px 0; }
+        th, td { border: 1px solid var(--border-color); padding: 10px 12px; text-align: left; }
+        th { background: var(--bg-tertiary); }
+        @media (max-width: 768px) { .content-wrapper { grid-template-columns: 1fr; } h1 { font-size: 1.75rem; } .info-section { padding: 21px; } table { display: block; overflow-x: auto; } }
+    </style>
+    <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
+    <link rel="stylesheet" href="/common/css/note.css?v=3e7f4a22ac">
+    <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
+    <script src="/common/js/note.js?v=9643b8b343" defer></script>
+    <script src="/common/js/layout.js?v=181de34ac6" defer></script>
+</head>
+
+<body>
+<div class="note-container">
+    <header>
+        <h1>颜色对比度检查器：使用说明与 FAQ</h1>
+        <p class="subtitle">看懂 WCAG 2.2 的等级门槛与无障碍色板生成逻辑，再核对配色</p>
+        <a href="/" class="back-link">返回首页</a>
+        <a href="index.html" class="back-link">打开对比度检查器</a>
+    </header>
+
+    <div class="content-wrapper">
+        <section class="info-section">
+            <h2>什么是颜色对比度检查器？</h2>
+            <p>颜色对比度检查器依据 <strong>WCAG 2.2</strong> 规范计算前景色与背景色的对比度，并判断普通文字、大号文字在 AA、AAA 两个等级下是否通过。</p>
+            <p>当配色不达标时，工具会保持一方颜色不变、调整另一方，自动生成可用的无障碍色板。</p>
+
+            <h2>输入与输出</h2>
+            <ul>
+                <li><strong>输入：</strong>前景色与背景色的 HEX 值，或使用取色器，两者双向同步。</li>
+                <li><strong>输出：</strong>实时预览、对比度比值，以及四张 AA/AAA 判定卡片。</li>
+                <li><strong>推荐：</strong>点击任意推荐色板即可套用到输入框。</li>
+            </ul>
+
+            <h2>快速开始</h2>
+            <ol>
+                <li>填入正文颜色与背景颜色。</li>
+                <li>查看四张卡片的通过情况，确认是否满足你的目标等级。</li>
+                <li>未达标时，从下方推荐色板中挑一个套用。</li>
+            </ol>
+        </section>
+
+        <section class="info-section">
+            <h2>典型使用场景</h2>
+            <p><strong>设计验收：</strong>检查正文、辅助文字、按钮文字是否达到 AA。</p>
+            <p><strong>无障碍整改：</strong>为不达标的设计稿快速找到替代色。</p>
+            <p><strong>主体换肤：</strong>验证深色模式下文字与背景是否仍然清晰。</p>
+            <p><strong>教学演示：</strong>直观展示“看起来清楚”与“合规”之间的差距。</p>
+
+            <h2>特点</h2>
+            <div class="feature-list">
+                <span class="feature-tag">纯本地计算</span><span class="feature-tag">WCAG 2.2 公式</span>
+                <span class="feature-tag">AA/AAA 双等级</span><span class="feature-tag">自动色板推荐</span>
+                <span class="feature-tag">HEX 与取色器同步</span><span class="feature-tag">最近输入记忆</span>
+            </div>
+
+            <div class="warning-box">
+                <strong>注意事项</strong>
+                <ul>
+                    <li>规范强制要求的是文字与文字图像。</li>
+                    <li>结果只反映色值，不含字体粗细与抗锯齿影响。</li>
+                    <li>最近一次输入保存在本机，不会上传。</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="info-section full">
+            <h2>等级门槛与计算规则</h2>
+            <table>
+                <thead><tr><th>等级</th><th>普通文字</th><th>大号 / 粗体文字</th></tr></thead>
+                <tbody>
+                    <tr><td>AA</td><td>≥ 4.5 : 1</td><td>≥ 3 : 1</td></tr>
+                    <tr><td>AAA</td><td>≥ 7 : 1</td><td>≥ 4.5 : 1</td></tr>
+                </tbody>
+            </table>
+            <p>大号文字指不小于 18pt（约 24px），或不小于 14pt（约 18.67px）的粗体文字。</p>
+
+            <h3>1. 相对亮度</h3>
+            <p>先把每个颜色通道从 sRGB 归一化并做伽马校正，再按权重加权求和：</p>
+            <p class="code-block">c' = c/255 ≤ 0.03928 ? c/255/12.92 : ((c/255+0.055)/1.055)^2.4
+L  = 0.2126·R' + 0.7152·G' + 0.0722·B'</p>
+
+            <h3>2. 对比度</h3>
+            <p>取两个相对亮度中较大者与较小者，按下式计算：</p>
+            <p class="code-block">ratio = (L_max + 0.05) / (L_min + 0.05)</p>
+            <p>黑白配对的对比度约为 21:1，是理论最大值；同色则为 1:1。</p>
+
+            <h3>3. 色板推荐的生成方式</h3>
+            <p>保持一方颜色不变，在 HSL 空间中调整另一方的亮度（必要时降低饱和度）搜索达标组合；若彩色方案仍不达标，则用中性灰兜底，保证一定存在可读方案。</p>
+        </section>
+
+        <section class="info-section full">
+            <h2>常见问题</h2>
+            <h3>AA 和 AAA 的门槛分别是多少？</h3>
+            <p><strong>答：</strong>普通文字 AA 为 4.5:1、AAA 为 7:1；大号文字 AA 为 3:1、AAA 为 4.5:1。</p>
+            <h3>什么算大号文字？</h3>
+            <p><strong>答：</strong>不小于 18pt（约 24px），或不小于 14pt（约 18.67px）的粗体文字。</p>
+            <h3>图标和图形也需要通过吗？</h3>
+            <p><strong>答：</strong>WCAG 强制要求的是文字与文字图像；纯装饰图形没有硬性要求，但交互控件内的文字仍需满足。</p>
+            <h3>自动生成的色板是怎么算的？</h3>
+            <p><strong>答：</strong>保持一方颜色不变，在 HSL 空间搜索达标的另一方，最终以中性灰兜底。</p>
+            <h3>对比度与色相有关吗？</h3>
+            <p><strong>答：</strong>无关。对比度只看明暗差异，颜色不同但亮度接近时仍会很低。</p>
+            <h3>深色模式会影响结果吗？</h3>
+            <p><strong>答：</strong>不影响，计算只依赖输入的两个色值。</p>
+            <h3>数据会上传到服务器吗？</h3>
+            <p><strong>答：</strong>不会。全部在本地计算，最近输入仅保存在本机 localStorage。</p>
+        </section>
+    </div>
+
+    <div id="note-footer-container" data-tool-url="index.html" data-btn-color="#4f46e5"></div>
+    <div class="related-tools">
+        <h2>相关工具</h2>
+        <div class="tool-links">
+            <a href="/tool/color-picker/">颜色选择器</a>
+            <a href="/tool/unit-converter/">单位转换器</a>
+            <a href="/tool/timezone/">时区转换器</a>
+        </div>
+    </div>
+    <div id="footer-container"></div>
+</div>
+</body>
+
+</html>

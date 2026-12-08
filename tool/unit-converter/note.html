@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="单位转换器使用说明：7 大类单位的换算口径、温度非线性公式、精度与进位规则、进制换算限制及常见问题。">
+    <meta name="keywords" content="单位转换器教程, 单位换算说明, 温度换算公式, 进制换算, 单位精度">
+    <meta name="author" content="余一叶知秋尽">
+    <link rel="icon" href="/common/img/helpoke.webp" type="image/x-icon">
+    <script src="/common/js/theme-init.js?v=2c38121178"></script>
+    <title>单位转换器使用说明与 FAQ | Helpoke 助点站</title>
+    <meta property="og:title" content="单位转换器使用说明与 FAQ | Helpoke 助点站">
+    <meta property="og:description" content="了解长度、重量、温度、面积、体积、时间与进制的换算口径。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://helpoke.com/tool/unit-converter/note.html">
+    <link rel="canonical" href="https://helpoke.com/tool/unit-converter/note.html">
+    <meta name="robots" content="index, follow">
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+        {"@type":"Question","name":"支持哪些单位类别？","acceptedAnswer":{"@type":"Answer","text":"支持长度、重量、温度、面积、体积、时间、数字进制 7 大类，共 70 多种单位。切换类别后，来源单位与目标单位会重置为该类别的常用组合。"}},
+        {"@type":"Question","name":"为什么温度换算要单独处理？","acceptedAnswer":{"@type":"Answer","text":"摄氏度、华氏度与开尔文之间是非线性关系，不能像长度那样只乘一个系数。摄氏度转华氏度为 c×9/5+32，摄氏度转开尔文为 c+273.15，因此单独使用公式计算。"}},
+        {"@type":"Question","name":"结果精度如何，会不会有浮点误差？","acceptedAnswer":{"@type":"Answer","text":"内部使用双精度浮点数计算，展示时按 15 位有效数字处理并去掉尾部多余的零。这意味着存在极小的浮点误差，但通常小于 1e-12，日常使用可以忽略。"}},
+        {"@type":"Question","name":"数字进制支持小数吗？","acceptedAnswer":{"@type":"Answer","text":"不支持。目前只做整数在二、八、十、十六进制之间的互转。小数的进制转换涉及循环小数与精度策略，不同场景差异很大，因此未纳入。"}},
+        {"@type":"Question","name":"月和年是怎么换算的？","acceptedAnswer":{"@type":"Answer","text":"按照平均值计算：1 个月按 30.4375 天，1 年按 365.25 天。它不处理闰月、闰年或夏令时；如果需要精确到具体日期，请使用日期计算器。"}},
+        {"@type":"Question","name":"为什么加仑有美制与英制两个？","acceptedAnswer":{"@type":"Answer","text":"美制加仑约为 3.785 升，英制加仑约为 4.546 升，两套体系不同。配方、燃油与工程场景请确认使用的是哪一套，避免混用。"}},
+        {"@type":"Question","name":"数据会上传到服务器吗？","acceptedAnswer":{"@type":"Answer","text":"不会。所有换算在浏览器本地用 JavaScript 完成，没有任何网络请求，也不保存输入内容。"}}
+    ]}
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--bg-primary); color: var(--text-primary); line-height: 1.8; }
+        .note-container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+        header { background: linear-gradient(135deg, #4f46e5, #0f766e); color: #fff; padding: 48px 28px; text-align: center; border-radius: 16px; margin-bottom: 28px; }
+        h1 { font-size: 2.3rem; margin-bottom: 12px; } .subtitle { opacity: .92; margin-bottom: 20px; }
+        .content-wrapper { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+        .info-section { background: var(--bg-card); padding: 30px; border-radius: 14px; border: 1px solid var(--border-color); box-shadow: var(--box-shadow); margin-bottom: 26px; }
+        .info-section.full { grid-column: 1 / -1; }
+        h2 { color: var(--accent-color); margin-bottom: 16px; padding-bottom: 10px; border-bottom: 2px solid var(--border-color); font-size: 1.45rem; }
+        h3 { margin: 22px 0 10px; font-size: 1.15rem; } p { margin-bottom: 14px; } ul, ol { padding-left: 26px; margin-bottom: 14px; } li { margin-bottom: 9px; }
+        code { background: var(--bg-tertiary); padding: 2px 6px; border-radius: 4px; }
+        .code-block { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--bg-tertiary); border: 1px solid var(--border-color); padding: 14px; border-radius: 8px; font-family: Consolas, monospace; }
+        .feature-list { display: flex; flex-wrap: wrap; gap: 10px; } .feature-tag { background: var(--bg-tertiary); border: 1px solid var(--border-color); padding: 5px 13px; border-radius: 18px; font-size: .92rem; }
+        .warning-box { background: var(--bg-tertiary); border-left: 4px solid var(--warning-color); padding: 15px 20px; border-radius: 0 8px 8px 0; margin: 18px 0; }
+        .related-tools { background: var(--bg-card); padding: 26px; border-radius: 14px; border: 1px solid var(--border-color); }
+        .tool-links { display: flex; flex-wrap: wrap; gap: 12px; } .tool-links a { color: var(--accent-color); }
+        @media (max-width: 768px) { .content-wrapper { grid-template-columns: 1fr; } h1 { font-size: 1.75rem; } .info-section { padding: 21px; } }
+    </style>
+    <link rel="stylesheet" href="/common/css/style.css?v=eba2470d7b">
+    <link rel="stylesheet" href="/common/css/note.css?v=3e7f4a22ac">
+    <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
+    <script src="/common/js/note.js?v=9643b8b343" defer></script>
+    <script src="/common/js/layout.js?v=181de34ac6" defer></script>
+</head>
+
+<body>
+<div class="note-container">
+    <header>
+        <h1>单位转换器：使用说明与 FAQ</h1>
+        <p class="subtitle">看懂 7 大类单位的换算口径、精度与常见边界，再核对结果</p>
+        <a href="/" class="back-link">返回首页</a>
+        <a href="index.html" class="back-link">打开单位转换器</a>
+    </header>
+
+    <div class="content-wrapper">
+        <section class="info-section">
+            <h2>什么是单位转换器？</h2>
+            <p>单位转换器是一款本地运行的单位换算工具，覆盖<strong>长度、重量、温度、面积、体积、时间、数字进制</strong> 7 大类。它既能在任意两个单位之间即时互算，也会同时列出该类别下所有单位的换算结果。</p>
+            <p>所有换算都在浏览器本地完成，没有网络请求，也不会保存你输入过的数值。</p>
+
+            <h2>输入与输出</h2>
+            <ul>
+                <li><strong>输入：</strong>选择单位类别，填写数值，并选定来源单位与目标单位。</li>
+                <li><strong>输出：</strong>顶部大字显示目标单位结果；下方“全部单位”列出该类别每个单位的对应值。</li>
+                <li><strong>交换：</strong>点击“⇄”可对调来源单位与目标单位。</li>
+            </ul>
+
+            <h2>快速开始</h2>
+            <ol>
+                <li>在顶部标签中选择一个单位类别，例如“长度”。</li>
+                <li>输入数值，选择来源与目标单位，结果会立即更新。</li>
+                <li>在“全部单位”中点击任意一项，即可把它设为目标单位。</li>
+            </ol>
+        </section>
+
+        <section class="info-section">
+            <h2>典型使用场景</h2>
+            <p><strong>生活采购：</strong>对照配方中的盎司、杯、茶匙与毫升、克进行换算。</p>
+            <p><strong>装修与工程：</strong>在米、英尺、英寸、平方米、平方英尺之间核对尺寸。</p>
+            <p><strong>出行与物流：</strong>换算托运行李的磅与千克、体积的升与加仑。</p>
+            <p><strong>开发调试：</strong>把接口中的十进制数值与十六进制、二进制互相核对。</p>
+
+            <h2>特点</h2>
+            <div class="feature-list">
+                <span class="feature-tag">纯本地计算</span><span class="feature-tag">7 大类单位</span>
+                <span class="feature-tag">全部单位同屏</span><span class="feature-tag">一键交换</span>
+                <span class="feature-tag">温度公式换算</span><span class="feature-tag">整数进制互转</span>
+            </div>
+
+            <div class="warning-box">
+                <strong>注意事项</strong>
+                <ul>
+                    <li>月、年按平均天数换算，不是具体日历月。</li>
+                    <li>美制加仑与英制加仑不同，请确认体系。</li>
+                    <li>进制换算只支持整数。</li>
+                    <li>结果存在极小的浮点误差，精度约 1e-12。</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="info-section full">
+            <h2>换算规则与示例</h2>
+            <h3>1. 比例换算</h3>
+            <p>长度、重量、面积、体积、时间都以一个基准单位为准：先把来源值乘以来源单位系数换算成基准值，再除以目标单位系数。例如 1 千米 = 1000 米，1 英里 = 1609.344 米。</p>
+            <p class="code-block">目标值 = 来源值 × 来源单位系数 ÷ 目标单位系数</p>
+            <h3>2. 温度换算</h3>
+            <p>温度不是比例关系，需要先统一换算为摄氏度再转出：</p>
+            <p class="code-block">°F = °C × 9 / 5 + 32
+K   = °C + 273.15</p>
+            <p>因此 0 °C = 32 °F = 273.15 K；-40 °C = -40 °F 是两者的交点。</p>
+            <h3>3. 进制换算</h3>
+            <p>二、八、十、十六进制之间只处理整数。例如十进制的 <code>255</code> 对应十六进制 <code>FF</code>、二进制 <code>11111111</code>。输入非整数或非法字符时不会得到结果。</p>
+            <h3>4. 精度与展示</h3>
+            <p>结果按 15 位有效数字处理，并去掉尾部多余的零，例如 <code>1.50000000000000</code> 会显示为 <code>1.5</code>。极大或极小的数值仍可能以科学计数法呈现。</p>
+        </section>
+
+        <section class="info-section full">
+            <h2>常见问题</h2>
+            <h3>支持哪些单位类别？</h3>
+            <p><strong>答：</strong>支持长度、重量、温度、面积、体积、时间、数字进制 7 大类，共 70 多种单位。切换类别后，来源单位与目标单位会重置为该类别的常用组合。</p>
+            <h3>为什么温度换算要单独处理？</h3>
+            <p><strong>答：</strong>摄氏度、华氏度与开尔文之间是非线性关系，不能只乘一个系数，因此单独用公式计算。</p>
+            <h3>结果精度如何，会不会有浮点误差？</h3>
+            <p><strong>答：</strong>内部使用双精度浮点数，展示时按 15 位有效数字处理。存在极小误差，但通常小于 1e-12，日常使用可忽略。</p>
+            <h3>数字进制支持小数吗？</h3>
+            <p><strong>答：</strong>不支持，目前只做整数的进制互转。</p>
+            <h3>月和年是怎么换算的？</h3>
+            <p><strong>答：</strong>按平均值计算，1 个月为 30.4375 天，1 年为 365.25 天；不处理闰月、闰年或夏令时。需要精确到具体日期请使用日期计算器。</p>
+            <h3>为什么加仑有美制与英制两个？</h3>
+            <p><strong>答：</strong>美制加仑约为 3.785 升，英制加仑约为 4.546 升，两套体系不同，请按场景确认。</p>
+            <h3>数据会上传到服务器吗？</h3>
+            <p><strong>答：</strong>不会。所有换算在浏览器本地完成，没有任何网络请求。</p>
+        </section>
+    </div>
+
+    <div id="note-footer-container" data-tool-url="index.html" data-btn-color="#4f46e5"></div>
+    <div class="related-tools">
+        <h2>相关工具</h2>
+        <div class="tool-links">
+            <a href="/tool/date-calculator/">日期计算器</a>
+            <a href="/tool/timezone/">时区转换器</a>
+            <a href="/tool/contrast-checker/">颜色对比度检查器</a>
+        </div>
+    </div>
+    <div id="footer-container"></div>
+</div>
+</body>
+
+</html>
