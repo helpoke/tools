@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="description" content="免费在线日期计算器，支持两个日期之间的天数与工作日统计、日期加减、周岁和下次生日计算，可自定义节假日及调休工作日。所有计算在浏览器本地完成。">
+    <meta name="keywords" content="日期计算器, 日期间隔, 天数计算, 工作日计算, 日期加减, 年龄计算器, 周岁, 生日倒计时">
+    <meta name="author" content="余一叶知秋尽">
+    <link rel="icon" href="/common/img/helpoke.webp" type="image/x-icon">
+    <script src="/common/js/theme-init.js?v=202612081048"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=202612081048"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self';
+    script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://*.googlesyndication.com https://*.doubleclick.net https://*.googleadservices.com https://*.adtrafficquality.google https://*.cloudflareinsights.com https://*.google.com;
+    style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://*.googlesyndication.com;
+    font-src 'self' https://cdnjs.cloudflare.com data:;
+    img-src 'self' data: https:;
+    media-src 'self' blob:;
+    worker-src 'self' blob:;
+    connect-src 'self' https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.googleadservices.com https://*.adtrafficquality.google https://cloudflareinsights.com https://*.cloudflareinsights.com;
+    frame-src 'self' https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google https://*.googlesyndication.com https://googleads.g.doubleclick.net;">
+    <meta name="robots" content="index, follow">
+    <title data-i18n="tool.dateCalculator.pageTitle">日期计算器 - 间隔、加减、年龄与工作日计算 | Helpoke</title>
+    <meta property="og:title" content="日期计算器 - 间隔、加减、年龄与工作日计算 | Helpoke">
+    <meta property="og:description" content="免费在线日期计算器，支持两个日期之间的天数与工作日统计、日期加减、周岁和下次生日计算，可自定义节假日及调休工作日。所有计算在浏览器本地完成。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://helpoke.com/tool/date-calculator/">
+    <meta property="og:site_name" content="Helpoke">
+    <meta property="og:locale" content="zh_CN">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta property="og:image" content="https://helpoke.com/common/img/helpoke.webp">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="日期计算器 - 间隔、加减、年龄与工作日计算 | Helpoke">
+    <meta name="twitter:description" content="免费在线日期计算器，支持两个日期之间的天数与工作日统计、日期加减、周岁和下次生日计算，可自定义节假日及调休工作日。所有计算在浏览器本地完成。">
+    <meta name="twitter:image" content="https://helpoke.com/common/img/helpoke.webp">
+    <link rel="canonical" href="https://helpoke.com/tool/date-calculator/">
+    <link rel="alternate" hreflang="zh" href="https://helpoke.com/tool/date-calculator/">
+    <link rel="alternate" hreflang="x-default" href="https://helpoke.com/tool/date-calculator/">
+    <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=202612081048">
+    <script src="/common/js/i18n/i18n.js?v=202612081048" defer></script>
+    <script async custom-element="amp-ad" src="/common/lib/amp-ad-0.1.js?v=202612081048"></script>
+    <script src="/common/js/ads.js?v=202612081048" async></script>
+    <style>
+        @import '/common/css/style.css?v=202612081048';
+        @import '/common/css/utils.css?v=202612081048';
+        @import '/common/css/i18n.css?v=202612081048';
+        .container { max-width: 100%; padding: 30px 20px 50px; }
+        .tool-card { background: var(--bg-card); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,.05); padding: 32px; max-width: 960px; margin: 0 auto; }
+        .info-table { width: 100%; border-collapse: collapse; margin: 14px 0; }
+        .info-table th, .info-table td { border: 1px solid var(--border-color); padding: 10px 12px; text-align: left; vertical-align: top; }
+        .info-table th { background: var(--bg-tertiary); }
+        @media (max-width: 768px) { .tool-card { padding: 20px 16px; } .container { padding: 20px 12px 36px; } .info-table { display: block; overflow-x: auto; } }
+    </style>
+    <link rel="stylesheet" href="style.css?v=202612081048">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "日期计算器",
+        "description": "免费在线日期计算器，支持两个日期之间的天数与工作日统计、日期加减、周岁和下次生日计算，可自定义节假日及调休工作日。所有计算在浏览器本地完成。",
+        "url": "https://helpoke.com/tool/date-calculator/",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript",
+        "offers": { "@type": "Offer", "price": 0, "priceCurrency": "CNY" },
+        "featureList": ["日期间隔与包含结束日", "工作日和休息日统计", "自定义节假日与调休日期", "按天周月年加减日期", "周岁与下次生日计算"]
+    }
+    </script>
+</head>
+
+<body>
+    <div id="nav-container"></div>
+    <main class="main">
+        <section class="page-hero">
+            <h1 data-i18n="tool.dateCalculator.title">日期计算器</h1>
+            <a href="note.html" class="doc-link" data-i18n="common.buttons.viewDoc"><i class="fas fa-book"></i> 查看详细使用文档与 FAQ</a>
+            <a href="javascript:void(0)" id="back-home-link" data-i18n-title="common.buttons.backHomeTitle" data-i18n="common.buttons.backHome"><i class="fas fa-home"></i> 返回首页</a>
+            <p data-i18n="tool.dateCalculator.intro">集日期间隔、工作日统计、日期加减和年龄计算于一体。支持自定义节假日与调休日期，按本地日历准确计算，不收集任何日期数据。</p>
+            <p class="description" data-i18n="common.privacyNote">*（所有处理完全在您本地浏览器中完成，本站绝不收集、不存储、不传播、不上传您的任何数据文件）</p>
+        </section>
+
+        <div class="container">
+            <div class="tool-card dc-card">
+                <div class="dc-tabs" role="tablist" aria-label="date calculation modes">
+                    <button class="dc-tab active" type="button" role="tab" aria-selected="true" data-mode="range" data-i18n="tool.dateCalculator.tabRange">日期间隔</button>
+                    <button class="dc-tab" type="button" role="tab" aria-selected="false" data-mode="add" data-i18n="tool.dateCalculator.tabAdd">日期加减</button>
+                    <button class="dc-tab" type="button" role="tab" aria-selected="false" data-mode="age" data-i18n="tool.dateCalculator.tabAge">年龄计算</button>
+                </div>
+
+                <section class="dc-panel" data-panel="range">
+                    <form id="rangeForm">
+                        <div class="dc-grid">
+                            <div class="dc-field">
+                                <label for="rangeStart" data-i18n="tool.dateCalculator.startDate">开始日期</label>
+                                <input id="rangeStart" type="date" required>
+                            </div>
+                            <div class="dc-field">
+                                <label for="rangeEnd" data-i18n="tool.dateCalculator.endDate">结束日期</label>
+                                <input id="rangeEnd" type="date" required>
+                            </div>
+                            <div class="dc-field full">
+                                <label for="holidays" data-i18n="tool.dateCalculator.holidaysLabel">自定义节假日 / 休息日</label>
+                                <textarea id="holidays" spellcheck="false" data-i18n-placeholder="tool.dateCalculator.holidaysPlaceholder" placeholder="2026-01-01, 2026-02-16"></textarea>
+                                <small data-i18n="tool.dateCalculator.dateListHint">多个日期可用逗号、空格或换行分隔，格式为 YYYY-MM-DD；这些日期不计为工作日。</small>
+                            </div>
+                            <div class="dc-field full">
+                                <label for="makeupWorkdays" data-i18n="tool.dateCalculator.makeupLabel">额外调休工作日</label>
+                                <textarea id="makeupWorkdays" spellcheck="false" data-i18n-placeholder="tool.dateCalculator.makeupPlaceholder" placeholder="2026-02-14"></textarea>
+                                <small data-i18n="tool.dateCalculator.makeupHint">填写原本为周六或周日、但需要计为工作日的日期。与节假日重复时会提示错误。</small>
+                            </div>
+                        </div>
+                        <label class="dc-check"><input id="includeEnd" type="checkbox"> <span data-i18n="tool.dateCalculator.includeEnd">统计时包含结束日；默认只计算开始日到结束日之间的间隔天数</span></label>
+                        <div class="dc-actions">
+                            <button class="btn" type="submit" data-i18n="tool.dateCalculator.calculateBtn">计算</button>
+                            <button class="btn btn-outline" id="exampleBtn" type="button" data-i18n="tool.dateCalculator.exampleBtn">载入示例</button>
+                            <button class="btn btn-outline" id="resetBtn" type="button" data-i18n="tool.dateCalculator.resetBtn">重置</button>
+                            <button class="btn btn-outline" id="copyBtn" type="button" data-i18n="tool.dateCalculator.copyResult">复制当前结果</button>
+                        </div>
+                        <div class="dc-swap-note" id="rangeSwapNote" aria-live="polite"></div>
+                    </form>
+                    <div class="dc-result" id="rangeResult" hidden>
+                        <div class="dc-result-title"><h2 data-i18n="tool.dateCalculator.rangeResultTitle">间隔结果</h2></div>
+                        <div class="dc-metrics">
+                            <div class="dc-metric"><span class="value" id="rangeTotal">0</span><span class="label" data-i18n="tool.dateCalculator.elapsedDays">间隔天数（不含结束日）</span></div>
+                            <div class="dc-metric"><span class="value small" id="rangeWeeks">-</span><span class="label" data-i18n="tool.dateCalculator.weeksLabel">完整周与剩余天数</span></div>
+                            <div class="dc-metric"><span class="value small" id="rangeCalendar">-</span><span class="label" data-i18n="tool.dateCalculator.calendarLabel">按年月日计算的日历差</span></div>
+                            <div class="dc-metric"><span class="value" id="rangeCounted">0</span><span class="label" data-i18n="tool.dateCalculator.countedLabel">参与工作日统计的天数</span></div>
+                            <div class="dc-metric"><span class="value" id="rangeWorkdays">0</span><span class="label" data-i18n="tool.dateCalculator.workdaysLabel">实际工作日</span></div>
+                            <div class="dc-metric"><span class="value" id="rangeRestDays">0</span><span class="label" data-i18n="tool.dateCalculator.restDaysLabel">周末及自定义休息日</span></div>
+                        </div>
+                        <p class="dc-next" id="rangeWeekdays"></p>
+                    </div>
+                </section>
+
+                <section class="dc-panel" data-panel="add" hidden>
+                    <form id="addForm">
+                        <div class="dc-grid">
+                            <div class="dc-field"><label for="addBase" data-i18n="tool.dateCalculator.baseDate">基准日期</label><input id="addBase" type="date" required></div>
+                            <div class="dc-field"><label for="addDirection" data-i18n="tool.dateCalculator.direction">方向</label><select id="addDirection"><option value="forward" data-i18n="tool.dateCalculator.forward">向后加</option><option value="backward" data-i18n="tool.dateCalculator.backward">向前减</option></select></div>
+                            <div class="dc-field"><label for="addAmount" data-i18n="tool.dateCalculator.amount">数量（非负整数）</label><input id="addAmount" type="number" min="0" max="1000000" step="1" value="1" required></div>
+                            <div class="dc-field"><label for="addUnit" data-i18n="tool.dateCalculator.unit">单位</label><select id="addUnit"><option value="day" data-i18n="tool.dateCalculator.unitDay">天</option><option value="week" data-i18n="tool.dateCalculator.unitWeek">周</option><option value="month" data-i18n="tool.dateCalculator.unitMonth">月</option><option value="year" data-i18n="tool.dateCalculator.unitYear">年</option></select></div>
+                        </div>
+                        <small data-i18n="tool.dateCalculator.monthEndHint">按月或年加减时，如果目标月份没有对应日期，结果取该月最后一天。例如 1 月 31 日加 1 个月为 2 月最后一天。</small>
+                        <div class="dc-actions">
+                            <button class="btn" type="submit" data-i18n="tool.dateCalculator.calculateBtn">计算</button>
+                            <button class="btn btn-outline" id="exampleBtnAdd" type="button" data-i18n="tool.dateCalculator.exampleBtn">载入示例</button>
+                            <button class="btn btn-outline" id="resetBtnAdd" type="button" data-i18n="tool.dateCalculator.resetBtn">重置</button>
+                            <button class="btn btn-outline" id="copyBtnAdd" type="button" data-i18n="tool.dateCalculator.copyResult">复制当前结果</button>
+                        </div>
+                    </form>
+                    <div class="dc-result" id="addResult" hidden>
+                        <div class="dc-result-title"><h2 data-i18n="tool.dateCalculator.addResultTitle">推算结果</h2></div>
+                        <div class="dc-metrics">
+                            <div class="dc-metric wide"><span class="value" id="addResultDate">-</span><span class="label" data-i18n="tool.dateCalculator.resultDateLabel">结果日期</span></div>
+                            <div class="dc-metric"><span class="value small" id="addResultWeekday">-</span><span class="label" data-i18n="tool.dateCalculator.weekdayLabel">星期</span></div>
+                        </div>
+                        <p class="dc-next" id="addOffset"></p>
+                    </div>
+                </section>
+
+                <section class="dc-panel" data-panel="age" hidden>
+                    <form id="ageForm">
+                        <div class="dc-grid">
+                            <div class="dc-field"><label for="birthDate" data-i18n="tool.dateCalculator.birthDate">出生日期</label><input id="birthDate" type="date" required></div>
+                            <div class="dc-field"><label for="ageAt" data-i18n="tool.dateCalculator.ageAt">计算截止日期</label><input id="ageAt" type="date" required></div>
+                        </div>
+                        <small data-i18n="tool.dateCalculator.ageHint">周岁按生日是否已到计算；2 月 29 日出生者，在非闰年的下一次生日按 2 月 28 日计算。</small>
+                        <div class="dc-actions">
+                            <button class="btn" type="submit" data-i18n="tool.dateCalculator.calculateBtn">计算</button>
+                            <button class="btn btn-outline" id="exampleBtnAge" type="button" data-i18n="tool.dateCalculator.exampleBtn">载入示例</button>
+                            <button class="btn btn-outline" id="resetBtnAge" type="button" data-i18n="tool.dateCalculator.resetBtn">重置</button>
+                            <button class="btn btn-outline" id="copyBtnAge" type="button" data-i18n="tool.dateCalculator.copyResult">复制当前结果</button>
+                        </div>
+                    </form>
+                    <div class="dc-result" id="ageResult" hidden>
+                        <div class="dc-result-title"><h2 data-i18n="tool.dateCalculator.ageResultTitle">年龄结果</h2></div>
+                        <div class="dc-metrics">
+                            <div class="dc-metric"><span class="value" id="ageYears">0</span><span class="label" data-i18n="tool.dateCalculator.fullYears">周岁</span></div>
+                            <div class="dc-metric wide"><span class="value small" id="ageYmd">-</span><span class="label" data-i18n="tool.dateCalculator.ageYmdLabel">精确年月日差</span></div>
+                            <div class="dc-metric"><span class="value" id="ageTotalDays">0</span><span class="label" data-i18n="tool.dateCalculator.livedDays">出生至截止日的总天数</span></div>
+                            <div class="dc-metric"><span class="value small" id="ageNextBirthday">-</span><span class="label" data-i18n="tool.dateCalculator.nextBirthday">下一次生日</span></div>
+                            <div class="dc-metric"><span class="value" id="ageDaysToBirthday">0</span><span class="label" data-i18n="tool.dateCalculator.daysToBirthday">距下一次生日的天数</span></div>
+                        </div>
+                        <p class="dc-next" id="ageBirthWeekday"></p>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <article class="info-details">
+                <header><h3 data-i18n="tool.dateCalculator.guide.introTitle">日期计算器能解决什么问题</h3></header>
+                <div class="info-content">
+                    <p data-i18n="tool.dateCalculator.guide.introText">项目排期、合同到期、值守统计、年龄核对都需要计算日期差。本工具把日历日、工作日和年月日差分开显示，避免把“过了多少天”和“工作了多少天”混为一谈。</p>
+                    <h4 data-i18n="tool.dateCalculator.guide.boundaryTitle">明确的计算边界</h4>
+                    <ul>
+                        <li data-i18n="tool.dateCalculator.guide.boundary1">不内置或自动更新任何地区的法定节假日安排；需要哪些休息日和调休日，由你按所在地区与年份填写。</li>
+                        <li data-i18n="tool.dateCalculator.guide.boundary2">只处理公历日期，不提供农历、节气、时区换算或跨时区会议时间计算。</li>
+                        <li data-i18n="tool.dateCalculator.guide.boundary3">可输入 1000-9999 年之间的有效日期；浏览器日期控件和本地时区不会改变日历日的计算结果。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header><h3 data-i18n="tool.dateCalculator.guide.stepsTitle">三种模式的使用方法</h3></header>
+                <div class="info-content">
+                    <h4 data-i18n="tool.dateCalculator.guide.rangeStepsTitle">间隔与工作日</h4>
+                    <p data-i18n="tool.dateCalculator.guide.rangeSteps">选择开始和结束日期，按需填写休息日、调休工作日以及是否包含结束日。若开始日期晚于结束日期，工具会交换两者并显示提示；工作日统计始终按较早日期到较晚日期进行。</p>
+                    <h4 data-i18n="tool.dateCalculator.guide.addStepsTitle">日期加减与年龄</h4>
+                    <p data-i18n="tool.dateCalculator.guide.addSteps">日期加减支持天、周、月、年和前后方向；年龄模式填写出生日期与截止日期，即可查看周岁、精确年月日差、总天数及下次生日。</p>
+                    <table class="info-table">
+                        <thead><tr><th data-i18n="tool.dateCalculator.guide.tableItem">项目</th><th data-i18n="tool.dateCalculator.guide.tableMeaning">实际口径</th></tr></thead>
+                        <tbody>
+                            <tr><td data-i18n="tool.dateCalculator.guide.row1Item">间隔天数</td><td data-i18n="tool.dateCalculator.guide.row1Meaning">结束日期减开始日期；同一天为 0，次日为 1。</td></tr>
+                            <tr><td data-i18n="tool.dateCalculator.guide.row2Item">参与统计天数</td><td data-i18n="tool.dateCalculator.guide.row2Meaning">默认等于间隔天数；勾选包含结束日后，额外计入结束日。</td></tr>
+                            <tr><td data-i18n="tool.dateCalculator.guide.row3Item">日历年月日差</td><td data-i18n="tool.dateCalculator.guide.row3Meaning">按对应日和月末借位计算，与总天数是不同的展示口径。</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+            <article class="info-details">
+                <header><h3 data-i18n="tool.dateCalculator.guide.scenarioTitle">适用场景与常见误区</h3></header>
+                <div class="info-content">
+                    <ul>
+                        <li data-i18n="tool.dateCalculator.guide.scene1">排期时计算两个里程碑之间的工作日，但不要直接套用其他年份的节假日列表；每年安排可能不同。</li>
+                        <li data-i18n="tool.dateCalculator.guide.scene2">合同或服务期限写明“自某日起 N 个工作日”时，应先确认起算日是否计入，再使用“包含结束日”选项核对。</li>
+                        <li data-i18n="tool.dateCalculator.guide.scene3">年龄结果以截止日期为准，不计算具体出生时刻；跨时区或精确到小时的年龄不在本工具范围内。</li>
+                        <li data-i18n="tool.dateCalculator.guide.scene4">休息日与调休工作日不能填写同一个日期。遇到重复冲突时，请先删除其中一个列表中的该日期。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header><h3 data-i18n="tool.dateCalculator.guide.relatedTitle">相关工具与说明</h3></header>
+                <div class="info-content">
+                    <ul class="related-tools">
+                        <li><a href="/tool/timestamp/" data-i18n="tool.dateCalculator.guide.rel1">Unix 时间戳转换器</a></li>
+                        <li><a href="/tool/num-to-chinese/" data-i18n="tool.dateCalculator.guide.rel2">中文大写数字转换器</a></li>
+                        <li><a href="/tool/date-calculator/note.html" data-i18n="tool.dateCalculator.guide.rel3">日期计算器完整文档与 FAQ</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="tool.dateCalculator.guide.byline">内容由 Helpoke 编辑团队撰写与维护，最后更新：2026-12-08。发现错误或有建议，欢迎联系我们。</p>
+                </div>
+            </article>
+        </div>
+
+        <div id="footer-container">
+            <footer class="footer">
+                <p data-i18n="footer.copyright">&copy; 2026 Helpoke 助点站. 保留所有权利.</p>
+                <p><a href="/privacy/" data-i18n="footer.privacy">隐私政策</a> | <a href="/terms/" data-i18n="footer.terms">服务条款</a> | <a href="/about/" data-i18n="footer.about">关于我们</a> | <a href="/contact/" data-i18n="footer.contact">联系我们</a></p>
+            </footer>
+        </div>
+    </main>
+    <script src="/common/js/utils.js?v=202612081048" defer></script>
+    <script src="/common/js/theme.js?v=202612081048" defer></script>
+    <script src="/common/js/tools-data.js?v=202612081048" defer></script>
+    <script src="/common/js/nav.js?v=202612081048" defer></script>
+    <script src="script.js?v=202612081048" defer></script>
+</body>
+</html>

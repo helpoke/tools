@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="日期计算器使用说明：日期间隔、包含结束日、自定义节假日与调休工作日、月末日期加减、周岁和下次生日的计算口径及常见问题。">
+    <meta name="keywords" content="日期计算器教程, 工作日计算说明, 日期加减, 周岁计算, 包含结束日, 调休工作日">
+    <meta name="author" content="余一叶知秋尽">
+    <link rel="icon" href="/common/img/helpoke.webp" type="image/x-icon">
+    <script src="/common/js/theme-init.js?v=202612081048"></script>
+    <title>日期计算器使用说明与 FAQ | Helpoke 助点站</title>
+    <meta property="og:title" content="日期计算器使用说明与 FAQ | Helpoke 助点站">
+    <meta property="og:description" content="了解日期间隔、工作日、月末加减、周岁和下次生日的准确计算口径。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://helpoke.com/tool/date-calculator/note.html">
+    <link rel="canonical" href="https://helpoke.com/tool/date-calculator/note.html">
+    <meta name="robots" content="index, follow">
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+        {"@type":"Question","name":"为什么间隔天数和包含结束日的统计相差 1 天？","acceptedAnswer":{"@type":"Answer","text":"间隔天数按结束日期减开始日期计算，例如 1 日到 2 日为 1 天。默认工作日统计也使用这个半开区间，不包含结束日；如果业务规则要求开始日和结束日都计入，请勾选包含结束日。"}},
+        {"@type":"Question","name":"工具会自动识别法定节假日和调休吗？","acceptedAnswer":{"@type":"Answer","text":"不会。工具不内置也不更新任何地区的法定节假日安排。你需要把对应年份的休息日填入节假日列表，把周末但实际上班的日期填入调休工作日列表。同一日期不能同时出现在两个列表中。"}},
+        {"@type":"Question","name":"1 月 31 日加一个月为什么得到 2 月 28 日？","acceptedAnswer":{"@type":"Answer","text":"目标月份没有 31 日时，工具会取目标月最后一天。因此平年得到 2 月 28 日，闰年得到 2 月 29 日。日期加减按这个月末钳制规则计算，而不是顺延到下月初。"}},
+        {"@type":"Question","name":"周岁和精确年月日差有什么区别？","acceptedAnswer":{"@type":"Answer","text":"周岁是完整的年数，生日未到会减一岁。精确年月日差先计算完整年和完整月，再计算剩余天数；遇到目标月没有原始日期时，以月末作为完整月锚点，因此两者展示的信息不同。"}},
+        {"@type":"Question","name":"2 月 29 日生日如何计算下次生日？","acceptedAnswer":{"@type":"Answer","text":"在闰年，下一次生日为 2 月 29 日；在非闰年，页面按 2 月 28 日计算。若截止日期恰好是生日，下一次生日显示为当天，剩余天数为 0。"}},
+        {"@type":"Question","name":"日期数据会上传服务器吗？","acceptedAnswer":{"@type":"Answer","text":"不会。日期解析、工作日统计和年龄计算全部在浏览器本地执行。页面不发送日期内容，也不保存节假日列表；刷新或关闭页面后需要重新输入。"}},
+        {"@type":"Question","name":"支持农历、时区或具体出生时刻吗？","acceptedAnswer":{"@type":"Answer","text":"不支持。本工具只按公历日期计算，不提供农历、节气、时区换算、跨时区时间差或精确到时分秒的年龄计算。"}}
+    ]}
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--bg-primary); color: var(--text-primary); line-height: 1.8; }
+        .note-container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+        header { background: linear-gradient(135deg, #4f46e5, #0f766e); color: #fff; padding: 48px 28px; text-align: center; border-radius: 16px; margin-bottom: 28px; }
+        h1 { font-size: 2.3rem; margin-bottom: 12px; } .subtitle { opacity: .92; margin-bottom: 20px; }
+        .back-link { display: inline-block; padding: 8px 18px; margin: 4px 8px; background: rgba(255,255,255,.18); color: #fff; text-decoration: none; border-radius: 20px; }
+        .content-wrapper { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+        .info-section { background: var(--bg-card); padding: 30px; border-radius: 14px; border: 1px solid var(--border-color); box-shadow: var(--box-shadow); margin-bottom: 26px; }
+        .info-section.full { grid-column: 1 / -1; }
+        h2 { color: var(--accent-color); margin-bottom: 16px; padding-bottom: 10px; border-bottom: 2px solid var(--border-color); font-size: 1.45rem; }
+        h3 { margin: 22px 0 10px; font-size: 1.15rem; } p { margin-bottom: 14px; } ul, ol { padding-left: 26px; margin-bottom: 14px; } li { margin-bottom: 9px; }
+        code { background: var(--bg-tertiary); padding: 2px 6px; border-radius: 4px; }
+        .code-block { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--bg-tertiary); border: 1px solid var(--border-color); padding: 14px; border-radius: 8px; font-family: Consolas, monospace; }
+        .feature-list { display: flex; flex-wrap: wrap; gap: 10px; } .feature-tag { background: var(--bg-tertiary); border: 1px solid var(--border-color); padding: 5px 13px; border-radius: 18px; font-size: .92rem; }
+        .warning-box { background: var(--bg-tertiary); border-left: 4px solid var(--warning-color); padding: 15px 20px; border-radius: 0 8px 8px 0; margin: 18px 0; }
+        .related-tools { background: var(--bg-card); padding: 26px; border-radius: 14px; border: 1px solid var(--border-color); }
+        .tool-links { display: flex; flex-wrap: wrap; gap: 12px; } .tool-links a { color: var(--accent-color); }
+        @media (max-width: 768px) { .content-wrapper { grid-template-columns: 1fr; } h1 { font-size: 1.75rem; } .info-section { padding: 21px; } }
+    </style>
+    <link rel="stylesheet" href="/common/css/style.css?v=202612081048">
+    <link rel="stylesheet" href="/common/css/note.css?v=202612081048">
+    <script src="/common/js/theme.js?v=202612081048" defer></script>
+    <script src="/common/js/note.js?v=202612081048" defer></script>
+    <script src="/common/js/layout.js?v=202612081048" defer></script>
+</head>
+<body>
+<div class="note-container">
+    <header>
+        <h1>日期计算器：使用说明与 FAQ</h1>
+        <p class="subtitle">看懂间隔天数、工作日、包含结束日与月末计算规则，再核对排期和年龄结果</p>
+        <a href="/" class="back-link">返回首页</a>
+        <a href="index.html" class="back-link">打开日期计算器</a>
+    </header>
+
+    <div class="content-wrapper">
+        <section class="info-section">
+            <h2>什么是日期计算器？</h2>
+            <p>日期计算器是一款本地运行的公历日期工具，包含<strong>日期间隔、日期加减、年龄计算</strong>三种模式。它把总天数、完整周、年月日差、工作日和休息日分别列出，适用于排期核对、合同天数估算、生日倒计时等场景。</p>
+            <p>工作日默认按周一至周五计算。你可以填写具体的休息日和调休工作日，让统计符合自己的安排，但工具不会自行猜测任何地区的节假日。</p>
+
+            <h2>输入与输出</h2>
+            <ul>
+                <li><strong>间隔模式：</strong>输入开始、结束日期，可选结束日、休息日和调休日；输出间隔天数、周与剩余天数、年月日差、工作日和休息日。</li>
+                <li><strong>加减模式：</strong>输入基准日期、方向、数量和天/周/月/年单位；输出结果日期、星期和相对基准的天数。</li>
+                <li><strong>年龄模式：</strong>输入出生日期和截止日期；输出周岁、精确年月日差、总天数、下次生日与倒计时。</li>
+            </ul>
+
+            <h2>快速开始</h2>
+            <ol>
+                <li>选择需要的模式，先点击“载入示例”可以查看典型结果。</li>
+                <li>填写日期和数量；需要统计工作日时，再补充对应年份的休息日与调休日。</li>
+                <li>点击“计算”，核对统计口径后使用“复制当前结果”。</li>
+            </ol>
+        </section>
+
+        <section class="info-section">
+            <h2>典型使用场景</h2>
+            <p><strong>项目排期：</strong>计算两个里程碑之间的工作日，并排除团队已确认的休息日。</p>
+            <p><strong>合同与服务期限：</strong>核对两个日期之间的自然日，按合同定义决定是否包含结束日。</p>
+            <p><strong>值守与考勤：</strong>填入调休安排后统计实际工作日；它不是考勤系统，不会读取打卡记录。</p>
+            <p><strong>年龄与生日：</strong>计算周岁、出生至截止日的总天数，以及距离下次生日的天数。</p>
+
+            <h2>特点</h2>
+            <div class="feature-list">
+                <span class="feature-tag">纯本地计算</span><span class="feature-tag">日期严格校验</span>
+                <span class="feature-tag">自定义休息日</span><span class="feature-tag">支持调休工作日</span>
+                <span class="feature-tag">月末安全加减</span><span class="feature-tag">结果一键复制</span>
+            </div>
+
+            <div class="warning-box">
+                <strong>注意事项</strong>
+                <ul>
+                    <li>节假日和调休列表不会保存，刷新后需重新填写。</li>
+                    <li>同一日期不能同时作为休息日和调休工作日。</li>
+                    <li>年月日差与总天数是不同口径，月末锚点规则见下文。</li>
+                    <li>仅支持 1000-9999 年的公历日期，不处理农历和时区。</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="info-section full">
+            <h2>计算规则与示例</h2>
+            <h3>1. 间隔天数与结束日</h3>
+            <p>默认使用“结束日期减开始日期”的间隔：2026-01-01 到 2026-01-08 为 7 天。此时工作日统计依次检查 1 日至 7 日，不检查 8 日。勾选“包含结束日”后，统计范围变为 1 日至 8 日，共 8 天。</p>
+            <h3>2. 自定义工作日</h3>
+            <p>例如 2026-01-01 是休息日，而 2026-01-03（周六）实际上班，则分别填写：</p>
+            <p class="code-block">自定义节假日：2026-01-01
+额外调休工作日：2026-01-03</p>
+            <p>日期可用逗号、空格、中文逗号、分号或换行分隔。是否为工作日按“自定义休息日优先、调休其次、最后按周一至周五”的顺序判断；但同一日期同时出现在两个列表中会被视为输入错误，而不是静默采用其中一个。</p>
+            <h3>3. 月末加减</h3>
+            <p>2026-01-31 加 1 个月得到 2026-02-28；2024-01-31 加 1 个月得到 2024-02-29。向前减月也采用相同规则。</p>
+            <h3>4. 年月日差</h3>
+            <p>工具先取不晚于结束日的完整月数，再计算锚点到结束日的剩余天数。若开始日为 1 月 31 日，2 月没有 31 日，则 2 月最后一天可作为一个完整月锚点。因此 2024-01-31 到 2024-02-29 显示“1 个月 0 天”，而 2024-03-30 显示“1 个月 29 天”。这是本工具明确采用的月末规则，其他软件可能使用不同的借位方式。</p>
+        </section>
+
+        <section class="info-section full">
+            <h2>常见问题</h2>
+            <h3>为什么间隔天数和包含结束日的统计相差 1 天？</h3>
+            <p><strong>答：</strong>间隔天数按结束日期减开始日期计算，例如 1 日到 2 日为 1 天。默认工作日统计不包含结束日；如果业务规则要求开始日和结束日都计入，请勾选包含结束日。</p>
+            <h3>工具会自动识别法定节假日和调休吗？</h3>
+            <p><strong>答：</strong>不会。请按所在地区和年份自行填写。工具不保证节假日数据的时效性，也不会在后台请求节假日接口。</p>
+            <h3>1 月 31 日加一个月为什么得到 2 月最后一天？</h3>
+            <p><strong>答：</strong>目标月份没有 31 日时取该月最后一天，而不是顺延到下月初；闰年与平年的 2 月结果会不同。</p>
+            <h3>周岁和精确年月日差有什么区别？</h3>
+            <p><strong>答：</strong>周岁只取完整年数；精确年月日差还包含完整月和剩余天数，用于更细致地描述两个日期之间的日历关系。</p>
+            <h3>2 月 29 日生日如何计算下次生日？</h3>
+            <p><strong>答：</strong>非闰年按 2 月 28 日计算。若截止日恰好是生日，下次生日显示当天，倒计时为 0；生日已过则计算下一年。</p>
+            <h3>日期数据会上传服务器吗？</h3>
+            <p><strong>答：</strong>不会。所有解析和计算都在浏览器本地完成，不发送日期内容，也不保存自定义节假日列表。</p>
+            <h3>支持农历、时区或具体出生时刻吗？</h3>
+            <p><strong>答：</strong>不支持。本工具只处理公历日历日期，不提供农历、节气、时区换算或精确到时分秒的年龄差。</p>
+        </section>
+    </div>
+
+    <div id="note-footer-container" data-tool-url="index.html" data-btn-color="#4f46e5"></div>
+    <div class="related-tools">
+        <h2>相关工具</h2>
+        <div class="tool-links"><a href="/tool/timestamp/">时间戳转换器</a><a href="/tool/num-to-chinese/">中文大写数字转换器</a><a href="/tool/text-format/">文本格式化工具</a></div>
+    </div>
+    <div id="footer-container"></div>
+</div>
+</body>
+</html>

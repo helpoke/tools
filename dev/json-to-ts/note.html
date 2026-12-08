@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="JSON 转 TypeScript 使用文档：对象数组合并、可选字段、联合类型、null 与空数组推断、interface/type 区别、命名规则、输入限制和常见问题。">
+    <meta name="keywords" content="JSON转TypeScript教程, JSON转TS, interface, type, 可选字段, 联合类型, 类型推断说明">
+    <meta name="author" content="余一叶知秋尽">
+    <link rel="icon" href="/common/img/helpoke.webp" type="image/x-icon">
+    <script src="/common/js/theme-init.js?v=202612081048"></script>
+    <title>JSON 转 TypeScript 使用说明与 FAQ | Helpoke 助点站</title>
+    <meta property="og:title" content="JSON 转 TypeScript 使用说明与 FAQ | Helpoke 助点站">
+    <meta property="og:description" content="理解 JSON 样本推断类型的规则、限制和常见误区，生成更可靠的 interface 与 type。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://helpoke.com/dev/json-to-ts/note.html">
+    <link rel="canonical" href="https://helpoke.com/dev/json-to-ts/note.html">
+    <meta name="robots" content="index, follow">
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+        {"@type":"Question","name":"为什么有些字段后面有问号？","acceptedAnswer":{"@type":"Answer","text":"在对象数组中，只有部分元素出现的字段会被标记为可选属性。例如两个用户对象中只有一个包含 name，就会生成 name?: string。单个根对象中的字段不会仅因值为 null 而自动变成可选。"}},
+        {"@type":"Question","name":"为什么生成的类型不能直接保证接口数据正确？","acceptedAnswer":{"@type":"Answer","text":"JSON 样本只包含已经出现的值，无法说明未出现的字段、枚举范围、整数约束、日期格式或后续接口变更。生成结果是基于样本的类型草稿，应结合接口文档和运行时校验复核。"}},
+        {"@type":"Question","name":"interface 和 type 应该选哪个？","acceptedAnswer":{"@type":"Answer","text":"描述对象结构时两者通常都可以。interface 支持声明合并和 extends，type 更适合联合、交叉、元组等复杂类型。本工具生成的 type 选项仍是对象类型别名，不会把根对象数组之外的结构改写成其他高级类型。"}},
+        {"@type":"Question","name":"null 选项关闭后为什么变成 unknown？","acceptedAnswer":{"@type":"Answer","text":"关闭保留 null 后，工具不会为仅含 null 的值猜测其他类型，因此输出 unknown。如果同一字段还有 string 等其他样本，只会移除 null 成员，不会把 string 自动改成 string | null。"}},
+        {"@type":"Question","name":"支持 JSON5、注释或 TypeScript 转 JSON 吗？","acceptedAnswer":{"@type":"Answer","text":"不支持。输入必须是标准 JSON，不能包含注释、尾逗号、单引号或 JavaScript 表达式。工具也不执行 TypeScript 代码，不能把 interface 反向转换成示例 JSON。"}},
+        {"@type":"Question","name":"嵌套类型为什么出现 RootProfile、RootItem 这样的名字？","acceptedAnswer":{"@type":"Answer","text":"工具根据根类型、属性名和数组元素生成 PascalCase 名称，并对重复名称追加数字后缀，避免不同结构使用同一个类型名。非法字符会被清理，非法属性名则会在 interface 中使用引号保留。"}},
+        {"@type":"Question","name":"JSON 会被上传或保存吗？","acceptedAnswer":{"@type":"Answer","text":"不会。JSON.parse 和类型生成都在当前浏览器页面内执行，不发送输入内容，也不使用远程接口。刷新或关闭页面后，输入不会被工具主动保存。"}},
+        {"@type":"Question","name":"输入大小和嵌套深度有限制吗？","acceptedAnswer":{"@type":"Answer","text":"输入上限为 5 MB，嵌套深度上限为 100 层。限制用于避免浏览器长时间卡顿；遇到大 JSON 时建议先提取需要建模的数据片段，或按业务模块拆分。"}}
+    ]}
+    </script>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}body{background:var(--bg-primary);color:var(--text-primary);line-height:1.8}.note-container{max-width:1100px;margin:0 auto;padding:20px}header{background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;padding:48px 28px;text-align:center;border-radius:16px;margin-bottom:28px}h1{font-size:2.3rem;margin-bottom:12px}.subtitle{opacity:.92;margin-bottom:20px}.back-link{display:inline-block;padding:8px 18px;margin:4px 8px;background:rgba(255,255,255,.18);color:#fff;text-decoration:none;border-radius:20px}.content-wrapper{display:grid;grid-template-columns:1fr 1fr;gap:26px}.info-section{background:var(--bg-card);padding:30px;border-radius:14px;border:1px solid var(--border-color);box-shadow:var(--box-shadow);margin-bottom:26px}.info-section.full{grid-column:1/-1}h2{color:var(--accent-color);margin-bottom:16px;padding-bottom:10px;border-bottom:2px solid var(--border-color);font-size:1.45rem}h3{margin:22px 0 10px;font-size:1.15rem}p{margin-bottom:14px}ul,ol{padding-left:26px;margin-bottom:14px}li{margin-bottom:9px}code{background:var(--bg-tertiary);padding:2px 6px;border-radius:4px}.code-block{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg-tertiary);border:1px solid var(--border-color);padding:14px;border-radius:8px;font-family:Consolas,monospace}.feature-list{display:flex;flex-wrap:wrap;gap:10px}.feature-tag{background:var(--bg-tertiary);border:1px solid var(--border-color);padding:5px 13px;border-radius:18px;font-size:.92rem}.warning-box{background:var(--bg-tertiary);border-left:4px solid var(--warning-color);padding:15px 20px;border-radius:0 8px 8px 0;margin:18px 0}.related-tools{background:var(--bg-card);padding:26px;border-radius:14px;border:1px solid var(--border-color)}.tool-links{display:flex;flex-wrap:wrap;gap:12px 22px}.tool-links a{color:var(--accent-color)}@media(max-width:768px){.content-wrapper{grid-template-columns:1fr}h1{font-size:1.75rem}.info-section{padding:21px}}
+    </style>
+    <link rel="stylesheet" href="/common/css/style.css?v=202612081048">
+    <link rel="stylesheet" href="/common/css/note.css?v=202612081048">
+    <script src="/common/js/theme.js?v=202612081048" defer></script>
+    <script src="/common/js/note.js?v=202612081048" defer></script>
+    <script src="/common/js/layout.js?v=202612081048" defer></script>
+</head>
+<body>
+<div class="note-container">
+    <header><h1>JSON 转 TypeScript：使用说明与 FAQ</h1><p class="subtitle">理解可选字段、联合类型、null、空数组与命名规则，把 JSON 样本变成可复核的类型草稿</p><a href="/" class="back-link">返回首页</a><a href="index.html" class="back-link">打开 JSON 转 TypeScript</a></header>
+    <div class="content-wrapper">
+        <section class="info-section">
+            <h2>什么是 JSON 转 TypeScript？</h2>
+            <p>它把标准 JSON 样本映射为 TypeScript <code>interface</code> 或对象 <code>type</code>，支持嵌套对象、对象数组、联合类型、null、export 和 readonly。生成结果可以复制到项目中，也可以下载为 <code>.ts</code> 文件。</p>
+            <h2>输入与输出</h2>
+            <ul><li><strong>输入：</strong>一份合法 JSON，可以是对象、数组、字符串、数字、布尔值或 null。</li><li><strong>输出：</strong>根对象及嵌套对象的命名声明；根不是对象时，额外生成根类型别名。</li><li><strong>统计：</strong>显示根类型名、声明数量和对象字段总数。</li></ul>
+            <h2>快速开始</h2>
+            <ol><li>粘贴 JSON，或点击“载入示例”。</li><li>设置根类型名与输出形式，按需开启 export、readonly 或调整 null 选项。</li><li>点击“生成类型”，复制代码或下载文件。按 Ctrl / Cmd + Enter 也可生成。</li></ol>
+        </section>
+        <section class="info-section">
+            <h2>典型场景</h2>
+            <p><strong>接口建模：</strong>根据一次 API 响应快速建立初始类型，再对照接口文档补充枚举、日期和可空约束。</p>
+            <p><strong>前端重构：</strong>把散落的 <code>any</code> 替换为基于真实响应的结构声明。</p>
+            <p><strong>Mock 数据：</strong>为测试样本生成类型，检查不同测试数据是否覆盖相同字段。</p>
+            <h2>特点</h2>
+            <div class="feature-list"><span class="feature-tag">本地解析</span><span class="feature-tag">对象数组合并</span><span class="feature-tag">缺失字段可选</span><span class="feature-tag">联合类型</span><span class="feature-tag">非法属性名转义</span><span class="feature-tag">.ts 下载</span></div>
+            <div class="warning-box"><strong>注意：</strong>样本推断不等于接口契约。不要仅凭一条 JSON 就把所有字段视为必填；本工具不生成运行时校验，也不支持 JSON Schema、Zod 或 JSON5。</div>
+        </section>
+        <section class="info-section full">
+            <h2>推断规则与示例</h2>
+            <h3>对象数组合并</h3>
+            <p>对于同一对象数组，工具合并所有元素的键。字段出现次数少于对象元素总数时，标记为可选。例如：</p>
+            <p class="code-block">[{"id":1},{"id":2,"name":"a"}]
+
+export interface RootItem {
+  id: number;
+  name?: string;
+}
+
+export type Root = RootItem[];</p>
+            <h3>联合类型与 null</h3>
+            <p>同一字段出现字符串和数字时生成 <code>string | number</code>。默认把 null 作为联合成员；关闭 null 保留后，仅含 null 的字段输出 <code>unknown</code>，其他已有类型不会自动补上 null。</p>
+            <h3>空数组和空对象</h3>
+            <p><code>[]</code> 没有足够信息推断元素，因此生成 <code>unknown[]</code>。<code>{}</code> 不代表“永远没有字段”，所以命名对象会使用 <code>Record&lt;string, unknown&gt;</code> 或在对应字段使用该记录类型。</p>
+            <h3>属性名与类型名</h3>
+            <p>合法标识符直接输出；包含连字符、空格或以数字开头的键使用 JSON 双引号，例如 <code>"first-name": string</code>。类型名会转换为 PascalCase，重名时追加数字后缀。根类型名只影响命名，不会改变 JSON 数据。</p>
+            <h3>重复键与错误位置</h3>
+            <p>JSON 文本中的重复对象键由浏览器 <code>JSON.parse</code> 处理，通常保留最后一个值。语法错误会显示解析器提供的位置；错误信息使用浏览器语言，可能与界面语言不同。</p>
+        </section>
+        <section class="info-section full">
+            <h2>常见问题</h2>
+            <h3>为什么有些字段后面有问号？</h3><p><strong>答：</strong>在对象数组中，只有部分元素出现的字段会被标记为可选属性。单个根对象中的字段不会仅因值为 null 而自动变成可选。</p>
+            <h3>为什么生成的类型不能直接保证接口数据正确？</h3><p><strong>答：</strong>样本只包含已经出现的值，无法说明未出现字段、枚举范围、整数约束、日期格式或后续接口变更。请结合接口文档和运行时校验复核。</p>
+            <h3>interface 和 type 应该选哪个？</h3><p><strong>答：</strong>描述对象结构时两者通常都可以。interface 支持声明合并和 extends，type 更适合联合、交叉等复杂类型。本工具的 type 选项生成对象类型别名，根为数组时另生成数组别名。</p>
+            <h3>null 选项关闭后为什么变成 unknown？</h3><p><strong>答：</strong>工具不会为仅含 null 的值猜测其他类型，因此输出 unknown。若同字段还有 string 等样本，只会移除 null，不会自动添加其他类型。</p>
+            <h3>支持 JSON5、注释或 TypeScript 转 JSON 吗？</h3><p><strong>答：</strong>不支持。输入必须是标准 JSON，不能有注释、尾逗号、单引号或表达式，也不能把 interface 反向转换成示例 JSON。</p>
+            <h3>嵌套类型为什么出现 RootProfile、RootItem 这样的名字？</h3><p><strong>答：</strong>工具根据根类型、属性名和数组元素生成 PascalCase 名称，并为重复名称追加数字后缀，避免类型重名。</p>
+            <h3>JSON 会被上传或保存吗？</h3><p><strong>答：</strong>不会。解析和生成均在当前浏览器本地执行，不发送输入内容，也不主动保存输入。</p>
+            <h3>输入大小和嵌套深度有限制吗？</h3><p><strong>答：</strong>上限为 5 MB 和 100 层嵌套。建议按业务模块提取需要建模的数据片段，避免浏览器卡顿。</p>
+        </section>
+    </div>
+    <div id="note-footer-container" data-tool-url="index.html" data-btn-color="#2563eb"></div>
+    <div class="related-tools"><h2>相关工具</h2><div class="tool-links"><a href="/json/">JSON 格式化与校验</a><a href="/dev/yaml/">YAML 格式化</a><a href="/tool/mock/">模拟数据生成器</a><a href="/tool/csv/">CSV 数据转换</a></div></div>
+    <div id="footer-container"></div>
+</div>
+</body>
+</html>

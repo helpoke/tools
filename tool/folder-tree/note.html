@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="文件夹目录树生成器使用说明：选择或拖入文件夹、最大深度、通配符忽略规则、空目录差异、文件大小口径、导出 TXT 与常见问题。">
+    <meta name="keywords" content="目录树教程, 文件夹树, 项目结构导出, 忽略node_modules, 目录深度, 空目录, TXT目录树">
+    <meta name="author" content="余一叶知秋尽">
+    <link rel="icon" href="/common/img/helpoke.webp" type="image/x-icon">
+    <script src="/common/js/theme-init.js?v=202612081048"></script>
+    <title>文件夹目录树生成器使用说明与 FAQ | Helpoke 助点站</title>
+    <meta property="og:title" content="文件夹目录树生成器使用说明与 FAQ | Helpoke 助点站">
+    <meta property="og:description" content="了解目录树深度、忽略规则、空目录、文件大小与浏览器权限的实际行为。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://helpoke.com/tool/folder-tree/note.html">
+    <link rel="canonical" href="https://helpoke.com/tool/folder-tree/note.html">
+    <meta name="robots" content="index, follow">
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+        {"@type":"Question","name":"为什么选择文件夹后看不到空目录？","acceptedAnswer":{"@type":"Answer","text":"标准 input webkitdirectory 选择方式通常只向网页返回文件及其相对路径，不返回空目录节点，因此工具无法还原这些空目录。拖放时如果浏览器通过目录条目接口提供空目录，工具会保留；不同浏览器和系统的行为可能不同。"}},
+        {"@type":"Question","name":"会上传或修改我的文件吗？","acceptedAnswer":{"@type":"Answer","text":"不会上传文件内容，也不会修改、删除、移动或重命名磁盘上的文件。工具只使用浏览器提供的相对路径、文件名和大小等元数据生成文本。复制和下载的是新生成的目录树 TXT。"}},
+        {"@type":"Question","name":"忽略规则如何匹配？","acceptedAnswer":{"@type":"Answer","text":"不带斜杠的规则会匹配任意层级的名称，例如 *.log 可忽略所有层级的 .log 文件。带斜杠的规则匹配相对路径及其后代，例如 build/output 会排除该目录及其中内容。* 匹配同一层路径中的任意字符，? 匹配单个字符。"}},
+        {"@type":"Question","name":"最大深度的 0、1、2 分别是什么意思？","acceptedAnswer":{"@type":"Answer","text":"0 表示不限制深度；1 只显示根目录的直接子文件和子目录；2 还会显示直接子目录中的项目。达到深度上限的目录仍会显示，但不会继续展开其内容。"}},
+        {"@type":"Question","name":"统计中的忽略数量为什么不是被排除的文件总数？","acceptedAnswer":{"@type":"Answer","text":"当一个目录直接命中忽略规则时，工具不再遍历或输出它的全部后代，因此只把这个直接命中的目录计为一个忽略节点。这样可以避免为了计数而枚举本想跳过的大型 node_modules 等目录。"}},
+        {"@type":"Question","name":"文件大小是磁盘占用空间吗？","acceptedAnswer":{"@type":"Answer","text":"不是。显示的是文件内容的逻辑字节数，并自动换算为 B、KB、MB 等单位。它不包含文件系统簇、压缩、稀疏文件或元数据造成的实际磁盘占用差异，也不是目录总大小。"}},
+        {"@type":"Question","name":"为什么隐藏文件、符号链接或无权限目录没有出现？","acceptedAnswer":{"@type":"Answer","text":"网页只能看到浏览器和操作系统在用户授权后返回的目录条目。系统隐藏文件、无权限目录、特殊文件和部分符号链接可能不会被返回；工具不会绕过这些限制。"}},
+        {"@type":"Question","name":"可以批量重命名、删除文件或导出 Markdown 吗？","acceptedAnswer":{"@type":"Answer","text":"当前都不可以。工具只生成并复制或下载纯文本目录树，不提供文件清理、批量重命名、删除、目录大小汇总或直接 Markdown 文件导出。需要 Markdown 代码块时，可复制文本后自行添加三反引号围栏。"}}
+    ]}
+    </script>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}body{background:var(--bg-primary);color:var(--text-primary);line-height:1.8}.note-container{max-width:1100px;margin:0 auto;padding:20px}header{background:linear-gradient(135deg,#0f766e,#2563eb);color:#fff;padding:48px 28px;text-align:center;border-radius:16px;margin-bottom:28px}h1{font-size:2.3rem;margin-bottom:12px}.subtitle{opacity:.92;margin-bottom:20px}.back-link{display:inline-block;padding:8px 18px;margin:4px 8px;background:rgba(255,255,255,.18);color:#fff;text-decoration:none;border-radius:20px}.content-wrapper{display:grid;grid-template-columns:1fr 1fr;gap:26px}.info-section{background:var(--bg-card);padding:30px;border-radius:14px;border:1px solid var(--border-color);box-shadow:var(--box-shadow);margin-bottom:26px}.info-section.full{grid-column:1/-1}h2{color:var(--accent-color);margin-bottom:16px;padding-bottom:10px;border-bottom:2px solid var(--border-color);font-size:1.45rem}h3{margin:22px 0 10px;font-size:1.15rem}p{margin-bottom:14px}ul,ol{padding-left:26px;margin-bottom:14px}li{margin-bottom:9px}code{background:var(--bg-tertiary);padding:2px 6px;border-radius:4px}.code-block{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg-tertiary);border:1px solid var(--border-color);padding:14px;border-radius:8px;font-family:Consolas,monospace}.feature-list{display:flex;flex-wrap:wrap;gap:10px}.feature-tag{background:var(--bg-tertiary);border:1px solid var(--border-color);padding:5px 13px;border-radius:18px;font-size:.92rem}.warning-box{background:var(--bg-tertiary);border-left:4px solid var(--warning-color);padding:15px 20px;border-radius:0 8px 8px 0;margin:18px 0}.related-tools{background:var(--bg-card);padding:26px;border-radius:14px;border:1px solid var(--border-color)}.tool-links{display:flex;flex-wrap:wrap;gap:12px 22px}.tool-links a{color:var(--accent-color)}@media(max-width:768px){.content-wrapper{grid-template-columns:1fr}h1{font-size:1.75rem}.info-section{padding:21px}}
+    </style>
+    <link rel="stylesheet" href="/common/css/style.css?v=202612081048">
+    <link rel="stylesheet" href="/common/css/note.css?v=202612081048">
+    <script src="/common/js/theme.js?v=202612081048" defer></script>
+    <script src="/common/js/note.js?v=202612081048" defer></script>
+    <script src="/common/js/layout.js?v=202612081048" defer></script>
+</head>
+<body>
+<div class="note-container">
+    <header><h1>文件夹目录树生成器：使用说明与 FAQ</h1><p class="subtitle">用相对路径生成项目结构清单，同时了解空目录、忽略规则和浏览器权限的真实边界</p><a href="/" class="back-link">返回首页</a><a href="index.html" class="back-link">打开目录树生成器</a></header>
+    <div class="content-wrapper">
+        <section class="info-section">
+            <h2>什么是目录树生成器？</h2>
+            <p>它把用户选择的文件夹结构转换为带 <code>├──</code>、<code>└──</code> 和 <code>│</code> 前缀的纯文本树。目录优先、同级按名称自然排序，可限制深度、排除依赖目录、显示文件大小，并复制或下载 TXT。</p>
+            <h2>输入与输出</h2>
+            <ul><li><strong>输入：</strong>你主动选择或拖入的一个文件夹，也可以载入演示输出。</li><li><strong>输出：</strong>根目录、子目录和文件的树形文本，以及显示的文件数、目录数和直接忽略节点数。</li><li><strong>导出：</strong>复制到剪贴板，或下载 <code>根目录名-tree.txt</code>。</li></ul>
+            <h2>快速开始</h2>
+            <ol><li>点击“选择文件夹”并授权，或拖入文件夹；也可先点击“载入输出示例”。</li><li>设置深度与忽略规则。默认忽略 <code>node_modules,.git</code>，可按需要修改。</li><li>复制结果或下载 TXT。修改选项后会自动刷新。</li></ol>
+        </section>
+        <section class="info-section">
+            <h2>典型场景</h2>
+            <p><strong>README 与项目文档：</strong>列出 <code>src</code>、<code>public</code> 等目录，让读者快速理解项目组织。</p>
+            <p><strong>问题反馈：</strong>提交脱敏后的目录结构，帮助定位构建路径、资源位置或缺少的文件。</p>
+            <p><strong>项目交接：</strong>生成一份结构清单，再配合自己的说明文档标注各模块用途。</p>
+            <h2>特点</h2>
+            <div class="feature-list"><span class="feature-tag">不上传文件内容</span><span class="feature-tag">深度控制</span><span class="feature-tag">通配符忽略</span><span class="feature-tag">自然排序</span><span class="feature-tag">可选文件大小</span><span class="feature-tag">TXT 导出</span></div>
+            <div class="warning-box"><strong>重要边界：</strong>普通文件夹选择通常不会返回空目录；网页也不能扫描未授权目录或绕过系统权限。本工具不修改磁盘文件，不提供删除、重命名、重复清理或目录容量汇总。</div>
+        </section>
+        <section class="info-section full">
+            <h2>参数与输出规则</h2>
+            <h3>最大深度</h3>
+            <p><code>0</code> 为不限；<code>1</code> 只显示根的直接子项；<code>2</code> 还会展开一层直接子目录。达到上限的目录本身会显示，但不会继续列出其内容。</p>
+            <h3>忽略规则</h3>
+            <p>多个模式可用逗号、中文逗号、分号或换行分隔。<code>*</code> 匹配同一层路径中的任意字符，<code>?</code> 匹配单个字符。示例：</p>
+            <p class="code-block">node_modules,.git        忽略任意层级中名称匹配的节点
+*.log                   忽略任意层级的 .log 文件或同名目录
+build/output            忽略该相对路径及其后代
+src/generated           从 src/generated 开始排除整棵子树</p>
+            <p>不带斜杠的模式会检查路径中的每一级名称；带斜杠的模式会尝试匹配完整相对路径、从较深位置开始的相对路径，以及祖先路径，从而排除命中目录的后代。</p>
+            <h3>排序、连接符与文件大小</h3>
+            <p>同一目录内先列子目录，再列文件；各自使用带数字感知的自然排序。文件大小按 1024 进制换算，只显示文件自身的逻辑大小，不计算目录总大小。</p>
+            <h3>多项目拖放</h3>
+            <p>建议一次拖入一个文件夹。若一次拖入多个顶层项目，根名称取第一个目录，其他项目仍按各自路径进入同一棵树，可能不符合单一项目结构预期。</p>
+        </section>
+        <section class="info-section full">
+            <h2>常见问题</h2>
+            <h3>为什么选择文件夹后看不到空目录？</h3><p><strong>答：</strong>标准选择方式通常只返回文件及相对路径，不返回空目录节点。拖放时若浏览器通过目录条目接口提供空目录，工具会保留；具体行为取决于浏览器。</p>
+            <h3>会上传或修改我的文件吗？</h3><p><strong>答：</strong>不会上传文件内容，也不会修改、删除、移动或重命名磁盘文件。只使用浏览器提供的路径、名称和大小等元数据生成新文本。</p>
+            <h3>忽略规则如何匹配？</h3><p><strong>答：</strong>无斜杠规则匹配任意层级名称；带斜杠规则匹配相对路径及其后代。<code>*</code> 不跨路径层级，<code>?</code> 匹配单层中的一个字符。</p>
+            <h3>最大深度的 0、1、2 分别是什么意思？</h3><p><strong>答：</strong>0 不限；1 只显示直接子项；2 再展开一层。达到上限的目录仍显示，但不继续展开。</p>
+            <h3>忽略数量为什么不是被排除的文件总数？</h3><p><strong>答：</strong>目录直接命中后，工具会跳过整棵子树，不再枚举全部后代，因此只统计该直接命中节点。这样也能减少大型依赖目录带来的开销。</p>
+            <h3>文件大小是磁盘占用空间吗？</h3><p><strong>答：</strong>不是。它是文件内容的逻辑字节数，不等于文件系统实际分配空间，也不是目录总大小。</p>
+            <h3>为什么隐藏文件、符号链接或无权限目录没有出现？</h3><p><strong>答：</strong>网页只能获得浏览器和系统在授权后返回的条目，不能绕过隐藏属性或权限限制。</p>
+            <h3>可以批量重命名、删除文件或导出 Markdown 吗？</h3><p><strong>答：</strong>当前不可以。工具只导出纯文本目录树；需要 Markdown 代码块时，可复制后自行添加三反引号围栏。</p>
+        </section>
+    </div>
+    <div id="note-footer-container" data-tool-url="index.html" data-btn-color="#0f766e"></div>
+    <div class="related-tools"><h2>相关工具</h2><div class="tool-links"><a href="/tool/duplicate-finder/">重复内容查找器</a><a href="/encrypted/file-hash/">文件哈希计算器</a><a href="/tool/file-compressor/">文件 ZIP 压缩器</a><a href="/tool/text-format/">文本格式化工具</a></div></div>
+    <div id="footer-container"></div>
+</div>
+</body>
+</html>

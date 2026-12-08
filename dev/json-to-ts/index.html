@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="description" content="免费在线 JSON 转 TypeScript 类型工具，根据 JSON 样本生成 interface 或 type，自动合并对象数组、标记可选字段、处理 null 与联合类型，支持导出 .ts 文件，全程本地解析。">
+    <meta name="keywords" content="JSON转TypeScript, JSON转TS, interface生成, type生成, TypeScript类型定义, JSON类型推断, 前端工具">
+    <meta name="author" content="余一叶知秋尽">
+    <link rel="icon" href="/common/img/helpoke.webp" type="image/x-icon">
+    <script src="/common/js/theme-init.js?v=202612081048"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=202612081048"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://*.googlesyndication.com https://*.doubleclick.net https://*.googleadservices.com https://*.adtrafficquality.google https://*.cloudflareinsights.com https://*.google.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://*.googlesyndication.com; font-src 'self' https://cdnjs.cloudflare.com data:; img-src 'self' data: https:; media-src 'self' blob:; worker-src 'self' blob:; connect-src 'self' https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.googleadservices.com https://*.adtrafficquality.google https://cloudflareinsights.com https://*.cloudflareinsights.com; frame-src 'self' https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google https://*.googlesyndication.com https://googleads.g.doubleclick.net;">
+    <meta name="robots" content="index, follow">
+    <title data-i18n="dev.jsonToTs.pageTitle">JSON 转 TypeScript 类型定义生成器 | Helpoke</title>
+    <meta property="og:title" content="JSON 转 TypeScript 类型定义生成器 | Helpoke">
+    <meta property="og:description" content="根据 JSON 样本生成 interface 或 type，自动合并对象数组、标记可选字段、处理 null 与联合类型，支持复制和下载 .ts 文件。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://helpoke.com/dev/json-to-ts/">
+    <meta property="og:site_name" content="Helpoke">
+    <meta property="og:locale" content="zh_CN">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta property="og:image" content="https://helpoke.com/common/img/helpoke.webp">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="JSON 转 TypeScript 类型定义生成器 | Helpoke">
+    <meta name="twitter:description" content="根据 JSON 样本生成 interface 或 type，自动合并对象数组、标记可选字段、处理 null 与联合类型，支持复制和下载 .ts 文件。">
+    <meta name="twitter:image" content="https://helpoke.com/common/img/helpoke.webp">
+    <link rel="canonical" href="https://helpoke.com/dev/json-to-ts/">
+    <link rel="alternate" hreflang="zh" href="https://helpoke.com/dev/json-to-ts/">
+    <link rel="alternate" hreflang="x-default" href="https://helpoke.com/dev/json-to-ts/">
+    <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=202612081048">
+    <script src="/common/js/i18n/i18n.js?v=202612081048" defer></script>
+    <script async custom-element="amp-ad" src="/common/lib/amp-ad-0.1.js?v=202612081048"></script>
+    <script src="/common/js/ads.js?v=202612081048" async></script>
+    <style>
+        @import '/common/css/style.css?v=202612081048';
+        @import '/common/css/utils.css?v=202612081048';
+        @import '/common/css/i18n.css?v=202612081048';
+        .container { max-width: 100%; padding: 30px 20px 50px; }
+        .tool-card { background: var(--bg-card); border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,.05); padding: 32px; max-width: 1240px; margin: 0 auto; }
+        .info-table { width: 100%; border-collapse: collapse; margin: 14px 0; }
+        .info-table th, .info-table td { border: 1px solid var(--border-color); padding: 10px 12px; text-align: left; vertical-align: top; }
+        .info-table th { background: var(--bg-tertiary); }
+        @media (max-width: 768px) { .tool-card { padding: 20px 16px; } .container { padding: 20px 12px 36px; } .info-table { display: block; overflow-x: auto; } }
+    </style>
+    <link rel="stylesheet" href="style.css?v=202612081048">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "JSON 转 TypeScript",
+        "description": "免费在线 JSON 转 TypeScript 类型工具，根据 JSON 样本生成 interface 或 type，自动合并对象数组、标记可选字段、处理 null 与联合类型，支持导出 .ts 文件，全程本地解析。",
+        "url": "https://helpoke.com/dev/json-to-ts/",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript",
+        "offers": { "@type": "Offer", "price": 0, "priceCurrency": "CNY" },
+        "featureList": ["JSON 语法校验", "interface 与 type 输出", "对象数组合并与可选字段", "null 和联合类型", "复制及下载 TypeScript 文件"]
+    }
+    </script>
+</head>
+<body>
+    <div id="nav-container"></div>
+    <main class="main">
+        <section class="page-hero">
+            <h1 data-i18n="dev.jsonToTs.title">JSON 转 TypeScript 类型定义</h1>
+            <a href="note.html" class="doc-link" data-i18n="common.buttons.viewDoc"><i class="fas fa-book"></i> 查看详细使用文档与 FAQ</a>
+            <a href="javascript:void(0)" id="back-home-link" data-i18n-title="common.buttons.backHomeTitle" data-i18n="common.buttons.backHome"><i class="fas fa-home"></i> 返回首页</a>
+            <p data-i18n="dev.jsonToTs.intro">粘贴接口返回的 JSON 样本，生成可复制的 interface 或 type。自动合并对象数组字段、识别缺失属性与联合类型，所有解析均在浏览器本地完成。</p>
+            <p class="description" data-i18n="common.privacyNote">*（所有处理完全在您本地浏览器中完成，本站绝不收集、不存储、不传播、不上传您的任何数据文件）</p>
+        </section>
+
+        <div class="container">
+            <div class="tool-card jts-card">
+                <div class="jts-options">
+                    <div class="jts-field"><label for="rootName" data-i18n="dev.jsonToTs.rootName">根类型名称</label><input id="rootName" type="text" value="Root" maxlength="80" spellcheck="false"></div>
+                    <div class="jts-field"><label for="outputMode" data-i18n="dev.jsonToTs.outputMode">输出形式</label><select id="outputMode"><option value="interface" data-i18n="dev.jsonToTs.modeInterface">interface（接口声明）</option><option value="type" data-i18n="dev.jsonToTs.modeType">type（对象类型别名）</option></select></div>
+                </div>
+                <div class="jts-checks">
+                    <label class="jts-check"><input id="exportDeclarations" type="checkbox" checked> <span data-i18n="dev.jsonToTs.exportLabel">添加 export</span></label>
+                    <label class="jts-check"><input id="includeNull" type="checkbox" checked> <span data-i18n="dev.jsonToTs.nullLabel">null 字段保留 null 联合类型；关闭后推断为 unknown</span></label>
+                    <label class="jts-check"><input id="readonlyFields" type="checkbox"> <span data-i18n="dev.jsonToTs.readonlyLabel">字段添加 readonly</span></label>
+                </div>
+                <div class="jts-workspace">
+                    <div class="jts-pane">
+                        <div class="jts-pane-head"><strong data-i18n="dev.jsonToTs.inputTitle">JSON 输入</strong><span data-i18n="dev.jsonToTs.inputHint">仅支持标准 JSON</span></div>
+                        <textarea id="jsonInput" spellcheck="false" autocomplete="off" autocapitalize="off" data-i18n-placeholder="dev.jsonToTs.inputPlaceholder" placeholder='粘贴 JSON，例如 {"id":1,"name":"example"}'></textarea>
+                    </div>
+                    <div class="jts-pane">
+                        <div class="jts-pane-head"><strong data-i18n="dev.jsonToTs.outputTitle">TypeScript 输出</strong><span data-i18n="dev.jsonToTs.outputHint">生成结果为只读代码文本</span></div>
+                        <pre class="jts-output"><code id="outputCode"></code></pre>
+                    </div>
+                </div>
+                <div class="jts-error" id="errorBox" role="alert" hidden></div>
+                <div class="jts-actions">
+                    <button class="btn" id="generateBtn" type="button" data-i18n="dev.jsonToTs.generateBtn">生成类型</button>
+                    <button class="btn btn-outline" id="exampleBtn" type="button" data-i18n="dev.jsonToTs.exampleBtn">载入示例</button>
+                    <button class="btn btn-outline" id="clearBtn" type="button" data-i18n="dev.jsonToTs.clearBtn">清空</button>
+                    <button class="btn btn-outline" id="copyBtn" type="button" disabled data-i18n="dev.jsonToTs.copyBtn">复制代码</button>
+                    <button class="btn btn-outline" id="downloadBtn" type="button" disabled data-i18n="dev.jsonToTs.downloadBtn">下载 .ts</button>
+                    <span class="jts-stats" id="resultStats"></span>
+                    <span class="jts-shortcut" data-i18n="dev.jsonToTs.shortcut">Ctrl / Cmd + Enter 生成</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <article class="info-details">
+                <header><h3 data-i18n="dev.jsonToTs.guide.introTitle">这个生成器如何推断类型</h3></header>
+                <div class="info-content">
+                    <p data-i18n="dev.jsonToTs.guide.introText">它读取一份已经合法的 JSON 样本，把字符串、数字、布尔值、null、数组和对象映射为 TypeScript 类型。嵌套对象与对象数组中的对象会生成独立命名类型，属性名不合法时自动使用引号。</p>
+                    <ul>
+                        <li data-i18n="dev.jsonToTs.guide.rule1"><strong>对象数组：</strong>合并所有元素的字段；只在部分元素中出现的字段添加 <code>?</code>，同名字段的不同类型组成联合类型。</li>
+                        <li data-i18n="dev.jsonToTs.guide.rule2"><strong>空数组与空对象：</strong>没有样本元素的数组输出 <code>unknown[]</code>；完全没有字段的对象输出 <code>Record&lt;string, unknown&gt;</code>，不会猜测不存在的结构。</li>
+                        <li data-i18n="dev.jsonToTs.guide.rule3"><strong>null：</strong>默认保留 <code>null</code>；关闭对应选项后，仅含 null 的字段使用 <code>unknown</code>，其他类型不会自动获得 null。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header><h3 data-i18n="dev.jsonToTs.guide.stepsTitle">使用步骤与选项</h3></header>
+                <div class="info-content">
+                    <ol>
+                        <li data-i18n="dev.jsonToTs.guide.step1">粘贴标准 JSON，或点击“载入示例”查看对象数组、嵌套对象和 null 的输出。</li>
+                        <li data-i18n="dev.jsonToTs.guide.step2">设置根类型名、interface/type、export、readonly 和 null 处理方式；选项变化后会自动重新生成。</li>
+                        <li data-i18n="dev.jsonToTs.guide.step3">复制代码或下载以根类型命名的 <code>.ts</code> 文件。修改 JSON 后需再次点击“生成类型”。</li>
+                    </ol>
+                    <table class="info-table">
+                        <thead><tr><th data-i18n="dev.jsonToTs.guide.tableItem">输入</th><th data-i18n="dev.jsonToTs.guide.tableOutput">生成规则</th></tr></thead>
+                        <tbody>
+                            <tr><td><code>[{"id":1},{"id":2,"name":"a"}]</code></td><td data-i18n="dev.jsonToTs.guide.row1">生成对象数组类型，其中 <code>name?: string</code>。</td></tr>
+                            <tr><td><code>{"value":null}</code></td><td data-i18n="dev.jsonToTs.guide.row2">默认 <code>value: null</code>；关闭 null 保留后为 <code>value: unknown</code>。</td></tr>
+                            <tr><td><code>{"first-name":"a"}</code></td><td data-i18n="dev.jsonToTs.guide.row3">输出 <code>"first-name": string</code>，而不是非法的裸属性名。</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+            <article class="info-details">
+                <header><h3 data-i18n="dev.jsonToTs.guide.limitTitle">重要限制与常见误区</h3></header>
+                <div class="info-content">
+                    <ul>
+                        <li data-i18n="dev.jsonToTs.guide.limit1">JSON 样本只能证明“出现过的值”，不能证明字段始终必填，也不能证明数字一定是整数、字符串一定是日期或枚举。请结合接口文档复核。</li>
+                        <li data-i18n="dev.jsonToTs.guide.limit2">只接受标准 JSON，不支持 JSON5、注释、尾逗号、单引号、JavaScript 表达式或 TypeScript 反向转 JSON。重复对象键由 <code>JSON.parse</code> 按后者覆盖处理。</li>
+                        <li data-i18n="dev.jsonToTs.guide.limit3">这是类型声明生成器，不生成运行时校验器，也不保证接口后续变更后类型仍然正确。输入上限为 5 MB，嵌套深度上限为 100 层。</li>
+                        <li data-i18n="dev.jsonToTs.guide.limit4">当前不提供 JSON Schema、Zod、Mock 数据、文件上传或格式化视图；需要这些能力时请使用站内对应的 JSON 工具。</li>
+                    </ul>
+                </div>
+            </article>
+            <article class="info-details">
+                <header><h3 data-i18n="dev.jsonToTs.guide.relatedTitle">相关工具与说明</h3></header>
+                <div class="info-content">
+                    <ul class="related-tools">
+                        <li><a href="/json/" data-i18n="dev.jsonToTs.guide.rel1">JSON 格式化、校验与对比</a></li>
+                        <li><a href="/dev/yaml/" data-i18n="dev.jsonToTs.guide.rel2">YAML 格式化与校验</a></li>
+                        <li><a href="/tool/mock/" data-i18n="dev.jsonToTs.guide.rel3">模拟数据生成器</a></li>
+                        <li><a href="/dev/json-to-ts/note.html" data-i18n="dev.jsonToTs.guide.rel4">完整使用文档与 FAQ</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="dev.jsonToTs.guide.byline">内容由 Helpoke 编辑团队撰写与维护，最后更新：2026-12-08。</p>
+                </div>
+            </article>
+        </div>
+
+        <div id="footer-container">
+            <footer class="footer"><p data-i18n="footer.copyright">&copy; 2026 Helpoke 助点站. 保留所有权利.</p><p><a href="/privacy/" data-i18n="footer.privacy">隐私政策</a> | <a href="/terms/" data-i18n="footer.terms">服务条款</a> | <a href="/about/" data-i18n="footer.about">关于我们</a> | <a href="/contact/" data-i18n="footer.contact">联系我们</a></p></footer>
+        </div>
+    </main>
+    <script src="/common/js/utils.js?v=202612081048" defer></script>
+    <script src="/common/js/theme.js?v=202612081048" defer></script>
+    <script src="/common/js/tools-data.js?v=202612081048" defer></script>
+    <script src="/common/js/nav.js?v=202612081048" defer></script>
+    <script src="script.js?v=202612081048" defer></script>
+</body>
+</html>
