@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="大模型显存估算工具使用说明与常见问题：模型权重与 KV Cache 的计算公式，GQA / MQA 结构下 KV 头数如何填写，权重与 KV 精度字节数对照，上下文长度与批大小对显存的影响，以及内置模型预设说明。">
+    <meta name="keywords" content="大模型显存计算公式, KV Cache计算公式, GQA显存估算, 推理显存估算教程, LLM部署显存, 权重精度字节, Qwen2.5显存, Llama3.1显存">
+    <meta name="author" content="余一叶知秋尽">
+    <link rel="icon" href="/common/img/helpoke.webp" type="image/x-icon">
+    <script src="/common/js/theme-init.js?v=202612162102"></script>
+    <title>大模型显存估算使用说明与 FAQ | Helpoke 助点站</title>
+    <meta property="og:title" content="大模型显存估算使用说明与 FAQ | Helpoke 助点站">
+    <meta property="og:description" content="模型权重与 KV Cache 计算公式、精度字节数、GQA 参数填写与常见问题说明。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://helpoke.com/tool/vram-calculator/note.html">
+    <meta property="og:site_name" content="Helpoke">
+    <meta property="og:locale" content="zh_CN">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://helpoke.com/tool/vram-calculator/note.html">
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": "显存估算的公式是什么？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "模型权重（GiB）= 参数量（B）× 10⁹ × 权重精度字节数 ÷ 1024³；head_dim = 隐藏维度 ÷ 注意力头数；每 Token KV Cache（字节）= 2 × 层数 × KV 头数 × head_dim × KV 精度字节数；KV Cache 总量（GiB）= 每 Token KV Cache × 上下文长度 × 批大小 ÷ 1024³；额外开销 =（权重 + KV Cache）× 额外开销百分比；预计总显存 = 模型权重 + KV Cache 总量 + 额外开销。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "KV 头数应该填什么？和注意力头数有什么区别？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "注意力头数（num_attention_heads）是 Q 的头数，KV 头数（num_key_value_heads）是 K 与 V 的头数。传统 MHA 结构中两者相等；GQA（分组查询注意力）中 KV 头数是注意力头数的约数，例如 Llama 3.1 8B 为 32 个注意力头、8 个 KV 头；MQA 则只有 1 个 KV 头。KV Cache 只与 KV 头数有关，填错会明显高估或低估显存。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "INT4 权重为什么按 0.5 字节/参数计算？实际占用会一样吗？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "4 位量化理论上每个参数占 0.5 字节，本工具按这个理想值估算权重显存。实际推理框架还会保存量化缩放因子（scale / zero-point）等元数据，因此真实占用通常略高于按 0.5 字节算出的结果，建议在估算基础上预留余量。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "为什么隐藏维度不能被注意力头数整除时会报错？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "因为每个注意力头的维度 head_dim = hidden_size ÷ num_attention_heads，KV Cache 按 2 × 层数 × KV 头数 × head_dim 计算。如果 hidden_size 不能被注意力头数整除，head_dim 就不是整数，说明输入的模型结构与常见 Transformer 不符，工具会提示检查这两个参数。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "估算结果和实际推理时 GPU 显存占用为什么会有差距？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "本工具是理论估算：额外开销只按（权重 + KV Cache）的百分比粗估，用于覆盖框架缓冲、激活值与显存碎片；没有计入显卡驱动、CUDA 上下文、显存对齐、分页注意力实现差异与中间激活随批大小的非线性增长。KV Cache 按每条序列占满上下文长度估算，也是偏保守的上限口径。生产部署建议在结果基础上再预留 1–2 GiB，并以目标框架实测为准。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "内置的预设模型参数从哪里来？可以修改吗？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "预设参数取自各模型公开的 config.json 常见配置：Llama 3.1 8B（32 层 / hidden 4096 / 32 头 / KV 8 头 / 约 8.03B）、Llama 3.1 70B（80 层 / hidden 8192 / 64 头 / KV 8 头 / 约 70.6B）、Llama 3.1 405B（126 层 / hidden 16384 / 128 头 / KV 8 头 / 约 405B）、Qwen2.5 7B（28 层 / hidden 3584 / 28 头 / KV 4 头 / 约 7.62B）、Qwen2.5 14B（48 层 / hidden 5120 / 40 头 / KV 8 头 / 约 14.8B）、Qwen2.5 32B（64 层 / hidden 5120 / 40 头 / KV 8 头 / 约 32.5B）、Qwen2.5 72B（80 层 / hidden 8192 / 64 头 / KV 8 头 / 约 72.7B）、Mistral 7B v0.1（32 层 / hidden 4096 / 32 头 / KV 8 头 / 约 7.24B）、Mixtral 8x7B（32 层 / hidden 4096 / 32 头 / KV 8 头 / 总参数约 46.7B）、Phi-3 Mini 3.8B（32 层 / hidden 3072 / 32 头 / KV 32 头）、DeepSeek-V2 236B（60 层 / hidden 5120 / 128 头 / MLA）与 DeepSeek-V3 / R1 671B（61 层 / hidden 7168 / 128 头 / MLA）。选择预设后仍可手动修改任意字段，手动改动结构字段时预设会自动切换为“自定义”。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "DeepSeek-V2 / V3（R1）的 MLA 结构是怎么估算 KV Cache 的？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "DeepSeek-V2 与 DeepSeek-V3（含 R1）使用 MLA（多头潜在注意力），KV Cache 不按 KV 头数 × head_dim 存储，而是每层每 Token 缓存 kv_lora_rank（512）与 qk_rope_head_dim（64）共 576 个元素。因此工具在选中 DeepSeek 预设时按 层数 ×（512 + 64）× KV 精度字节数 × 上下文长度 × 批大小 估算 KV Cache，并在结果摘要中显示 MLA 标记；如果手动修改任一结构字段，预设会切换为“自定义”并按标准 GQA 公式计算。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "这些参数会被上传或保存吗？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "不会。所有计算都在当前浏览器内完成，页面不发起任何网络请求，也不会把输入保存到本地存储；刷新或关闭页面后配置会恢复默认值。"
+                }
+            }
+        ]
+    }
+    </script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.8;
+            min-height: 100vh;
+        }
+
+        .note-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(90deg, #7c3aed 0%, #312e81 100%);
+            color: white;
+            padding: 50px 30px;
+            text-align: center;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .back-link {
+            display: inline-block;
+            padding: 8px 20px;
+            margin: 0 10px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            text-decoration: none;
+            border-radius: 20px;
+            transition: background 0.3s;
+        }
+
+        .back-link:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .info-section {
+            background: var(--bg-card);
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: var(--box-shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .info-section h2 {
+            color: #7c3aed;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid #7c3aed;
+            font-size: 1.5rem;
+        }
+
+        .info-section h2:not(:first-child) {
+            margin-top: 30px;
+        }
+
+        .info-section h3 {
+            color: var(--primary-color);
+            margin: 25px 0 15px;
+            font-size: 1.2rem;
+        }
+
+        .info-section p {
+            font-size: 1.05rem;
+            margin-bottom: 15px;
+            text-indent: 2em;
+        }
+
+        .info-section ul {
+            padding-left: 30px;
+            margin-bottom: 15px;
+        }
+
+        .info-section li {
+            margin-bottom: 10px;
+            font-size: 1.02rem;
+        }
+
+        code {
+            background: var(--bg-tertiary);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9em;
+        }
+
+        .code-block {
+            text-indent: 0 !important;
+            padding: 14px !important;
+            background: var(--bg-tertiary);
+            border-radius: 6px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.85rem;
+            white-space: pre-wrap;
+            word-break: break-all;
+            border: 1px solid var(--border-color);
+        }
+
+        .feature-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .feature-tag {
+            background: var(--bg-tertiary);
+            color: #7c3aed;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.95rem;
+        }
+
+        .warning-box {
+            background: var(--bg-tertiary);
+            border-left: 4px solid var(--warning-color);
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+            border-top: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .warning-box p {
+            margin-bottom: 0 !important;
+            text-indent: 0 !important;
+        }
+
+        @media (max-width: 768px) {
+            .content-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .info-section,
+            .related-tools {
+                padding: 20px;
+            }
+        }
+    </style>
+
+    <link rel="stylesheet" href="style.css?v=202612162102">
+    <link rel="stylesheet" href="/common/css/style.css?v=202612162102">
+    <link rel="stylesheet" href="/common/css/note.css?v=202612162102">
+    <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=202612162102">
+    <script src="/common/js/ads.js?v=202612162102" async></script>
+    <script src="/common/js/theme.js?v=202612162102" defer></script>
+    <script src="/common/js/note.js?v=202612162102" defer></script>
+    <script src="/common/js/layout.js?v=202612162102" defer></script>
+</head>
+
+<body>
+    <div class="note-container">
+        <header>
+            <h1>大模型显存估算 - 使用说明与 FAQ</h1>
+            <p class="subtitle">在浏览器本地按模型结构与推理参数估算权重、KV Cache 与总显存需求，支持 GQA 与 KV 量化</p>
+            <a href="/" class="back-link"><i class="fas fa-home"></i> 返回首页</a>
+            <a href="index.html" class="back-link"><i class="fas fa-microchip"></i> 使用工具</a>
+        </header>
+
+        <div class="content-wrapper">
+            <div class="info-section">
+                <h2>什么是大模型显存估算工具？</h2>
+                <p>部署或推理大语言模型时，显存主要由三部分组成：存放模型参数所需的<strong>权重显存</strong>、推理过程中缓存注意力 Key / Value 状态所需的 <strong>KV Cache</strong>，以及框架缓冲、中间激活值等带来的<strong>额外开销</strong>。只看参数量会严重误判：例如一个 8B 模型在 FP16 下权重约 15 GiB，而开启 32K 上下文并提高批大小后，KV Cache 可能再增加数 GiB，直接决定能否装进一张 24GB 显卡。</p>
+                <p>本工具把常见的静态估算公式做成了可交互页面：左侧填写模型结构与推理配置，右侧实时显示预计总显存、模型权重、KV Cache 总量、额外开销与每 Token KV Cache 大小。内置 Llama 3.1（8B / 70B / 405B）、Qwen2.5（7B / 14B / 32B / 72B）、Mistral 7B、Mixtral 8x7B、Phi-3 Mini 3.8B 与 DeepSeek（V2 236B、V3 / R1 671B）预设，选择后自动填入公开的模型结构参数，也可以手动切换权重精度与 KV 精度做方案对比。</p>
+                <p>所有计算都在浏览器本地完成，不依赖服务器也不发起任何网络请求，适合在选卡、估算部署成本时快速试算不同组合。</p>
+
+                <h2>支持的输入与输出</h2>
+                <p><strong>输入参数：</strong></p>
+                <ul>
+                    <li><strong>参数量（B）：</strong>以十亿为单位，例如 8.03、70.6。</li>
+                    <li><strong>权重精度：</strong>FP32 按 4 字节/参数、FP16/BF16 按 2 字节/参数、INT8/FP8 按 1 字节/参数、INT4 按 0.5 字节/参数估算。</li>
+                    <li><strong>结构参数：</strong>层数（num_hidden_layers）、隐藏维度（hidden_size）、注意力头数（num_attention_heads）、KV 头数（num_key_value_heads）。</li>
+                    <li><strong>KV 精度：</strong>FP16/BF16 按 2 字节、FP8/INT8 按 1 字节计算每个 KV 元素。</li>
+                    <li><strong>推理参数：</strong>上下文长度（序列长度）、批大小、额外开销百分比（默认 10%，可为 0）。</li>
+                </ul>
+                <p><strong>输出结果：</strong></p>
+                <ul>
+                    <li><strong>预计总显存：</strong>模型权重 + KV Cache 总量 + 额外开销，单位 GiB（1 GiB = 1024³ 字节）。</li>
+                    <li><strong>分项：</strong>模型权重（GiB）、KV Cache 总量（GiB）、额外开销（GiB）、每 Token KV Cache（KB，1 KB = 1024 字节）。</li>
+                    <li><strong>配置摘要：</strong>总显存卡片下方显示层数、隐藏维度、头数、head_dim、序列长度与批大小，方便对照。</li>
+                    <li><strong>复制结果：</strong>一键复制包含配置与分项数值的纯文本摘要。</li>
+                </ul>
+
+                <h2>如何快速开始？</h2>
+                <h3>第一步：选择预设模型</h3>
+                <p>在“预设模型”中选择最接近的模型，例如“Llama 3.1 8B”，工具会自动填入参数量 8.03B、32 层、隐藏维度 4096、注意力头数 32 与 KV 头数 8。页面默认就是该配置，打开即可直接看到结果。</p>
+                <h3>第二步：选择精度并填写推理参数</h3>
+                <p>按部署方案选择“权重精度”和“KV 精度”，再填写上下文长度、批大小与额外开销百分比。修改任意参数右侧会立即重算，无需点击按钮；手动修改结构字段时“预设模型”会自动切换为“自定义”。</p>
+                <h3>第三步：查看分项结果并复制</h3>
+                <p>右侧总显存卡片显示预计总显存与配置摘要，下方四张卡片分别列出模型权重、KV Cache 总量、额外开销与每 Token KV Cache。需要记录方案时点击“复制结果”；想回到初始状态点击“恢复默认”。</p>
+                <h3>第四步：检查输入合法性</h3>
+                <p>如果参数量、层数、序列长度不是正数，或 KV 头数大于注意力头数，或隐藏维度不能被注意力头数整除，右侧顶部会出现红色错误提示，结果卡片显示“—”。按提示修正后即恢复正常显示。</p>
+            </div>
+
+            <div class="info-section">
+                <h2>典型应用场景</h2>
+                <p><strong>消费级显卡选型：</strong>预算一张 24GB 显卡，想跑 Llama 3.1 8B 并支持 8K 上下文、批大小 4。选择预设后把序列长度改为 8192、批大小改为 4，总显存若接近或超过 24 GiB，就需要降低批大小或考虑 KV Cache 使用 FP8。</p>
+                <p><strong>量化收益评估：</strong>同一模型分别选 FP16、INT8 与 INT4 权重精度，权重显存从约 15 GiB 降到约 7.5 GiB 再到约 3.7 GiB，可以直观判断量化后能否塞进目标显卡，以及量化的主要收益在权重而非 KV Cache。</p>
+                <p><strong>长上下文成本分析：</strong>固定模型与批大小，把上下文长度从 4K 逐步提高到 32K、128K，观察 KV Cache 总量线性增长与每 Token KV 大小，评估是否需要开启 GQA 优化模型或 FP8 KV Cache。</p>
+                <p><strong>服务器容量规划：</strong>按目标并发数设置批大小估算单实例显存，再用多卡或模型并行做初步容量拆分；结果可复制到方案文档中，与其他同事核对假设参数。</p>
+
+                <h2>特点与优势</h2>
+                <div class="feature-list">
+                    <span class="feature-tag">纯本地计算，不上传任何参数</span>
+                    <span class="feature-tag">权重显存估算</span>
+                    <span class="feature-tag">支持 MHA / GQA / MQA 的 KV Cache 估算</span>
+                    <span class="feature-tag">权重与 KV 精度可选</span>
+                    <span class="feature-tag">上下文长度与批大小线性缩放</span>
+                    <span class="feature-tag">显示每 Token KV Cache 大小</span>
+                    <span class="feature-tag">内置常见模型预设</span>
+                    <span class="feature-tag">实时计算与一键复制</span>
+                    <span class="feature-tag">无需注册，即用即走</span>
+                </div>
+
+                <h2>常见问题（FAQ）</h2>
+                <h3>问：显存估算的公式是什么？</h3>
+                <p><strong>答：</strong>模型权重（GiB）= 参数量（B）× 10⁹ × 权重精度字节数 ÷ 1024³；<code>head_dim = 隐藏维度 ÷ 注意力头数</code>；每 Token KV Cache（字节）= 2 × 层数 × KV 头数 × head_dim × KV 精度字节数；KV Cache 总量（GiB）= 每 Token KV Cache × 上下文长度 × 批大小 ÷ 1024³；额外开销 =（权重 + KV Cache）× 额外开销百分比；预计总显存 = 模型权重 + KV Cache 总量 + 额外开销。</p>
+                <h3>问：KV 头数应该填什么？和注意力头数有什么区别？</h3>
+                <p><strong>答：</strong>注意力头数（num_attention_heads）是 Q 的头数，KV 头数（num_key_value_heads）是 K 与 V 的头数。传统 MHA 结构中两者相等；GQA（分组查询注意力）中 KV 头数是注意力头数的约数，例如 Llama 3.1 8B 为 32 个注意力头、8 个 KV 头；MQA 则只有 1 个 KV 头。KV Cache 只与 KV 头数有关，填错会明显高估或低估显存。</p>
+                <h3>问：INT4 权重为什么按 0.5 字节/参数计算？实际占用会一样吗？</h3>
+                <p><strong>答：</strong>4 位量化理论上每个参数占 0.5 字节，本工具按这个理想值估算权重显存。实际推理框架还会保存量化缩放因子（scale / zero-point）等元数据，因此真实占用通常略高于按 0.5 字节算出的结果，建议在估算基础上预留余量。</p>
+                <h3>问：为什么隐藏维度不能被注意力头数整除时会报错？</h3>
+                <p><strong>答：</strong>因为每个注意力头的维度 <code>head_dim = hidden_size ÷ num_attention_heads</code>，KV Cache 按 2 × 层数 × KV 头数 × head_dim 计算。如果 hidden_size 不能被注意力头数整除，head_dim 就不是整数，说明输入的模型结构与常见 Transformer 不符，工具会提示检查这两个参数。</p>
+                <h3>问：估算结果和实际推理时 GPU 显存占用为什么会有差距？</h3>
+                <p><strong>答：</strong>本工具是理论估算：额外开销只按（权重 + KV Cache）的百分比粗估，用于覆盖框架缓冲、激活值与显存碎片；没有计入显卡驱动、CUDA 上下文、显存对齐、分页注意力实现差异与中间激活随批大小的非线性增长。KV Cache 按每条序列占满上下文长度估算，也是偏保守的上限口径。生产部署建议在结果基础上再预留 1–2 GiB，并以目标框架实测为准。</p>
+                <h3>问：内置的预设模型参数从哪里来？可以修改吗？</h3>
+                <p><strong>答：</strong>预设参数取自各模型公开的 config.json 常见配置：Llama 3.1 8B（32 层 / hidden 4096 / 32 头 / KV 8 头 / 约 8.03B）、Llama 3.1 70B（80 层 / hidden 8192 / 64 头 / KV 8 头 / 约 70.6B）、Llama 3.1 405B（126 层 / hidden 16384 / 128 头 / KV 8 头 / 约 405B）、Qwen2.5 7B（28 层 / hidden 3584 / 28 头 / KV 4 头 / 约 7.62B）、Qwen2.5 14B（48 层 / hidden 5120 / 40 头 / KV 8 头 / 约 14.8B）、Qwen2.5 32B（64 层 / hidden 5120 / 40 头 / KV 8 头 / 约 32.5B）、Qwen2.5 72B（80 层 / hidden 8192 / 64 头 / KV 8 头 / 约 72.7B）、Mistral 7B v0.1（32 层 / hidden 4096 / 32 头 / KV 8 头 / 约 7.24B）、Mixtral 8x7B（32 层 / hidden 4096 / 32 头 / KV 8 头 / 总参数约 46.7B）、Phi-3 Mini 3.8B（32 层 / hidden 3072 / 32 头 / KV 32 头）、DeepSeek-V2 236B（60 层 / hidden 5120 / 128 头 / MLA）与 DeepSeek-V3 / R1 671B（61 层 / hidden 7168 / 128 头 / MLA）。选择预设后仍可手动修改任意字段，手动改动结构字段时预设会自动切换为“自定义”。</p>
+                <h3>问：DeepSeek-V2 / V3（R1）的 MLA 结构是怎么估算 KV Cache 的？</h3>
+                <p><strong>答：</strong>DeepSeek-V2 与 DeepSeek-V3（含 R1）使用 MLA（多头潜在注意力），KV Cache 不按 KV 头数 × head_dim 存储，而是每层每 Token 缓存 kv_lora_rank（512）与 qk_rope_head_dim（64）共 576 个元素。因此工具在选中 DeepSeek 预设时按 <code>层数 ×（512 + 64）× KV 精度字节数 × 上下文长度 × 批大小</code> 估算 KV Cache，并在结果摘要中显示 MLA 标记；如果手动修改任一结构字段，预设会切换为“自定义”并按标准 GQA 公式计算。</p>
+                <h3>问：这些参数会被上传或保存吗？</h3>
+                <p><strong>答：</strong>不会。所有计算都在当前浏览器内完成，页面不发起任何网络请求，也不会把输入保存到本地存储；刷新或关闭页面后配置会恢复默认值。</p>
+
+                <h2>使用最佳实践与注意事项</h2>
+                <div class="warning-box">
+                    <p><strong>提示：</strong>本工具是无状态的静态理论估算，不含驱动、CUDA 上下文、显存对齐与框架实现差异。正式部署前请在目标显卡与推理框架上实测显存峰值，并在估算结果上预留 1–2 GiB 余量。</p>
+                </div>
+                <ul>
+                    <li>务必以模型仓库 <code>config.json</code> 里的实际结构参数为准填写，预设值只是常见公开配置。</li>
+                    <li>GQA 模型不要把 KV 头数填成注意力头数，否则 KV Cache 会被高估数倍。</li>
+                    <li>长上下文场景下 KV Cache 可能超过权重本身，可优先评估 FP8 KV Cache 或减少批大小。</li>
+                    <li>INT4 量化按理想 0.5 字节估算，实际框架带缩放因子时占用略高。</li>
+                    <li>所有计算均在本地完成，不保存任何输入，刷新页面即恢复默认配置。</li>
+                </ul>
+
+                <h2>相关工具推荐</h2>
+                <ul>
+                    <li><a href="/tool/token-counter/">AI Token 计算器</a> —— 核对提示词与上下文的 Token 数，辅助确定序列长度。</li>
+                    <li><a href="/tool/file-size/">文件大小换算</a> —— 在 KiB/MiB/GiB/GB 等存储单位之间换算。</li>
+                    <li><a href="/tool/embedding-similarity/">Embedding 相似度计算</a> —— 计算向量相似度，辅助检索与 RAG 评估。</li>
+                    <li><a href="/tool/prompt-template/">Prompt 模板工具</a> —— 本地管理提示词模板与批量生成。</li>
+                </ul>
+                <p style="text-indent:0; margin-top:20px; color: var(--text-secondary); font-size: 0.95rem;">
+                    <a href="index.html" style="color:#7c3aed; text-decoration:none;">← 返回大模型显存估算工具主页</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

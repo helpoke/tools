@@ -1,0 +1,231 @@
+/* ================= AI 对话清洗转 Markdown 样式 ================= */
+html {
+    scrollbar-gutter: stable;
+}
+
+.cm-options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 22px;
+    background: var(--card-bg, #fff);
+    border: 1px solid var(--border-color, #e5e7eb);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 6px;
+}
+
+.option-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.option-group>label {
+    font-weight: 600;
+    color: var(--text-color, #1f2937);
+    white-space: nowrap;
+}
+
+.option-group select {
+    padding: 6px 10px;
+    border: 1px solid var(--border-color, #d1d5db);
+    border-radius: 6px;
+    background: var(--bg-color, #fff);
+    color: var(--text-color, #1f2937);
+    font-size: 14px;
+}
+
+.option-group select:focus {
+    outline: none;
+    border-color: var(--primary-color, #3b82f6);
+}
+
+.cm-checks {
+    gap: 10px 16px;
+}
+
+.check-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--text-color, #374151);
+    cursor: pointer;
+    font-weight: 400 !important;
+}
+
+.check-label input {
+    accent-color: var(--primary-color, #3b82f6);
+}
+
+.cm-hint {
+    margin-bottom: 14px;
+    padding: 0 4px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--text-color, #6b7280);
+}
+
+/* 两栏编辑区 */
+.editor-container {
+    display: flex;
+    gap: 18px;
+    align-items: stretch;
+}
+
+.input-section,
+.result-section {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--card-bg, #fff);
+    border: 1px solid var(--border-color, #e5e7eb);
+    border-radius: 10px;
+    padding: 14px;
+}
+
+.section-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.section-header h2 {
+    flex: 1;
+    min-width: 90px;
+    margin: 0;
+    font-size: 17px;
+    color: var(--text-color, #1f2937);
+}
+
+.section-header button {
+    padding: 6px 12px;
+    border: 1px solid var(--border-color, #d1d5db);
+    border-radius: 6px;
+    background: var(--bg-color, #f9fafb);
+    color: var(--text-color, #374151);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.section-header button:hover {
+    background: var(--primary-color, #3b82f6);
+    border-color: var(--primary-color, #3b82f6);
+    color: #fff;
+}
+
+#copy-btn {
+    background: var(--primary-color, #3b82f6);
+    border-color: var(--primary-color, #3b82f6);
+    color: #fff;
+    font-weight: 600;
+}
+
+#copy-btn:hover {
+    filter: brightness(1.1);
+}
+
+#cm-input,
+#cm-output {
+    flex: 1;
+    min-height: 360px;
+    resize: vertical;
+    padding: 12px;
+    border: 1px solid var(--border-color, #d1d5db);
+    border-radius: 8px;
+    background: var(--bg-color, #C7EDCC);
+    color: var(--text-color, #1f2937);
+    font-family: Consolas, Monaco, "Courier New", monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    tab-size: 2;
+}
+
+#cm-output {
+    background: var(--bg-color, #f9fafb);
+    cursor: default;
+}
+
+#cm-input:focus {
+    outline: none;
+    border-color: var(--primary-color, #3b82f6);
+}
+
+.stats-bar {
+    min-height: 20px;
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--text-color, #6b7280);
+    line-height: 1.6;
+}
+
+.stats-bar.warn {
+    color: #b45309;
+}
+
+/* ==================== 暗色模式 ==================== */
+html.dark-mode .cm-options,
+html.dark-mode .input-section,
+html.dark-mode .result-section {
+    background: #242424;
+    border-color: #3a3a3a;
+}
+
+html.dark-mode .option-group select,
+html.dark-mode #cm-input,
+html.dark-mode #cm-output,
+html.dark-mode .section-header button {
+    background: #1e1e1e;
+    border-color: #4a4a4a;
+    color: #e5e7eb;
+}
+
+html.dark-mode .option-group>label,
+html.dark-mode .section-header h2 {
+    color: #e5e7eb;
+}
+
+html.dark-mode .check-label {
+    color: #d1d5db;
+}
+
+html.dark-mode .cm-hint,
+html.dark-mode .stats-bar {
+    color: #9ca3af;
+}
+
+html.dark-mode .stats-bar.warn {
+    color: #fbbf24;
+}
+
+html.dark-mode #copy-btn,
+html.dark-mode .section-header button:hover {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #fff;
+}
+
+/* 响应式 */
+@media (max-width: 900px) {
+    .editor-container {
+        flex-direction: column;
+    }
+
+    #cm-input,
+    #cm-output {
+        min-height: 220px;
+    }
+}
+
+@media (max-width: 560px) {
+    .section-header h2 {
+        flex-basis: 100%;
+    }
+}

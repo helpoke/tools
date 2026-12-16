@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="description"
+        content="免费的 AI 对话清洗转 Markdown 工具，在浏览器本地把对话记录解析为角色与内容：自动识别用户 / 助手 / 系统等角色前缀，可选去除时间戳、零宽字符与多余空行，输出规范 Markdown 或 JSONL，支持复制与下载。无需注册，内容不上传。">
+    <meta name="keywords" content="AI对话转Markdown,对话记录清洗,ChatGPT导出整理,对话转JSONL,聊天记录格式化,角色对话解析,Prompt数据清洗,本地对话处理">
+    <meta name="author" content="余一叶知秋尽">
+    <link rel="icon" href="/common/img/helpoke.webp" type="image/x-icon">
+    <!-- 初始化主题 -->
+    <script src="/common/js/theme-init.js?v=202612162102"></script>
+    <!-- i18n 初始化 -->
+    <script src="/common/js/i18n/i18n-init.js?v=202612162102"></script>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; 
+    script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://*.googlesyndication.com https://*.doubleclick.net https://*.googleadservices.com https://*.adtrafficquality.google https://*.cloudflareinsights.com https://*.google.com; 
+    style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://*.googlesyndication.com; 
+    font-src 'self' https://cdnjs.cloudflare.com data:; 
+    img-src 'self' data: blob: https:; 
+    media-src 'self' blob:; 
+    worker-src 'self' blob:; 
+    connect-src 'self' blob: https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.googleadservices.com https://*.adtrafficquality.google https://cloudflareinsights.com https://*.cloudflareinsights.com; 
+    frame-src 'self' https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google https://*.googlesyndication.com https://googleads.g.doubleclick.net;">
+    <meta name="robots" content="index, follow">
+    <title>AI 对话清洗转 Markdown - 对话记录解析/清洗/导出 JSONL | Helpoke 助点站</title>
+    <meta property="og:title" content="AI 对话清洗转 Markdown - 对话记录解析/清洗/导出 JSONL | Helpoke 助点站">
+    <meta property="og:description"
+        content="在浏览器本地把对话记录解析为角色与内容，自动识别用户 / 助手 / 系统前缀，可选去除时间戳、零宽字符与多余空行，输出规范 Markdown 或 JSONL，支持复制与下载。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://helpoke.com/tool/chat-to-markdown/">
+    <meta property="og:site_name" content="Helpoke">
+    <meta property="og:locale" content="zh_CN">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta property="og:image" content="https://helpoke.com/common/img/helpoke.webp">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="AI 对话清洗转 Markdown - 在线整理对话记录">
+    <meta name="twitter:description"
+        content="自动识别对话角色前缀，清洗时间戳与多余空行，输出规范 Markdown 或 JSONL，一键复制与下载，纯本地处理。">
+    <meta name="twitter:image" content="https://helpoke.com/common/img/helpoke.webp">
+    <link rel="canonical" href="https://helpoke.com/tool/chat-to-markdown/">
+    <link rel="alternate" hreflang="zh" href="https://helpoke.com/tool/chat-to-markdown/">
+    <link rel="alternate" hreflang="x-default" href="https://helpoke.com/tool/chat-to-markdown/">
+
+    <link rel="stylesheet" href="/common/css/style.css?v=202612162102">
+    <link rel="stylesheet" href="/common/css/utils.css?v=202612162102">
+    <link rel="stylesheet" href="/common/css/i18n.css?v=202612162102">
+    <link rel="stylesheet" href="style.css?v=202612162102">
+    <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=202612162102">
+
+    <script src="/common/js/ads.js?v=202612162102" async></script>
+
+    <script src="/common/js/i18n/i18n.js?v=202612162102" defer></script>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "AI 对话清洗转 Markdown",
+        "description": "免费在线 AI 对话清洗转 Markdown 工具，在浏览器本地把对话记录解析为角色与内容，识别用户 / 助手 / 系统等角色前缀，可选去除行首时间戳、零宽字符与多余空行，输出规范 Markdown 或 JSONL 并支持复制与下载。Parse and clean AI chat transcripts into Markdown or JSONL locally in your browser.",
+        "url": "https://helpoke.com/tool/chat-to-markdown/",
+        "applicationCategory": "https://schema.org/DeveloperTool",
+        "inLanguage": ["zh-CN", "en-US"],
+        "featureList": [
+            "自动识别中英文角色前缀（用户 / 助手 / 系统 / User / Assistant 等）",
+            "按角色拆分多条消息并保留多行内容",
+            "可选去除行首时间戳前缀",
+            "可选去除零宽字符与首尾空白",
+            "可选压缩连续多余空行",
+            "输出 Markdown（标题式 / 对话式）或 JSONL",
+            "一键复制与下载，纯本地处理不上传"
+        ],
+        "operatingSystem": "Web",
+        "author": {
+            "@type": "Organization",
+            "name": "Helpoke",
+            "url": "https://helpoke.com/"
+        },
+        "offers": {
+            "@type": "Offer",
+            "price": 0,
+            "priceCurrency": "CNY",
+            "availability": "https://schema.org/InStock"
+        }
+    }
+    </script>
+</head>
+
+<body>
+    <!-- Navigation component container -->
+    <div id="nav-container"></div>
+
+    <main class="main">
+        <section class="page-hero">
+            <h1 data-i18n="tool.chatToMarkdown.title">AI 对话清洗转 Markdown</h1>
+            <a href="note.html" class="doc-link"><span data-i18n="common.buttons.viewDoc">查看详细使用文档与 FAQ</span></a>
+            <a href="javascript:void(0)" id="back-home-link" title="to home"><span
+                    data-i18n="common.buttons.backHome">返回首页</span></a>
+            <p data-i18n="tool.chatToMarkdown.desc">在浏览器本地把聊天记录解析为角色与消息，自动识别中英文角色前缀，清洗时间戳、零宽字符与多余空行，输出规范 Markdown 或 JSONL，方便归档、分享与训练数据整理。
+            </p>
+            <p class="description" data-i18n="common.privacyNote">
+                *（<b><em>所有处理完全在您本地浏览器中完成，本站绝不收集、不存储、不传播、不上传您的任何数据文件</em></b>）</p>
+        </section>
+        <div class="container">
+            <div class="cm-options">
+                <div class="option-group">
+                    <label for="output-format" data-i18n="tool.chatToMarkdown.options.outputFormat">输出格式</label>
+                    <select id="output-format">
+                        <option value="markdown" data-i18n="tool.chatToMarkdown.options.formatMarkdown">Markdown</option>
+                        <option value="jsonl" data-i18n="tool.chatToMarkdown.options.formatJsonl">JSONL</option>
+                    </select>
+                </div>
+                <div class="option-group" id="md-style-group">
+                    <label for="md-style" data-i18n="tool.chatToMarkdown.options.mdStyle">Markdown 样式</label>
+                    <select id="md-style">
+                        <option value="heading" data-i18n="tool.chatToMarkdown.options.styleHeading">角色标题（## 角色）</option>
+                        <option value="dialogue" data-i18n="tool.chatToMarkdown.options.styleDialogue">对话加粗（**角色：**）</option>
+                    </select>
+                </div>
+                <div class="option-group cm-checks">
+                    <label class="check-label"><input type="checkbox" id="opt-timestamp" checked>
+                        <span data-i18n="tool.chatToMarkdown.options.cleanTimestamp">去除行首时间戳</span></label>
+                    <label class="check-label"><input type="checkbox" id="opt-zerowidth" checked>
+                        <span data-i18n="tool.chatToMarkdown.options.cleanZeroWidth">去除零宽字符与首尾空白</span></label>
+                    <label class="check-label"><input type="checkbox" id="opt-blank" checked>
+                        <span data-i18n="tool.chatToMarkdown.options.cleanBlankLines">压缩多余空行</span></label>
+                </div>
+            </div>
+            <div class="cm-hint" data-i18n="tool.chatToMarkdown.options.hint">支持格式：每行以“用户：”“助手：”“系统：”“User:”“Assistant:”“AI:”等角色前缀开头，也支持 `**User:**`、`### Assistant` 等写法及中文全角冒号。</div>
+
+            <div class="editor-container">
+                <div class="input-section">
+                    <div class="section-header">
+                        <h2 data-i18n="tool.chatToMarkdown.input.title">原始对话</h2>
+                        <button id="example-btn" data-i18n="tool.chatToMarkdown.input.example">载入示例</button>
+                        <button id="clear-btn" data-i18n="common.buttons.clear">清空</button>
+                    </div>
+                    <textarea id="cm-input" spellcheck="false"
+                        data-i18n-placeholder="tool.chatToMarkdown.input.placeholder"
+                        placeholder="粘贴聊天记录，例如：&#10;用户：你好，帮我解释一下 RAG&#10;助手：RAG 是检索增强生成…"></textarea>
+                    <div id="input-stats" class="stats-bar"></div>
+                </div>
+
+                <div class="result-section">
+                    <div class="section-header">
+                        <h2 data-i18n="tool.chatToMarkdown.result.title">清洗结果</h2>
+                        <button id="copy-btn" data-i18n="tool.chatToMarkdown.result.copy">复制结果</button>
+                        <button id="download-btn" data-i18n="tool.chatToMarkdown.result.download">下载文件</button>
+                    </div>
+                    <textarea id="cm-output" readonly spellcheck="false"
+                        data-i18n-placeholder="tool.chatToMarkdown.result.placeholder"
+                        placeholder="解析与清洗后的结果会实时显示在这里"></textarea>
+                    <div id="result-stats" class="stats-bar"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.chatToMarkdown.intro.title">工具介绍</h3>
+                </header>
+                <div class="info-content">
+                    <h4 data-i18n="tool.chatToMarkdown.intro.problemTitle">为什么需要对话清洗转 Markdown 工具</h4>
+                    <ul>
+                        <li data-i18n="tool.chatToMarkdown.intro.problem1">从聊天界面复制的记录往往带有时间戳、零宽字符和忽多忽少的空行，直接贴进文档或知识库格式凌乱，手动整理几十条消息非常耗时。</li>
+                        <li data-i18n="tool.chatToMarkdown.intro.problem2">很多在线格式化网站需要把对话上传到服务器，涉及客户沟通记录或内部问答数据时存在泄露风险；本工具全程在浏览器本地解析与清洗。</li>
+                        <li data-i18n="tool.chatToMarkdown.intro.problem3">做 SFT 数据整理或对话归档时，需要把聊天记录拆成“角色 + 内容”的结构化数据，手工整理容易漏行、串行，也容易把多行回复错误切断。</li>
+                    </ul>
+                    <h4 data-i18n="tool.chatToMarkdown.intro.coreTitle">核心功能</h4>
+                    <ul>
+                        <li data-i18n="tool.chatToMarkdown.intro.core1">角色自动识别：识别“用户 / 助手 / 系统 / User / Assistant / AI / ChatGPT”等中英文角色前缀（支持全角冒号、Markdown 加粗与标题前缀），把多行内容归入同一角色消息。</li>
+                        <li data-i18n="tool.chatToMarkdown.intro.core2">可选清洗规则：去除行首时间戳（[2024-01-01 12:00] 等）、去除零宽字符与首尾空白、把连续多余空行压缩为一个空行，可分别开关。</li>
+                        <li data-i18n="tool.chatToMarkdown.intro.core3">两种输出格式：Markdown 支持“## 角色标题”与“**角色：** 对话式”两种样式；JSONL 每行输出 {role, content} 对象，可复制或按格式下载文件。</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.chatToMarkdown.instructions.title">使用说明</h3>
+                </header>
+                <div class="info-content">
+                    <ol>
+                        <li data-i18n="tool.chatToMarkdown.instructions.step1">把聊天记录粘贴到左侧输入框（每行以“用户：”“助手：”“User:”等角色前缀开头），或点击“载入示例”快速体验。</li>
+                        <li data-i18n="tool.chatToMarkdown.instructions.step2">在顶部选择输出格式为 Markdown 或 JSONL；选择 Markdown 时可继续选择角色标题或对话加粗样式。</li>
+                        <li data-i18n="tool.chatToMarkdown.instructions.step3">按需勾选“去除行首时间戳”“去除零宽字符与首尾空白”“压缩多余空行”，右侧会实时刷新清洗结果和消息统计。</li>
+                        <li data-i18n="tool.chatToMarkdown.instructions.step4">确认结果无误后点击“复制结果”，或点击“下载文件”保存为 .md / .jsonl 文件。</li>
+                    </ol>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.chatToMarkdown.notes.title">注意事项</h3>
+                </header>
+                <div class="info-content">
+                    <ul>
+                        <li data-i18n="tool.chatToMarkdown.notes.note1">角色识别依赖行首前缀：只有出现在行首（可带时间戳、Markdown 加粗或 ### 标题标记）的角色名加冒号才会被识别为新消息；正文中间出现的“用户：”不会被拆成新消息。</li>
+                        <li data-i18n="tool.chatToMarkdown.notes.note2">第一个角色前缀之前的内容会被归为“其他/未标注”角色；内容为空的消息会被丢弃，连续同一角色的多条消息会保留为多条独立消息，不会自动合并。</li>
+                        <li data-i18n="tool.chatToMarkdown.notes.note3">清洗只改变空白与不可见字符，不会改写正文措辞；关闭“去除行首时间戳”后，时间戳会作为消息正文保留，可用于需要保留时间信息的归档。</li>
+                        <li data-i18n="tool.chatToMarkdown.notes.note4">所有解析与清洗均在当前浏览器内完成，内容不会上传或保存；关闭页面即清除，请及时复制或下载需要保留的结果。</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.chatToMarkdown.scenarios.title">典型场景</h3>
+                </header>
+                <div class="info-content">
+                    <ul>
+                        <li data-i18n="tool.chatToMarkdown.scenarios.s1">技术分享整理：把与 AI 的问答记录清洗成结构清晰的 Markdown，按角色分节后直接发布到博客或团队知识库。</li>
+                        <li data-i18n="tool.chatToMarkdown.scenarios.s2">客服对话质检：把导出的客服聊天记录转成 JSONL，便于后续脚本按 role 字段统计用户与客服的对话轮次和内容长度。</li>
+                        <li data-i18n="tool.chatToMarkdown.scenarios.s3">对话数据清洗：整理大模型对话样本时一键去除复制带出的零宽字符、时间戳和多余空行，减少训练数据噪声。</li>
+                        <li data-i18n="tool.chatToMarkdown.scenarios.s4">Prompt 迭代存档：把调 Prompt 过程中的多轮对话清洗成 Markdown 归档，配合 Prompt 模板工具沉淀为可复用模板。</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.chatToMarkdown.guide.scenarioTitle">适用场景：本地对话解析、文本清洗与结构化导出</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="tool.chatToMarkdown.guide.scenarioIntro">本工具在浏览器内完成角色识别、消息拆分与文本清洗，不请求任何外部接口。导出 Markdown 便于阅读与分享，导出 JSONL 则每行一个独立 JSON 对象，方便脚本逐行读取。</p>
+                    <h4 data-i18n="tool.chatToMarkdown.guide.tableTitle">功能与行为速查</h4>
+                    <table class="info-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="tool.chatToMarkdown.guide.thScene">项目</th>
+                                <th data-i18n="tool.chatToMarkdown.guide.thEffect">实际行为</th>
+                                <th data-i18n="tool.chatToMarkdown.guide.thTip">注意事项</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td data-i18n="tool.chatToMarkdown.guide.row1Scene">角色识别</td>
+                                <td data-i18n="tool.chatToMarkdown.guide.row1Effect">识别行首的 用户/助手/系统/其他 与 User/Assistant/AI/ChatGPT/System 等前缀，允许全角冒号、加粗与标题标记</td>
+                                <td data-i18n="tool.chatToMarkdown.guide.row1Tip">前缀必须位于行首；正文中间出现的角色词不会触发拆分</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="tool.chatToMarkdown.guide.row2Scene">消息归并</td>
+                                <td data-i18n="tool.chatToMarkdown.guide.row2Effect">新角色前缀开始一条消息，后续行直到下一个前缀都归入该消息内容</td>
+                                <td data-i18n="tool.chatToMarkdown.guide.row2Tip">内容为空的消息会被丢弃；连续同一角色保留为多条独立消息</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="tool.chatToMarkdown.guide.row3Scene">文本清洗</td>
+                                <td data-i18n="tool.chatToMarkdown.guide.row3Effect">可分别开关：去除行首日期/时间前缀、移除零宽字符并修剪首尾空白、把连续多个空行压缩为一个空行</td>
+                                <td data-i18n="tool.chatToMarkdown.guide.row3Tip">只处理空白与不可见字符，不改写正文内容</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="tool.chatToMarkdown.guide.row4Scene">Markdown 输出</td>
+                                <td data-i18n="tool.chatToMarkdown.guide.row4Effect">标题式输出“## 角色 + 空行 + 内容”；对话式输出“**角色：** + 空行 + 内容”，消息间空行分隔</td>
+                                <td data-i18n="tool.chatToMarkdown.guide.row4Tip">角色名按当前界面语言显示（用户 / 助手 / 系统 / 其他）</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="tool.chatToMarkdown.guide.row5Scene">JSONL 输出</td>
+                                <td data-i18n="tool.chatToMarkdown.guide.row5Effect">每行一个 JSON 对象：{"role":"user|assistant|system|other","content":"消息内容"}</td>
+                                <td data-i18n="tool.chatToMarkdown.guide.row5Tip">内容中的换行会被转义为 \n，可直接逐行 JSON.parse</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="tool.chatToMarkdown.guide.tipsTitle">使用建议</h4>
+                    <ul>
+                        <li data-i18n="tool.chatToMarkdown.guide.tip1">粘贴前确认每条消息的角色前缀都在行首；如果原始记录把角色和内容写在同一行中间，需要先手动整理成行首前缀格式。</li>
+                        <li data-i18n="tool.chatToMarkdown.guide.tip2">归档阅读选 Markdown 标题式，导入程序或做数据统计选 JSONL，便于按 role 字段筛选。</li>
+                        <li data-i18n="tool.chatToMarkdown.guide.tip3">清洗完成后可用站内文本对比器与原文对照，确认没有误删需要保留的内容。</li>
+                    </ul>
+                    <h4 data-i18n="tool.chatToMarkdown.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="tool.chatToMarkdown.guide.mistake1">以为任意位置的“用户：”都会被识别：只有行首前缀才会开启新消息，避免正文引用被误拆。</li>
+                        <li data-i18n="tool.chatToMarkdown.guide.mistake2">以为清洗会智能纠错：工具只处理时间戳、零宽字符与空行等格式问题，不会修正错别字或重写内容。</li>
+                        <li data-i18n="tool.chatToMarkdown.guide.mistake3">以为工具会调用 AI 接口：所有解析均为本地规则处理，不会上传内容或生成新文本。</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.chatToMarkdown.guide.relatedTitle">相关工具</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="tool.chatToMarkdown.guide.relatedIntro">整理对话内容时可以搭配这些工具：</p>
+                    <ul class="related-tools">
+                        <li><a href="/tool/prompt-template/" data-i18n="tool.chatToMarkdown.guide.rel1">Prompt 模板工具</a></li>
+                        <li><a href="/tool/token-counter/" data-i18n="tool.chatToMarkdown.guide.rel2">AI Token 计算器</a></li>
+                        <li><a href="/tool/diff/" data-i18n="tool.chatToMarkdown.guide.rel3">文本内容对比器</a></li>
+                        <li><a href="/tool/lines/" data-i18n="tool.chatToMarkdown.guide.rel4">行处理工具</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="tool.chatToMarkdown.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-16。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
+        </div>
+
+        <!-- Footer component container -->
+        <div id="footer-container">
+            <footer class="footer">
+                <p data-i18n="footer.copyright">&copy; 2026 Helpoke 助点站. 保留所有权利.</p>
+                <p>
+                    <a href="/privacy/" data-i18n="footer.privacy" title="隐私政策"><i class="fas fa-lock"></i> 隐私政策</a>
+                    |
+                    <a href="/terms/" data-i18n="footer.terms" title="服务条款"><i class="fas fa-file-contract"></i>
+                        服务条款</a> |
+                    <a href="/about/" data-i18n="footer.about" title="关于我们"><i class="fas fa-user"></i> 关于我们</a> |
+                    <a href="/contact/" data-i18n="footer.contact" title="联系我们"><i class="fas fa-envelope"></i>
+                        联系我们</a>
+                </p>
+            </footer>
+        </div>
+    </main>
+    <script src="/common/js/utils.js?v=202612162102" defer></script>
+    <script src="/common/js/theme.js?v=202612162102" defer></script>
+    <script src="/common/js/tools-data.js?v=202612162102" defer></script>
+    <script src="/common/js/nav.js?v=202612162102" defer></script>
+    <script src="script.js?v=202612162102" defer></script>
+
+</body>
+
+</html>

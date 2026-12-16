@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="RAG 文本分块工具使用说明与常见问题：固定字符、估算 Token、按段落、按分隔符四种切分方式的规则，块大小与重叠参数如何设置，JSON / JSONL 导出格式说明，以及本地处理的隐私边界。">
+    <meta name="keywords" content="RAG文本分块教程, 文本切分参数, ChunkSize设置, 文本重叠切分, RAG分块最佳实践, JSONL导出格式">
+    <meta name="author" content="余一叶知秋尽">
+    <link rel="icon" href="/common/img/helpoke.webp" type="image/x-icon">
+    <script src="/common/js/theme-init.js?v=202612162102"></script>
+    <title>RAG 文本分块工具使用说明与 FAQ | Helpoke 助点站</title>
+    <meta property="og:title" content="RAG 文本分块工具使用说明与 FAQ | Helpoke 助点站">
+    <meta property="og:description" content="四种文本切分方式、块大小与重叠参数设置、JSON/JSONL 导出格式与常见问题说明。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://helpoke.com/tool/rag-chunker/note.html">
+    <meta property="og:site_name" content="Helpoke">
+    <meta property="og:locale" content="zh_CN">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://helpoke.com/tool/rag-chunker/note.html">
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": "四种分块方式应该怎么选？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "需要严格按长度控制时选固定字符数；对接 GPT 等嵌入模型、想按 Token 量级控制块长度时选估算 Token 数；文档结构清晰（有自然段）时优先选按段落，可保持语义完整；文档本身已有固定分节标记（如 ====、自定义分隔线）时选按分隔符严格切分。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "这里的估算 Token 和 GPT 的真实 Token 数一致吗？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "不一致，只是量级估算。本工具按中日韩字符约 1 Token/字、其他字符约 4 字符 = 1 Token 累加后向上取整，不是官方 BPE 分词结果，与实际 GPT Token 数可能偏差 10%–30% 甚至更多。需要精确 GPT Token 数时，请把文本或单个分块粘贴到站内“AI Token 计算器”中使用本地分词器统计。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "重叠（Overlap）参数在不同模式下是什么意思？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "固定字符数模式下，重叠是按 Unicode 码点计算的字符数，相邻两块会重复这部分内容；估算 Token 模式下重叠是按相同权重累加的 Token 数；按段落模式下，重叠表示上一块末尾带入下一块开头的段落数量。按分隔符模式不使用重叠参数。重叠必须小于块大小，字符与 Token 模式下会自动收敛为块大小减一，段落模式下重叠段落数超过单块段落数时会自动退化为向前移动一块。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "按段落切分时，超长的段落会怎么处理？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "工具先按空行把文本拆成段落并去除首尾空白；如果某个段落本身长度超过设定的块大小，会按块大小继续拆成多个子块，再参与相邻段落的合并。因此每块长度不会超过块大小，但超长段落的子块会落在段落中间，不再保证语义完整。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "按分隔符切分后没有结果或结果不对？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "检查两点：一是分隔符是否为空，为空时页面会提示并且不生成结果；二是分隔符写法，输入框支持 \\n（换行）、\\t（制表符）、\\r（回车）、\\\\（反斜杠）这些转义写法，默认 \\n\\n 表示空行。每段会去除首尾空白，空段会被丢弃，且不参与块大小与重叠设置。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "JSON 和 JSONL 导出文件分别是什么结构？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "导出 JSON 是一个对象，包含 source（原文的 chars 与 estimatedTokens）、mode、chunkSize、overlap、count 以及 chunks 数组，数组每项为 {index, text, chars, tokens}。导出 JSONL 时每行是一个独立的 JSON 对象，字段同样为 {index, text, chars, tokens}，可直接逐行喂给嵌入与入库脚本。列表超过 500 块时页面仅预览前 500 块，但复制与导出始终包含全部结果。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "切分过程会把我的文本上传吗？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "不会。文本解析、切分、统计和文件导出全部在当前浏览器内完成，页面不发起任何与切分相关的网络请求。关闭或刷新页面后输入内容和结果即清除，不会保存到本地存储或服务器。"
+                }
+            }
+        ]
+    }
+    </script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.8;
+            min-height: 100vh;
+        }
+
+        .note-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(90deg, #2563eb 0%, #1e3a8a 100%);
+            color: white;
+            padding: 50px 30px;
+            text-align: center;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .back-link {
+            display: inline-block;
+            padding: 8px 20px;
+            margin: 0 10px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            text-decoration: none;
+            border-radius: 20px;
+            transition: background 0.3s;
+        }
+
+        .back-link:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .info-section {
+            background: var(--bg-card);
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: var(--box-shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .info-section h2 {
+            color: #2563eb;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid #2563eb;
+            font-size: 1.5rem;
+        }
+
+        .info-section h2:not(:first-child) {
+            margin-top: 30px;
+        }
+
+        .info-section h3 {
+            color: var(--primary-color);
+            margin: 25px 0 15px;
+            font-size: 1.2rem;
+        }
+
+        .info-section p {
+            font-size: 1.05rem;
+            margin-bottom: 15px;
+            text-indent: 2em;
+        }
+
+        .info-section ul {
+            padding-left: 30px;
+            margin-bottom: 15px;
+        }
+
+        .info-section li {
+            margin-bottom: 10px;
+            font-size: 1.02rem;
+        }
+
+        code {
+            background: var(--bg-tertiary);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9em;
+        }
+
+        .code-block {
+            text-indent: 0 !important;
+            padding: 14px !important;
+            background: var(--bg-tertiary);
+            border-radius: 6px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.85rem;
+            white-space: pre-wrap;
+            word-break: break-all;
+            border: 1px solid var(--border-color);
+        }
+
+        .feature-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .feature-tag {
+            background: var(--bg-tertiary);
+            color: #2563eb;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.95rem;
+        }
+
+        .warning-box {
+            background: var(--bg-tertiary);
+            border-left: 4px solid var(--warning-color);
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+            border-top: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .warning-box p {
+            margin-bottom: 0 !important;
+            text-indent: 0 !important;
+        }
+
+        @media (max-width: 768px) {
+            .content-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .info-section,
+            .related-tools {
+                padding: 20px;
+            }
+        }
+    </style>
+
+    <link rel="stylesheet" href="style.css?v=202612162102">
+    <link rel="stylesheet" href="/common/css/style.css?v=202612162102">
+    <link rel="stylesheet" href="/common/css/note.css?v=202612162102">
+    <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=202612162102">
+    <script src="/common/js/ads.js?v=202612162102" async></script>
+    <script src="/common/js/theme.js?v=202612162102" defer></script>
+    <script src="/common/js/note.js?v=202612162102" defer></script>
+    <script src="/common/js/layout.js?v=202612162102" defer></script>
+</head>
+
+<body>
+    <div class="note-container">
+        <header>
+            <h1>RAG 文本分块工具 - 使用说明与 FAQ</h1>
+            <p class="subtitle">在浏览器本地把长文本切成适合向量检索的文本块，支持字符 / 估算 Token / 段落 / 分隔符切分与 JSONL 导出</p>
+            <a href="/" class="back-link"><i class="fas fa-home"></i> 返回首页</a>
+            <a href="index.html" class="back-link"><i class="fas fa-scissors"></i> 使用工具</a>
+        </header>
+
+        <div class="content-wrapper">
+            <div class="info-section">
+                <h2>什么是 RAG 文本分块工具？</h2>
+                <p>检索增强生成（RAG）的检索质量很大程度上取决于第一步——文档切分。整篇文档直接向量化会让一个向量混合太多主题，检索时粒度太粗；切得过碎又会丢失上下文，模型拿到片段也答不完整。因此需要把长文档切成大小可控、带少量重叠的文本块（Chunk），再逐块生成向量写入向量库。</p>
+                <p>本工具把切分流程放在浏览器本地完成：粘贴文本、选择切分方式、调整块大小与重叠，右侧实时列出每一块的序号、字符数、估算 Token 和内容预览，最后可一键复制 JSONL 或下载 JSON / JSONL 文件。整个过程中文本不会离开当前页面，也不会请求任何第三方接口。</p>
+                <p>工具提供四种切分方式：适合严格控长的<strong>固定字符数</strong>、面向嵌入模型长度量级的<strong>估算 Token 数</strong>、保留自然段结构的<strong>按段落</strong>，以及针对已有固定分节标记文档的<strong>按分隔符</strong>。你可以快速切换参数对比不同方案的块数与长度分布，再选定一组参数导出。</p>
+
+                <h2>支持的输入与输出</h2>
+                <p><strong>输入：</strong>任意纯文本，可直接粘贴到左侧输入框（支持多行、Markdown、中英文混排、emoji），不提供文件上传，也不限制输入长度；输入变化后约 0.2 秒自动重新切分。</p>
+                <p><strong>输出：</strong></p>
+                <ul>
+                    <li><strong>分块列表：</strong>每块显示序号、字符数、估算 Token 数与完整文本预览；超过 500 块时只预览前 500 块，避免页面卡顿。</li>
+                    <li><strong>统计信息：</strong>输入区显示原文字符数与估算 Token；结果区显示总块数、平均每块字符数、最长块字符数与整体估算 Token。</li>
+                    <li><strong>复制 JSONL：</strong>每行一个 <code>{"index":1,"text":"…","chars":120,"tokens":98}</code> 对象。</li>
+                    <li><strong>导出 JSON：</strong>包含 <code>source</code>（chars、estimatedTokens）、<code>mode</code>、<code>chunkSize</code>、<code>overlap</code>、<code>count</code> 与 <code>chunks</code> 数组。</li>
+                    <li><strong>导出 JSONL：</strong>与复制内容相同，保存为 <code>.jsonl</code> 文件。</li>
+                </ul>
+
+                <h2>如何快速开始？</h2>
+                <h3>第一步：选择分块方式</h3>
+                <p>在顶部“分块方式”下拉框中选择：固定字符数、估算 Token 数、按段落或按分隔符。选择后“块大小”“重叠”与“分隔符”输入框会自动切换显示，单位提示也会随模式变为“字符”“Token（估算）”或“段落”。</p>
+                <h3>第二步：设置块大小与重叠</h3>
+                <p>在“块大小”中填写每块上限，在“重叠”中填写相邻块重复的长度；默认是 500 字符、重叠 50 字符。选择按分隔符时，改为填写分隔字符串，默认 <code>\n\n</code>（空行），输入框支持 <code>\n</code>、<code>\t</code>、<code>\r</code> 等转义写法。</p>
+                <h3>第三步：粘贴文本并查看结果</h3>
+                <p>把长文本粘贴到左侧输入框，或点击“载入示例”快速体验。右侧会实时展示分块卡片和统计信息；修改任何选项都会立刻重算，无需点击按钮。点击“清空”可移除当前文本。</p>
+                <h3>第四步：复制或导出</h3>
+                <p>点击“复制 JSONL”把结果复制到剪贴板；需要文件时点击“导出 JSON”或“导出 JSONL”下载。若当前没有结果，页面会用轻提示提醒你先输入文本或检查分隔符。</p>
+            </div>
+
+            <div class="info-section">
+                <h2>典型应用场景</h2>
+                <p><strong>知识库与文档问答：</strong>产品手册、内部 Wiki、客服 FAQ 通常有清晰的段落结构。选择“按段落”，块大小设为 400–600 字、重叠 1 段，导出 JSONL 后逐条调用嵌入模型并写入向量库，检索时既保留上下文又不会混入过多无关段落。</p>
+                <p><strong>对接嵌入模型的长度控制：</strong>OpenAI text-embedding-3 等模型的输入上限以 Token 计。先用“估算 Token 数”模式把每块控制在 300–500 Token 左右（留出安全余量），导出后再用站内 AI Token 计算器对个别块做精确核对。</p>
+                <p><strong>分块策略调参：</strong>同一篇文档分别按 200 / 500 / 800 字符切分，记录块数、平均长度和最长块，结合召回测试结果选择召回效果与存储成本更平衡的参数。</p>
+                <p><strong>结构化记录拆分：</strong>已有固定分隔线的日志、问答记录或协议文本，可直接用“按分隔符”严格切分，每段成为独立一块并去除首尾空白，导出后交给下游脚本批量处理。</p>
+
+                <h2>特点与优势</h2>
+                <div class="feature-list">
+                    <span class="feature-tag">纯本地处理，文本不上传</span>
+                    <span class="feature-tag">固定字符切分</span>
+                    <span class="feature-tag">估算 Token 切分</span>
+                    <span class="feature-tag">按段落合并切分</span>
+                    <span class="feature-tag">自定义分隔符切分</span>
+                    <span class="feature-tag">块大小与重叠可调</span>
+                    <span class="feature-tag">每块字符与 Token 统计</span>
+                    <span class="feature-tag">JSON / JSONL 导出</span>
+                    <span class="feature-tag">无需注册，即用即走</span>
+                </div>
+
+                <h2>常见问题（FAQ）</h2>
+                <h3>问：四种分块方式应该怎么选？</h3>
+                <p><strong>答：</strong>需要严格按长度控制时选固定字符数；对接 GPT 等嵌入模型、想按 Token 量级控制块长度时选估算 Token 数；文档结构清晰（有自然段）时优先选按段落，可保持语义完整；文档本身已有固定分节标记（如 <code>====</code>、自定义分隔线）时选按分隔符严格切分。</p>
+                <h3>问：这里的估算 Token 和 GPT 的真实 Token 数一致吗？</h3>
+                <p><strong>答：</strong>不一致，只是量级估算。本工具按中日韩字符约 1 Token/字、其他字符约 4 字符 = 1 Token 累加后向上取整，不是官方 BPE 分词结果，与实际 GPT Token 数可能偏差 10%–30% 甚至更多。需要精确 GPT Token 数时，请把文本或单个分块粘贴到站内“AI Token 计算器”中使用本地分词器统计。</p>
+                <h3>问：重叠（Overlap）参数在不同模式下是什么意思？</h3>
+                <p><strong>答：</strong>固定字符数模式下，重叠是按 Unicode 码点计算的字符数，相邻两块会重复这部分内容；估算 Token 模式下重叠是按相同权重累加的 Token 数；按段落模式下，重叠表示上一块末尾带入下一块开头的段落数量。按分隔符模式不使用重叠参数。重叠必须小于块大小，字符与 Token 模式下会自动收敛为块大小减一，段落模式下重叠段落数超过单块段落数时会自动退化为向前移动一块。</p>
+                <h3>问：按段落切分时，超长的段落会怎么处理？</h3>
+                <p><strong>答：</strong>工具先按空行把文本拆成段落并去除首尾空白；如果某个段落本身长度超过设定的块大小，会按块大小继续拆成多个子块，再参与相邻段落的合并。因此每块长度不会超过块大小，但超长段落的子块会落在段落中间，不再保证语义完整。</p>
+                <h3>问：按分隔符切分后没有结果或结果不对？</h3>
+                <p><strong>答：</strong>检查两点：一是分隔符是否为空，为空时页面会提示并且不生成结果；二是分隔符写法，输入框支持 <code>\n</code>（换行）、<code>\t</code>（制表符）、<code>\r</code>（回车）、<code>\\</code>（反斜杠）这些转义写法，默认 <code>\n\n</code> 表示空行。每段会去除首尾空白，空段会被丢弃，且不参与块大小与重叠设置。</p>
+                <h3>问：JSON 和 JSONL 导出文件分别是什么结构？</h3>
+                <p><strong>答：</strong>导出 JSON 是一个对象，包含 <code>source</code>（原文的 chars 与 estimatedTokens）、<code>mode</code>、<code>chunkSize</code>、<code>overlap</code>、<code>count</code> 以及 <code>chunks</code> 数组，数组每项为 <code>{index, text, chars, tokens}</code>。导出 JSONL 时每行是一个独立的 JSON 对象，字段同样为 <code>{index, text, chars, tokens}</code>，可直接逐行喂给嵌入与入库脚本。列表超过 500 块时页面仅预览前 500 块，但复制与导出始终包含全部结果。</p>
+                <h3>问：切分过程会把我的文本上传吗？</h3>
+                <p><strong>答：</strong>不会。文本解析、切分、统计和文件导出全部在当前浏览器内完成，页面不发起任何与切分相关的网络请求。关闭或刷新页面后输入内容和结果即清除，不会保存到本地存储或服务器。</p>
+
+                <h2>使用最佳实践与注意事项</h2>
+                <div class="warning-box">
+                    <p><strong>提示：</strong>估算 Token 仅用于控制块长度量级，不等同于任何厂商分词器的精确结果；正式入库前建议抽样用官方 tokenizer 或站内 AI Token 计算器核对。</p>
+                </div>
+                <ul>
+                    <li>先从块大小 300–600 字、重叠 10%–20% 开始试验，再根据召回效果调整，不必一开始就追求特别精细的参数。</li>
+                    <li>以语义检索为目标的文档建议保留重叠，避免关键句恰好落在两块交界处被拆散；以分类、摘要为目标的文档通常可以不加重叠。</li>
+                    <li>固定字符数和估算 Token 模式可能把句子切在两块之间；对语义完整性要求高时优先选“按段落”。</li>
+                    <li>导出前检查统计栏中的最长块长度，确认没有异常超长块（例如缺少空行导致整篇被当作一个段落）。</li>
+                    <li>所有处理均在本地完成，数据只存在于当前页面内存中，关闭页面即清除，请及时导出需要保留的结果。</li>
+                </ul>
+
+                <h2>相关工具推荐</h2>
+                <ul>
+                    <li><a href="/tool/token-counter/">AI Token 计算器</a> —— 使用本地 GPT 分词器精确统计文本与分块的 Token 数。</li>
+                    <li><a href="/tool/embedding-similarity/">Embedding 相似度计算</a> —— 校验问题向量与召回块向量的余弦相似度。</li>
+                    <li><a href="/tool/stats/">数据统计器</a> —— 对文本或数字数据做长度、分布等快速统计。</li>
+                    <li><a href="/tool/lines/">行处理工具</a> —— 对文本做去重、排序、删空行等预处理。</li>
+                </ul>
+                <p style="text-indent:0; margin-top:20px; color: var(--text-secondary); font-size: 0.95rem;">
+                    <a href="index.html" style="color:#2563eb; text-decoration:none;">← 返回 RAG 文本分块工具主页</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

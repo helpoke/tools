@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="AI Token 计算器使用说明与常见问题：如何精确统计 GPT-4o / GPT-4.1 / GPT-4 的 Token 数量，o200k_base 与 cl100k_base 的区别，Token 切分预览、其他模型字符估算与费用估算的边界说明。">
+    <meta name="keywords" content="GPT Token计算教程, tiktoken token统计, o200k_base, cl100k_base, 提示词Token计数, AI Token计费估算, Token切分预览, 大模型上下文长度">
+    <meta name="author" content="余一叶知秋尽">
+    <link rel="icon" href="/common/img/helpoke.webp" type="image/x-icon">
+    <script src="/common/js/theme-init.js?v=202612162102"></script>
+    <title>AI Token 计算器使用说明与 FAQ | Helpoke 助点站</title>
+    <meta property="og:title" content="AI Token 计算器使用说明与 FAQ | Helpoke 助点站">
+    <meta property="og:description" content="GPT Token 精确计数、切分可视化、其他模型字符估算与费用估算的使用指南和常见问题。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://helpoke.com/tool/token-counter/note.html">
+    <meta property="og:site_name" content="Helpoke">
+    <meta property="og:locale" content="zh_CN">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://helpoke.com/tool/token-counter/note.html">
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": "GPT-4o 和 GPT-4 的 Token 数为什么不同？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "不同模型使用的 BPE 分词词表不同。GPT-4o、GPT-4.1、GPT-5、o3、o4-mini 等使用 o200k_base，GPT-4、GPT-3.5-turbo、text-embedding-3 等使用 cl100k_base。同一段文本在两种分词器下会切成不同的 Token 序列，因此数量不同。本工具同时打包了这两份词表，切换右上角的分词器即可分别精确统计。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Claude、Gemini 等其他模型的估算准确吗？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "不保证准确。Claude、Gemini、Qwen 等模型没有随本站打包的官方离线分词器，“按字符估算”只使用经验公式：中日韩字符约 1 字 = 1 token，其他字符约 4 字符 = 1 token，再向上取整。它适合快速判断量级；精确计费请使用对应厂商的 tokenizer 或 API 计数接口。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "为什么本工具的 GPT Token 数和 OpenAI 账单不完全一样？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "本工具只统计你粘贴的正文文本。实际 API 请求中，系统提示词、对话角色标记、消息分隔符、函数调用定义、图片和音频等都会额外消耗 Token；不同模型版本的消息模板也可能变化。因此正文计数与账单存在固定或小幅差异属于正常现象，正式核算请以官方计费接口和账单为准。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Token 切分预览里为什么会出现 [E4 B8] 这样的内容？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "GPT 分词器以字节为单位合并 Token，部分汉字的 UTF-8 字节会被拆到相邻的两个或多个 Token 中。单个 Token 无法独立解码成完整字符时，工具会以十六进制字节形式显示，例如 [E4 B8]。把相邻 Token 拼起来即可还原原文，这不影响 Token 计数结果。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "我的文本会被上传到服务器吗？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "不会。分词词表（gpt-tokenizer，MIT 协议）已随站点静态资源放在本地，输入文本只在当前浏览器的内存中计算，不会通过网络发送。首次切换到某个分词器时会读取约 1.1 MB（cl100k_base）或 2.4 MB（o200k_base）的词表文件，可用浏览器 F12 的 Network 面板核对。关闭页面后数据即清除。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "费用估算包含缓存折扣和阶梯价吗？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "不包含。费用估算只按线性公式计算：输入 Token 数 × 输入单价 ÷ 1,000,000，加上预计输出 Token 数 × 输出单价 ÷ 1,000,000。提示缓存折扣、批量接口折扣、阶梯价、最低消费等都不在计算范围内。页面不内置任何模型价格，单价由你按官方当前美元价格自行填写。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "文本长度有上限吗？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "页面没有设置硬性字符上限，计数耗时随文本长度线性增长。一般几十万字符以内的提示词在本地几十到几百毫秒即可完成；如果文本达到数 MB，浏览器标签页的内存和渲染切分预览可能变慢，建议拆分成多段分别统计。切分预览最多显示前 400 个 Token，以保持页面流畅，但 Token 总数仍是完整统计结果。"
+                }
+            }
+        ]
+    }
+    </script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.8;
+            min-height: 100vh;
+        }
+
+        .note-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(90deg, #2563eb 0%, #1e3a8a 100%);
+            color: white;
+            padding: 50px 30px;
+            text-align: center;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .back-link {
+            display: inline-block;
+            padding: 8px 20px;
+            margin: 0 10px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            text-decoration: none;
+            border-radius: 20px;
+            transition: background 0.3s;
+        }
+
+        .back-link:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .info-section {
+            background: var(--bg-card);
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: var(--box-shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .info-section h2 {
+            color: #2563eb;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid #2563eb;
+            font-size: 1.5rem;
+        }
+
+        .info-section h3 {
+            color: var(--primary-color);
+            margin: 25px 0 15px;
+            font-size: 1.2rem;
+        }
+
+        .info-section p {
+            font-size: 1.05rem;
+            margin-bottom: 15px;
+            text-indent: 2em;
+        }
+
+        .info-section ul {
+            padding-left: 30px;
+            margin-bottom: 15px;
+        }
+
+        .info-section li {
+            margin-bottom: 10px;
+            font-size: 1.02rem;
+        }
+
+        code {
+            background: var(--bg-tertiary);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9em;
+        }
+
+        .code-block {
+            text-indent: 0 !important;
+            padding: 14px !important;
+            background: var(--bg-tertiary);
+            border-radius: 6px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.85rem;
+            white-space: pre-wrap;
+            word-break: break-all;
+            border: 1px solid var(--border-color);
+        }
+
+        .feature-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .feature-tag {
+            background: var(--bg-tertiary);
+            color: #2563eb;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.95rem;
+        }
+
+        .warning-box {
+            background: var(--bg-tertiary);
+            border-left: 4px solid var(--warning-color);
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+            border-top: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .warning-box p {
+            margin-bottom: 0 !important;
+            text-indent: 0 !important;
+        }
+
+        @media (max-width: 768px) {
+            .content-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .info-section,
+            .related-tools {
+                padding: 20px;
+            }
+        }
+    </style>
+
+    <link rel="stylesheet" href="style.css?v=202612162102">
+    <link rel="stylesheet" href="/common/css/style.css?v=202612162102">
+    <link rel="stylesheet" href="/common/css/note.css?v=202612162102">
+    <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=202612162102">
+    <script src="/common/js/ads.js?v=202612162102" async></script>
+    <script src="/common/js/theme.js?v=202612162102" defer></script>
+    <script src="/common/js/note.js?v=202612162102" defer></script>
+    <script src="/common/js/layout.js?v=202612162102" defer></script>
+</head>
+
+<body>
+    <div class="note-container">
+        <header>
+            <h1>AI Token 计算器 - 使用说明与 FAQ</h1>
+            <p class="subtitle">本地精确统计 GPT 系列 Token 数量，查看切分预览，并按自定义单价估算输入输出费用</p>
+            <a href="/" class="back-link"><i class="fas fa-home"></i> 返回首页</a>
+            <a href="index.html" class="back-link"><i class="fas fa-calculator"></i> 使用工具</a>
+        </header>
+
+        <div class="content-wrapper">
+            <div class="info-section">
+                <h2>什么是 AI Token 计算器？</h2>
+                <p>大语言模型按 Token 计费和处理上下文，而不是按字数。一段文字到底会切成多少个 Token，取决于模型使用的分词器（Tokenizer）：GPT-4o、GPT-4.1、GPT-5、o3、o4-mini 等模型使用
+                    <code>o200k_base</code>，GPT-4、GPT-3.5-turbo、text-embedding-3 等使用 <code>cl100k_base</code>；Claude、Gemini
+                    等厂商则各有自己的分词方案。
+                </p>
+                <p>本工具把 <strong>gpt-tokenizer</strong> 的 <code>o200k_base</code> 与
+                    <code>cl100k_base</code> 词表随站点静态资源一起放在本地，打开页面后直接在你的浏览器里完成分词，不需要请求任何第三方接口。对于没有本地词表的模型，工具提供一个明确的“按字符估算”选项，并在界面上标明它是估算结果。
+                </p>
+                <p>除 Token 数外，页面还同时给出字符数、行数、UTF-8 字节数、平均每 Token 字符数，以及一个可选的费用估算区：你填入官方当前的美元单价和预计输出 Token 数，工具按线性公式计算输入费用、输出费用和合计。页面不预置任何模型价格，避免写过期的价格误导判断。
+                </p>
+
+                <h2>支持的输入与输出</h2>
+                <p><strong>输入：</strong>可以直接把文本粘贴到输入框，也可以点击“上传文本文件”读取本地
+                    <code>.txt / .md / .json / .csv / .log / .js / .ts / .py / .html / .css / .yaml</code>
+                    等任意文本文件（按 UTF-8 解码）。输入框不限制字符数，输入变化后约 0.2 秒自动刷新统计。
+                </p>
+                <p><strong>输出：</strong></p>
+                <ul>
+                    <li><strong>Token 数量：</strong>选择 <code>o200k_base</code> 或 <code>cl100k_base</code>
+                        时为精确分词结果；选择“其他模型”时为按字符估算的近似值。</li>
+                    <li><strong>切分预览：</strong>把文本按 Token 着色拆成小块，悬停可查看 Token ID；空白字符以
+                        <code>·</code>（空格）、<code>↵</code>（换行）、<code>⇥</code>（制表符）显示；最多展示前 400 个
+                        Token。</li>
+                    <li><strong>基础指标：</strong>字符数（按 Unicode 码点计数，emoji 算 1 个）、行数、UTF-8 字节数、平均每 Token
+                        字符数。</li>
+                    <li><strong>费用估算：</strong>输入费用 = 输入 Token × 输入单价 ÷ 1,000,000；输出费用 = 预计输出 Token × 输出单价 ÷
+                        1,000,000；合计为两者之和，单位为美元。</li>
+                </ul>
+
+                <h2>如何快速开始？</h2>
+                <h3>第一步：选择模型 / 分词器</h3>
+                <p>在顶部下拉框中选择与你的目标模型匹配的分词器：GPT-4o / GPT-4.1 / o 系列选
+                    <code>o200k_base</code>，GPT-4 / GPT-3.5 / Embedding 选 <code>cl100k_base</code>；如果你用的是
+                    Claude、Gemini 或其他未打包词表的模型，只能选择“其他模型（按字符估算）”。选择后下方会显示对应说明。
+                </p>
+                <h3>第二步：输入或载入文本</h3>
+                <p>把提示词、文章或代码粘贴到左侧输入框；也可以点击“载入示例”快速看效果，或点击“上传文本文件”选择一个本地文本文件。首次切换到某个 GPT
+                    分词器时，需要下载约 1.1 MB 或 2.4 MB 的本地词表，之后会被浏览器缓存，再次切换无需等待。提示词内容可以使用“清空”按钮一次性移除。
+                </p>
+                <h3>第三步：读取结果并按需估算费用</h3>
+                <p>右侧实时显示 Token 数、模式徽标和各项指标；勾选“显示 Token
+                    切分”可查看切分预览。需要估算费用时，在下方填写输入单价、输出单价和预计输出 Token 数，费用会随输入即时重算。点击“复制结果”可把当前统计摘要复制到剪贴板。
+                </p>
+            </div>
+
+            <div class="info-section">
+                <h2>典型应用场景</h2>
+                <p><strong>提示词工程：</strong>调整系统提示词或 few-shot 示例时，先确认它占用了多少 Token，再决定给用户输入留多少上下文预算；也可以对比中文和英文两种写法的 Token 成本差异。</p>
+                <p><strong>API 成本核算：</strong>把一条典型请求粘贴进来，得到输入 Token 数，再填入输出单价和预计输出长度，估算单次调用成本；批量任务前可先做量级判断。</p>
+                <p><strong>RAG 与长文本切分：</strong>把整篇文档或章节粘进来，统计 Token 数，结合模型上下文窗口估算需要切成多少块、每块预留多少重叠。</p>
+                <p><strong>切换模型前评估：</strong>同一个提示词分别用 <code>o200k_base</code> 与 <code>cl100k_base</code>
+                    统计，确认换成其他模型后上下文是否仍然放得下。</p>
+
+                <h2>特点与优势</h2>
+                <div class="feature-list">
+                    <span class="feature-tag">本地处理，文本不上传</span>
+                    <span class="feature-tag">o200k_base 精确分词</span>
+                    <span class="feature-tag">cl100k_base 精确分词</span>
+                    <span class="feature-tag">Token 切分可视化</span>
+                    <span class="feature-tag">Token ID 悬停查看</span>
+                    <span class="feature-tag">其他模型字符估算</span>
+                    <span class="feature-tag">自定义单价费用计算</span>
+                    <span class="feature-tag">支持上传文本文件</span>
+                    <span class="feature-tag">无需注册，即用即走</span>
+                </div>
+
+                <div class="warning-box">
+                    <p><strong>注意事项：</strong></p>
+                    <ul>
+                        <li>精确计数只对 <code>o200k_base</code> 与 <code>cl100k_base</code> 两个分词器有效，其他模型选“按字符估算”时结果仅是近似值。</li>
+                        <li>工具只统计输入框中的正文，不包含对话角色标记、系统消息封装、工具调用定义、图片/音频等额外 Token。</li>
+                        <li>本页没有内置模型价格表；费用估算完全依赖你填写的单价，不包含提示缓存折扣、批量折扣或阶梯计费。</li>
+                        <li>切分预览最多显示前 400 个 Token，Token 总数本身不受影响；超长文本建议拆分后统计。</li>
+                        <li>所有计算在浏览器本地完成，关闭页面后输入内容即清除；公共设备建议配合无痕模式使用。</li>
+                    </ul>
+                </div>
+
+                <h2>常见问题</h2>
+                <h3>问：GPT-4o 和 GPT-4 的 Token 数为什么不同？</h3>
+                <p><strong>答：</strong>两者使用的分词词表不同。GPT-4o、GPT-4.1、GPT-5、o3、o4-mini 等使用
+                    <code>o200k_base</code>，GPT-4、GPT-3.5-turbo、text-embedding-3 等使用
+                    <code>cl100k_base</code>。同一段文本在两种分词器下会切成不同的 Token 序列。本页同时打包了两份词表，切换顶部的模型 / 分词器即可分别精确统计。
+                </p>
+                <h3>问：Claude、Gemini 等其他模型的估算准确吗？</h3>
+                <p><strong>答：</strong>不保证准确。它们没有随站点打包的官方离线分词器，“按字符估算”只按经验公式处理：中日韩字符约 1 字 = 1
+                    token，其他字符约 4 字符 = 1 token，再向上取整。经验公式适合快速判断量级；精确计费请使用对应厂商的 tokenizer 或 API
+                    计数接口。</p>
+                <h3>问：为什么这里的 GPT Token 数和 OpenAI 账单不完全一样？</h3>
+                <p><strong>答：</strong>本页只统计你粘贴的正文。实际请求中，系统提示词、对话角色标记、消息分隔符、函数调用定义、图片和音频等都会额外消耗
+                    Token，不同模型版本的消息模板也可能变化。因此正文统计和账单存在差异属于正常现象；正式核算请以官方计费接口与账单为准。</p>
+                <h3>问：Token 切分预览里为什么会出现 [E4 B8] 这样的内容？</h3>
+                <p><strong>答：</strong>GPT 分词器以字节为单位合并 Token，部分汉字的 UTF-8
+                    字节会被拆到相邻的两个或多个 Token 中。单个 Token 无法独立解码成完整字符时，工具会以十六进制字节形式显示（如
+                    <code>[E4 B8]</code>）。把相邻 Token 拼起来即可还原原文，不影响 Token 总数。</p>
+                <h3>问：我的文本会被上传吗？词表从哪里来？</h3>
+                <p><strong>答：</strong>不会上传。分词词表来自开源库
+                    <strong>gpt-tokenizer</strong>（MIT 协议），已经随站点静态资源放在本地；输入文本只在当前浏览器内存里计算，可用浏览器 F12 的
+                    Network 面板确认没有文本相关的网络请求。首次切换到某个分词器时会读取约 1.1 MB（<code>cl100k_base</code>）或约 2.4
+                    MB（<code>o200k_base</code>）的本地词表文件。</p>
+                <h3>问：费用估算包含缓存折扣和阶梯价吗？</h3>
+                <p><strong>答：</strong>不包含。费用估算只按线性公式计算输入费用与输出费用之和：输入 Token × 输入单价 ÷ 1,000,000 +
+                    预计输出 Token × 输出单价 ÷ 1,000,000。提示缓存折扣、批量接口折扣、阶梯价、最低消费都不在计算范围内。页面不内置价格表，单价请按官方当前美元价格自行填写。</p>
+                <h3>问：文本长度有上限吗？</h3>
+                <p><strong>答：</strong>页面没有设置硬性字符上限，计数耗时随文本长度线性增长。几十万字符的文本通常在本地几十到几百毫秒内完成；数
+                    MB 的文本可能受浏览器内存与预览渲染影响变慢，建议分段统计。</p>
+            </div>
+        </div>
+
+        <div class="info-section" style="grid-column: 1 / -1;">
+            <h2>估算示例：同一段文本在不同模式下的差异</h2>
+            <h3>输入文本</h3>
+            <p class="code-block">请把下面这句话翻译成英文：
+人工智能正在改变我们编写代码的方式。
+
+Translate the following sentence into English: Artificial intelligence is changing how we write code.</p>
+            <h3>不同模式下的结果（以当前词表版本为准）</h3>
+            <p class="code-block">o200k_base（GPT-4o / GPT-4.1 / o 系列）：精确分词，Token 数较少，中文常见词往往能合并成单个 Token
+cl100k_base（GPT-4 / GPT-3.5 / Embedding）：精确分词，同一段文本的 Token 数通常与 o200k_base 不同
+按字符估算（Claude / Gemini 等）：不加载词表，按 中日韩字符 × 1 + 其他字符 ÷ 4 向上取整，仅作量级参考</p>
+            <p>切换顶部的分词器即可观察数字变化；选择估算模式时，统计结果会显示“粗略估算”徽标与提示，并关闭切分预览。</p>
+        </div>
+
+        <div class="info-section" style="grid-column: 1 / -1;">
+            <h2>使用最佳实践</h2>
+            <div class="warning-box">
+                <ul>
+                    <li><strong>先确认编码再计数：</strong>目标模型是 GPT-4o / GPT-4.1 就选 <code>o200k_base</code>，GPT-4 / GPT-3.5 就选 <code>cl100k_base</code>；编码选错会让结果偏离实际值。</li>
+                    <li><strong>给消息封装留余量：</strong>对话角色标记、系统消息和工具定义都会额外占用 Token，实际预算应在正文计数基础上预留冗余，并用官方接口核对一次。</li>
+                    <li><strong>用切分预览理解语言差异：</strong>中文、英文、代码和 emoji 的 Token 密度不同，观察切分预览能帮助你改写提示词，减少不必要的 Token 消耗。</li>
+                    <li><strong>费用估算只作量级参考：</strong>单价请填写官方当前美元价格；缓存命中、批量接口和阶梯价需要以官方账单为准。</li>
+                    <li><strong>长文本分段处理：</strong>数 MB 的文本建议拆成章节分别统计；需要清理行或对比版本时可搭配站内的行处理工具与文本对比器。</li>
+                </ul>
+            </div>
+        </div>
+
+        <div id="note-footer-container" data-tool-url="index.html" data-btn-color="#2563EB"></div>
+
+        <div class="related-tools">
+            <h2>相关工具推荐</h2>
+            <div class="tool-links">
+                <a href="/tool/lines/" class="tool-link">行处理工具</a>
+                <a href="/tool/diff/" class="tool-link">文本内容对比器</a>
+                <a href="/tool/stats/" class="tool-link">数据统计器</a>
+                <a href="/tool/text-format/" class="tool-link">文本内容格式化</a>
+            </div>
+        </div>
+
+        <div id="footer-container">
+            <footer class="footer">
+                <p>&copy; 2026 Helpoke 助点站. 保留所有权利.</p>
+                <p>
+                    <a href="/privacy/" title="隐私政策"><i class="fas fa-lock"></i> 隐私政策</a> |
+                    <a href="/terms/" title="服务条款"><i class="fas fa-file-contract"></i> 服务条款</a> |
+                    <a href="/about/" title="关于我们"><i class="fas fa-user"></i> 关于我们</a> |
+                    <a href="/contact/" title="联系我们"><i class="fas fa-envelope"></i> 联系我们</a>
+                </p>
+            </footer>
+        </div>
+    </div>
+</body>
+
+</html>

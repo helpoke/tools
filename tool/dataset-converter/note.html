@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="微调数据集格式转换工具使用说明与常见问题：Alpaca、ShareGPT、OpenAI messages 三种格式的字段规则与转换映射，JSON 数组与 JSONL 输入解析方式，错误条目的判定原因，以及本地处理的隐私边界。">
+    <meta name="keywords" content="微调数据集格式转换教程, Alpaca格式说明, ShareGPT字段, OpenAI messages格式, JSONL数据集, SFT数据转换, 大模型微调数据">
+    <meta name="author" content="余一叶知秋尽">
+    <link rel="icon" href="/common/img/helpoke.webp" type="image/x-icon">
+    <script src="/common/js/theme-init.js?v=202612162102"></script>
+    <title>微调数据集格式转换使用说明与 FAQ | Helpoke 助点站</title>
+    <meta property="og:title" content="微调数据集格式转换使用说明与 FAQ | Helpoke 助点站">
+    <meta property="og:description" content="Alpaca、ShareGPT、OpenAI messages 互转规则、输入输出格式与常见问题说明。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://helpoke.com/tool/dataset-converter/note.html">
+    <meta property="og:site_name" content="Helpoke">
+    <meta property="og:locale" content="zh_CN">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://helpoke.com/tool/dataset-converter/note.html">
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": "工具支持哪三种微调数据格式？字段分别是什么？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "支持 Alpaca、ShareGPT 与 OpenAI messages 三种格式。Alpaca 每条为 {instruction, input, output, system?}；ShareGPT 每条为 {conversations:[{from,value}]}，from 取 system/human/gpt；OpenAI messages 每条为 {messages:[{role,content}]}，role 取 system/user/assistant。输入可粘贴 JSON 数组或 JSONL，输出可选 OpenAI messages JSON、OpenAI messages JSONL、ShareGPT 或 Alpaca。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "自动识别输入格式的规则是什么？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "自动识别是逐条进行的：对象包含字符串类型的 instruction 或 output 时判定为 Alpaca；包含 conversations 数组时判定为 ShareGPT；包含 messages 数组时判定为 OpenAI messages。如果条目同时出现多类字段，按上述顺序优先判定，也可以手动在“输入格式”中强制指定。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "为什么转成 Alpaca 时有些多轮对话条目报错？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Alpaca 格式本身只描述单轮指令：instruction、input 与 output。因此输出为 Alpaca 时，工具要求每条数据在提取 system 后恰好包含 1 条 user 与 1 条 assistant，且顺序为 user 在前、assistant 在后；多轮对话、只有单条消息或顺序不符的条目会被跳过并在错误列表中给出原因。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Alpaca 的 input 字段在转换后去了哪里？还能转回来吗？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Alpaca 转为 OpenAI messages 或 ShareGPT 时，user 消息内容为 instruction；如果 input 非空，则用空行（\\n\\n）拼接到 instruction 之后。反向转回 Alpaca 时，整段 user 内容会写入 instruction，input 置为空字符串，因此原始 instruction 与 input 的切分不会被还原，这是为了避免靠换行猜分界造成误切。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "哪些条目会被判定为错误？错误条目会影响其他数据吗？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "常见错误包括：条目不是 JSON 对象；缺少必需字段或字段类型不对；ShareGPT 的 from 不是 system/human/gpt；OpenAI messages 的 role 不是 system/user/assistant 或 content 不是字符串；消息内容为空；输出 Alpaca 时不是单轮 user→assistant；JSONL 某一行不是合法 JSON。转换是逐条独立进行的，错误条目不会进入输出，也不影响其他有效条目，结果区下方会列出每条错误的序号和原因。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "转换后的数据会保留原始字段吗？比如额外的 id、source 等字段。",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "不会。转换只输出目标格式的标准字段：OpenAI messages 只保留 messages 数组（system 存在时在首位），ShareGPT 只保留 conversations 数组，Alpaca 只保留 instruction、input、output 与可选 system。原始数据中的 id、source、category 等附加字段不会保留；如果需要保留，建议在转换后自行按相同顺序合并。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "数据集会被上传到服务器吗？可以处理多大的数据？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "不会上传。JSON 解析、格式识别、转换与导出全部在当前浏览器内完成，页面不发起任何与转换相关的网络请求，关闭或刷新页面后输入与结果即清除。工具本身没有硬性条数限制，但结果区采用整段文本渲染，建议单次处理控制在数千条以内；更大的数据集建议先按 JSONL 拆分文件分批转换。"
+                }
+            }
+        ]
+    }
+    </script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.8;
+            min-height: 100vh;
+        }
+
+        .note-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(90deg, #0d9488 0%, #134e4a 100%);
+            color: white;
+            padding: 50px 30px;
+            text-align: center;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .back-link {
+            display: inline-block;
+            padding: 8px 20px;
+            margin: 0 10px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            text-decoration: none;
+            border-radius: 20px;
+            transition: background 0.3s;
+        }
+
+        .back-link:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .info-section {
+            background: var(--bg-card);
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: var(--box-shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .info-section h2 {
+            color: #0d9488;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid #0d9488;
+            font-size: 1.5rem;
+        }
+
+        .info-section h2:not(:first-child) {
+            margin-top: 30px;
+        }
+
+        .info-section h3 {
+            color: var(--primary-color);
+            margin: 25px 0 15px;
+            font-size: 1.2rem;
+        }
+
+        .info-section p {
+            font-size: 1.05rem;
+            margin-bottom: 15px;
+            text-indent: 2em;
+        }
+
+        .info-section ul {
+            padding-left: 30px;
+            margin-bottom: 15px;
+        }
+
+        .info-section li {
+            margin-bottom: 10px;
+            font-size: 1.02rem;
+        }
+
+        code {
+            background: var(--bg-tertiary);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9em;
+        }
+
+        .code-block {
+            text-indent: 0 !important;
+            padding: 14px !important;
+            background: var(--bg-tertiary);
+            border-radius: 6px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.85rem;
+            white-space: pre-wrap;
+            word-break: break-all;
+            border: 1px solid var(--border-color);
+        }
+
+        .feature-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .feature-tag {
+            background: var(--bg-tertiary);
+            color: #0d9488;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.95rem;
+        }
+
+        .warning-box {
+            background: var(--bg-tertiary);
+            border-left: 4px solid var(--warning-color);
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+            border-top: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .warning-box p {
+            margin-bottom: 0 !important;
+            text-indent: 0 !important;
+        }
+
+        @media (max-width: 768px) {
+            .content-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .info-section,
+            .related-tools {
+                padding: 20px;
+            }
+        }
+    </style>
+
+    <link rel="stylesheet" href="style.css?v=202612162102">
+    <link rel="stylesheet" href="/common/css/style.css?v=202612162102">
+    <link rel="stylesheet" href="/common/css/note.css?v=202612162102">
+    <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=202612162102">
+    <script src="/common/js/ads.js?v=202612162102" async></script>
+    <script src="/common/js/theme.js?v=202612162102" defer></script>
+    <script src="/common/js/note.js?v=202612162102" defer></script>
+    <script src="/common/js/layout.js?v=202612162102" defer></script>
+</head>
+
+<body>
+    <div class="note-container">
+        <header>
+            <h1>微调数据集格式转换 - 使用说明与 FAQ</h1>
+            <p class="subtitle">在浏览器本地把 Alpaca、ShareGPT、OpenAI messages 三种微调数据格式互相转换，逐条校验并导出 JSON / JSONL</p>
+            <a href="/" class="back-link"><i class="fas fa-home"></i> 返回首页</a>
+            <a href="index.html" class="back-link"><i class="fas fa-exchange-alt"></i> 使用工具</a>
+        </header>
+
+        <div class="content-wrapper">
+            <div class="info-section">
+                <h2>什么是微调数据集格式转换工具？</h2>
+                <p>同一条“指令 — 回复”或多轮对话样本，在不同微调框架里需要写成不同格式：LLaMA-Factory 等框架常用 Alpaca 的 <code>instruction / input / output</code>，社区开源对话数据集大量使用 ShareGPT 的 <code>conversations</code> 数组，而 OpenAI 兼容接口和许多训练脚本要求 <code>messages</code> 数组。把一批数据换一种格式，往往要写脚本或手工改写，过程中还容易漏字段、把多轮对话压成一条。</p>
+                <p>本工具把解析与转换放在浏览器本地完成：粘贴 JSON 数组或 JSONL，选择输入格式（默认自动识别）与输出格式，右侧实时给出转换结果。每条数据独立处理，格式有误的条目不会拖垮整批输出，而是被跳过并列入错误清单，方便你回到原始数据中逐条修正。</p>
+                <p>工具面向的是<strong>格式清洗与结构转换</strong>：它不会调用模型、不会改写消息内容，也不会自动补齐缺失的字段；内容中的空白只做首尾修剪，正文用词保持不变。</p>
+
+                <h2>支持的输入与输出</h2>
+                <p><strong>输入格式：</strong></p>
+                <ul>
+                    <li><strong>整体 JSON：</strong>以 <code>[...]</code> 表示的数组，或单个 JSON 对象（会被视为一条）。</li>
+                    <li><strong>JSONL：</strong>每行一个 JSON 对象，空行会被忽略；某一行解析失败只记为这一行错误。</li>
+                    <li><strong>Alpaca：</strong><code>{ "instruction": "...", "input": "...", "output": "...", "system": "..." }</code>，其中 <code>input</code> 与 <code>system</code> 可省略。</li>
+                    <li><strong>ShareGPT：</strong><code>{ "conversations": [{ "from": "human", "value": "..." }, { "from": "gpt", "value": "..." }] }</code>，支持 <code>system / human / gpt</code> 三种 from。</li>
+                    <li><strong>OpenAI messages：</strong><code>{ "messages": [{ "role": "user", "content": "..." }] }</code>，支持 <code>system / user / assistant</code> 三种 role，content 必须为字符串。</li>
+                </ul>
+                <p><strong>输出格式：</strong></p>
+                <ul>
+                    <li><strong>OpenAI messages（JSON）：</strong>缩进数组，每条为 <code>{"messages":[...]}</code>，system 存在时置于 messages 首位。</li>
+                    <li><strong>OpenAI messages（JSONL）：</strong>每行一个 <code>{"messages":[...]}</code> 对象，适合直接作为训练脚本输入。</li>
+                    <li><strong>ShareGPT（JSON）：</strong>每条为 <code>{"conversations":[{"from":"human|gpt|system","value":"..."}]}</code>。</li>
+                    <li><strong>Alpaca（JSON）：</strong>每条为 <code>{"instruction":"...","input":"","output":"...","system":"..."}</code>，仅支持单轮对话。</li>
+                </ul>
+
+                <h2>如何快速开始？</h2>
+                <h3>第一步：粘贴数据集</h3>
+                <p>把数据集粘贴到左侧“原始数据集”输入框，或点击“载入示例”载入两条 Alpaca 示例。输入既可以是整体 JSON 数组，也可以是逐行 JSONL；输入框下方会显示字符数。</p>
+                <h3>第二步：选择输入格式与输出格式</h3>
+                <p>“输入格式”默认是“自动识别”，会按条目字段判断格式；如果数据集的字段与某格式一致但你希望强制按该格式解释，可以手动选择。再在“输出格式”中选择 OpenAI messages（JSON / JSONL）、ShareGPT 或 Alpaca。</p>
+                <h3>第三步：查看结果与错误清单</h3>
+                <p>右侧会实时显示转换结果、统计信息（解析总数、成功条数、失败条数、输出字符数）。若有条目未能转换，下方会出现红色错误列表，标注“第 N 条：原因”，方便定位原始数据中的问题。</p>
+                <h3>第四步：复制或下载</h3>
+                <p>确认结果无误后点击“复制结果”复制到剪贴板，或点击“下载文件”保存：输出为 OpenAI messages（JSONL）时下载 <code>dataset.jsonl</code>，其余格式下载 <code>dataset.json</code>。</p>
+            </div>
+
+            <div class="info-section">
+                <h2>典型应用场景</h2>
+                <p><strong>算法工程师迁移训练数据：</strong>团队原先用 Alpaca 收集了数千条指令微调样本，新训练脚本只接受 <code>messages</code> 数组。将数据粘贴进来后选择输出“OpenAI messages（JSONL）”，逐条核对错误列表后下载，直接喂给训练脚本。</p>
+                <p><strong>整理开源 ShareGPT 数据集：</strong>从社区下载的多轮对话数据里混有 <code>function_call</code> 等异常角色或空消息。转换为 OpenAI messages 格式时，这些条目会被单独列出并跳过，其余数据完整导出。</p>
+                <p><strong>训练前数据质检：</strong>把待训练数据按目标格式转换一遍，通过错误清单快速发现缺少 <code>output</code>、角色拼写不一致、消息顺序错误等问题，比直接在训练时报错定位更快。</p>
+                <p><strong>多格式交付：</strong>同一份数据先后选择 ShareGPT 与 Alpaca 输出，快速得到两份交付格式；需要单轮指令数据时，把多轮对话数据集转成 Alpaca，错误列表会明确告诉你哪些样本是多轮的，需要单独裁剪。</p>
+
+                <h2>特点与优势</h2>
+                <div class="feature-list">
+                    <span class="feature-tag">纯本地处理，数据不上传</span>
+                    <span class="feature-tag">Alpaca / ShareGPT / OpenAI 互转</span>
+                    <span class="feature-tag">JSON 数组与 JSONL 输入</span>
+                    <span class="feature-tag">逐条自动识别输入格式</span>
+                    <span class="feature-tag">逐条校验与错误序号定位</span>
+                    <span class="feature-tag">单条错误不影响整批输出</span>
+                    <span class="feature-tag">一键复制与 JSON / JSONL 下载</span>
+                    <span class="feature-tag">无需注册，即用即走</span>
+                </div>
+
+                <h2>常见问题（FAQ）</h2>
+                <h3>问：工具支持哪三种微调数据格式？字段分别是什么？</h3>
+                <p><strong>答：</strong>支持 Alpaca、ShareGPT 与 OpenAI messages 三种格式。Alpaca 每条为 <code>{instruction, input, output, system?}</code>；ShareGPT 每条为 <code>{conversations:[{from,value}]}</code>，from 取 system/human/gpt；OpenAI messages 每条为 <code>{messages:[{role,content}]}</code>，role 取 system/user/assistant。输入可粘贴 JSON 数组或 JSONL，输出可选 OpenAI messages JSON、OpenAI messages JSONL、ShareGPT 或 Alpaca。</p>
+                <h3>问：自动识别输入格式的规则是什么？</h3>
+                <p><strong>答：</strong>自动识别是逐条进行的：对象包含字符串类型的 <code>instruction</code> 或 <code>output</code> 时判定为 Alpaca；包含 <code>conversations</code> 数组时判定为 ShareGPT；包含 <code>messages</code> 数组时判定为 OpenAI messages。如果条目同时出现多类字段，按上述顺序优先判定，也可以手动在“输入格式”中强制指定。</p>
+                <h3>问：为什么转成 Alpaca 时有些多轮对话条目报错？</h3>
+                <p><strong>答：</strong>Alpaca 格式本身只描述单轮指令：instruction、input 与 output。因此输出为 Alpaca 时，工具要求每条数据在提取 system 后恰好包含 1 条 user 与 1 条 assistant，且顺序为 user 在前、assistant 在后；多轮对话、只有单条消息或顺序不符的条目会被跳过并在错误列表中给出原因。</p>
+                <h3>问：Alpaca 的 input 字段在转换后去了哪里？还能转回来吗？</h3>
+                <p><strong>答：</strong>Alpaca 转为 OpenAI messages 或 ShareGPT 时，user 消息内容为 instruction；如果 input 非空，则用空行（<code>\n\n</code>）拼接到 instruction 之后。反向转回 Alpaca 时，整段 user 内容会写入 instruction，input 置为空字符串，因此原始 instruction 与 input 的切分不会被还原，这是为了避免靠换行猜分界造成误切。</p>
+                <h3>问：哪些条目会被判定为错误？错误条目会影响其他数据吗？</h3>
+                <p><strong>答：</strong>常见错误包括：条目不是 JSON 对象；缺少必需字段或字段类型不对；ShareGPT 的 from 不是 system/human/gpt；OpenAI messages 的 role 不是 system/user/assistant 或 content 不是字符串；消息内容为空；输出 Alpaca 时不是单轮 user→assistant；JSONL 某一行不是合法 JSON。转换是逐条独立进行的，错误条目不会进入输出，也不影响其他有效条目，结果区下方会列出每条错误的序号和原因。</p>
+                <h3>问：转换后的数据会保留原始字段吗？比如额外的 id、source 等字段。</h3>
+                <p><strong>答：</strong>不会。转换只输出目标格式的标准字段：OpenAI messages 只保留 messages 数组（system 存在时在首位），ShareGPT 只保留 conversations 数组，Alpaca 只保留 instruction、input、output 与可选 system。原始数据中的 id、source、category 等附加字段不会保留；如果需要保留，建议在转换后自行按相同顺序合并。</p>
+                <h3>问：数据集会被上传到服务器吗？可以处理多大的数据？</h3>
+                <p><strong>答：</strong>不会上传。JSON 解析、格式识别、转换与导出全部在当前浏览器内完成，页面不发起任何与转换相关的网络请求，关闭或刷新页面后输入与结果即清除。工具本身没有硬性条数限制，但结果区采用整段文本渲染，建议单次处理控制在数千条以内；更大的数据集建议先按 JSONL 拆分文件分批转换。</p>
+
+                <h2>使用最佳实践与注意事项</h2>
+                <div class="warning-box">
+                    <p><strong>提示：</strong>转换前请先备份原始数据集。工具只按通用规则映射字段，不会保留额外字段，也不会还原 Alpaca 原始 instruction / input 的切分，正式训练前建议抽样核对几条转换结果。</p>
+                </div>
+                <ul>
+                    <li>输出为 Alpaca 前，先在右侧错误清单确认多轮对话是否被大量跳过；如有需要，先把多轮样本裁剪为单轮再转换。</li>
+                    <li>录入数据时多条样本之间不要写逗号（JSONL），整段数组则要注意括号与逗号完整，否则会被判为非法 JSON。</li>
+                    <li>含 <code>tool</code>、<code>function</code> 等角色或 content 为多模态数组的 OpenAI 数据会被记为错误，需要先自行精简为纯文本 system/user/assistant 消息。</li>
+                    <li>下载后建议用文本对比器或训练框架自带的校验命令抽查格式，确认字段名与框架文档一致。</li>
+                    <li>所有处理均在本地完成，数据只存在于当前页面内存中，关闭页面即清除，请及时下载需要保留的结果。</li>
+                </ul>
+
+                <h2>相关工具推荐</h2>
+                <ul>
+                    <li><a href="/tool/chatml-converter/">对话转 ChatML / Messages</a> —— 把原始聊天记录解析为 ChatML 文本或 OpenAI messages 数组。</li>
+                    <li><a href="/tool/chat-to-markdown/">AI 对话清洗转 Markdown</a> —— 识别角色前缀、清洗时间戳与空行后输出 Markdown 或 JSONL。</li>
+                    <li><a href="/tool/token-counter/">AI Token 计算器</a> —— 使用本地分词器核对微调样本的 Token 长度。</li>
+                    <li><a href="/tool/rag-chunker/">RAG 文本分块工具</a> —— 处理长文本文档并导出适合检索的 JSONL 数据。</li>
+                </ul>
+                <p style="text-indent:0; margin-top:20px; color: var(--text-secondary); font-size: 0.95rem;">
+                    <a href="index.html" style="color:#0d9488; text-decoration:none;">← 返回微调数据集格式转换工具主页</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="description"
+        content="免费的大模型显存估算工具，在浏览器本地按参数量、权重精度、层数、隐藏维度、注意力头数、KV 头数、KV 精度、上下文长度与批大小估算推理所需显存：分别列出模型权重、KV Cache、额外开销与每 Token KV 大小，内置 Llama、Qwen、Mistral、Mixtral、Phi、DeepSeek 等模型预设。无需注册，数据不上传。">
+    <meta name="keywords" content="大模型显存估算,LLM显存计算,KV Cache计算,推理显存估算,模型权重显存,GQA显存计算,MLA显存计算,DeepSeek显存,GPU显存需求,LLM推理部署">
+    <meta name="author" content="余一叶知秋尽">
+    <link rel="icon" href="/common/img/helpoke.webp" type="image/x-icon">
+    <!-- 初始化主题 -->
+    <script src="/common/js/theme-init.js?v=202612162102"></script>
+    <!-- i18n 初始化 -->
+    <script src="/common/js/i18n/i18n-init.js?v=202612162102"></script>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; 
+    script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://*.googlesyndication.com https://*.doubleclick.net https://*.googleadservices.com https://*.adtrafficquality.google https://*.cloudflareinsights.com https://*.google.com; 
+    style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://*.googlesyndication.com; 
+    font-src 'self' https://cdnjs.cloudflare.com data:; 
+    img-src 'self' data: blob: https:; 
+    media-src 'self' blob:; 
+    worker-src 'self' blob:; 
+    connect-src 'self' blob: https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.googleadservices.com https://*.adtrafficquality.google https://cloudflareinsights.com https://*.cloudflareinsights.com; 
+    frame-src 'self' https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google https://*.googlesyndication.com https://googleads.g.doubleclick.net;">
+    <meta name="robots" content="index, follow">
+    <title>大模型显存估算 - LLM 权重与 KV Cache 推理显存计算 | Helpoke 助点站</title>
+    <meta property="og:title" content="大模型显存估算 - LLM 权重与 KV Cache 推理显存计算 | Helpoke 助点站">
+    <meta property="og:description"
+        content="按参数量、权重精度、层数、隐藏维度、注意力头数、KV 头数、KV 精度、上下文长度与批大小估算大模型推理所需显存，分别列出模型权重、KV Cache、额外开销与每 Token KV 大小。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://helpoke.com/tool/vram-calculator/">
+    <meta property="og:site_name" content="Helpoke">
+    <meta property="og:locale" content="zh_CN">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta property="og:image" content="https://helpoke.com/common/img/helpoke.webp">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="大模型显存估算 - LLM 权重与 KV Cache 推理显存计算">
+    <meta name="twitter:description"
+        content="输入模型结构与推理参数，本地估算模型权重、KV Cache 与额外开销显存，内置 Llama 3.1、Qwen2.5、Mistral 等模型预设。">
+    <meta name="twitter:image" content="https://helpoke.com/common/img/helpoke.webp">
+    <link rel="canonical" href="https://helpoke.com/tool/vram-calculator/">
+    <link rel="alternate" hreflang="zh" href="https://helpoke.com/tool/vram-calculator/">
+    <link rel="alternate" hreflang="x-default" href="https://helpoke.com/tool/vram-calculator/">
+
+    <link rel="stylesheet" href="/common/css/style.css?v=202612162102">
+    <link rel="stylesheet" href="/common/css/utils.css?v=202612162102">
+    <link rel="stylesheet" href="/common/css/i18n.css?v=202612162102">
+    <link rel="stylesheet" href="style.css?v=202612162102">
+    <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=202612162102">
+
+    <script src="/common/js/ads.js?v=202612162102" async></script>
+
+    <script src="/common/js/i18n/i18n.js?v=202612162102" defer></script>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "大模型显存估算",
+        "description": "免费在线大模型显存估算工具，在浏览器本地按参数量、权重精度、层数、隐藏维度、注意力头数、KV 头数、KV 精度、上下文长度与批大小估算推理显存，分别列出模型权重、KV Cache、额外开销与每 Token KV 大小，内置常见模型预设。Estimate LLM inference VRAM for weights and KV cache locally in your browser.",
+        "url": "https://helpoke.com/tool/vram-calculator/",
+        "applicationCategory": "https://schema.org/DeveloperTool",
+        "inLanguage": ["zh-CN", "en-US"],
+        "featureList": [
+            "按参数量与权重精度估算模型权重显存",
+            "支持 MHA / GQA / MQA 的 KV Cache 估算",
+            "可调上下文长度、批大小与额外开销百分比",
+            "显示每 Token KV Cache 大小",
+            "内置 Llama、Qwen、Mistral、Mixtral、Phi、DeepSeek 等模型参数预设，DeepSeek 按 MLA 结构估算 KV Cache",
+            "实时计算与一键复制结果，纯本地处理"
+        ],
+        "operatingSystem": "Web",
+        "author": {
+            "@type": "Organization",
+            "name": "Helpoke",
+            "url": "https://helpoke.com/"
+        },
+        "offers": {
+            "@type": "Offer",
+            "price": 0,
+            "priceCurrency": "CNY",
+            "availability": "https://schema.org/InStock"
+        }
+    }
+    </script>
+</head>
+
+<body>
+    <!-- Navigation component container -->
+    <div id="nav-container"></div>
+
+    <main class="main">
+        <section class="page-hero">
+            <h1 data-i18n="tool.vramCalculator.title">大模型显存估算</h1>
+            <a href="note.html" class="doc-link"><span data-i18n="common.buttons.viewDoc">查看详细使用文档与 FAQ</span></a>
+            <a href="javascript:void(0)" id="back-home-link" title="to home"><span
+                    data-i18n="common.buttons.backHome">返回首页</span></a>
+            <p data-i18n="tool.vramCalculator.desc">按参数量、权重精度、层数、隐藏维度、注意力头数、KV 头数、KV 精度、上下文长度与批大小，在浏览器本地估算大模型推理所需的权重、KV Cache 与总显存，并显示每 Token 的 KV Cache 大小。
+            </p>
+            <p class="description" data-i18n="common.privacyNote">
+                *（<b><em>所有处理完全在您本地浏览器中完成，本站绝不收集、不存储、不传播、不上传您的任何数据文件</em></b>）</p>
+        </section>
+        <div class="container">
+            <div class="vc-layout">
+                <div class="vc-form">
+                    <div class="vc-form-header">
+                        <h2 data-i18n="tool.vramCalculator.form.title">模型与推理配置</h2>
+                        <button id="reset-btn" data-i18n="tool.vramCalculator.form.reset">恢复默认</button>
+                    </div>
+                    <div class="vc-grid">
+                        <div class="vc-field vc-field-full">
+                            <label for="preset-select" data-i18n="tool.vramCalculator.form.preset">预设模型</label>
+                            <select id="preset-select">
+                                <option value="llama31-8b" data-i18n="tool.vramCalculator.form.presetLlama318b">Llama 3.1 8B</option>
+                                <option value="llama31-70b" data-i18n="tool.vramCalculator.form.presetLlama3170b">Llama 3.1 70B</option>
+                                <option value="llama31-405b" data-i18n="tool.vramCalculator.form.presetLlama31405b">Llama 3.1 405B</option>
+                                <option value="qwen25-7b" data-i18n="tool.vramCalculator.form.presetQwen257b">Qwen2.5 7B</option>
+                                <option value="qwen25-14b" data-i18n="tool.vramCalculator.form.presetQwen2514b">Qwen2.5 14B</option>
+                                <option value="qwen25-32b" data-i18n="tool.vramCalculator.form.presetQwen2532b">Qwen2.5 32B</option>
+                                <option value="qwen25-72b" data-i18n="tool.vramCalculator.form.presetQwen2572b">Qwen2.5 72B</option>
+                                <option value="mistral-7b" data-i18n="tool.vramCalculator.form.presetMistral7b">Mistral 7B v0.1</option>
+                                <option value="mixtral-8x7b" data-i18n="tool.vramCalculator.form.presetMixtral8x7b">Mixtral 8x7B</option>
+                                <option value="phi3-mini" data-i18n="tool.vramCalculator.form.presetPhi3Mini">Phi-3 Mini 3.8B</option>
+                                <option value="deepseek-v2" data-i18n="tool.vramCalculator.form.presetDeepseekV2">DeepSeek-V2 236B（MLA）</option>
+                                <option value="deepseek-v3" data-i18n="tool.vramCalculator.form.presetDeepseekV3">DeepSeek-V3 / R1 671B（MLA）</option>
+                                <option value="custom" data-i18n="tool.vramCalculator.form.presetCustom">自定义</option>
+                            </select>
+                        </div>
+                        <div class="vc-field">
+                            <label for="param-count" data-i18n="tool.vramCalculator.form.params">参数量（B）</label>
+                            <input type="number" id="param-count" min="0.1" step="0.1" value="8.03" inputmode="decimal">
+                        </div>
+                        <div class="vc-field">
+                            <label for="weight-dtype" data-i18n="tool.vramCalculator.form.weightDtype">权重精度</label>
+                            <select id="weight-dtype">
+                                <option value="4" data-i18n="tool.vramCalculator.form.dtypeFp32">FP32（4 字节/参数）</option>
+                                <option value="2" selected data-i18n="tool.vramCalculator.form.dtypeFp16">FP16 / BF16（2 字节/参数）</option>
+                                <option value="1" data-i18n="tool.vramCalculator.form.dtypeInt8">INT8 / FP8（1 字节/参数）</option>
+                                <option value="0.5" data-i18n="tool.vramCalculator.form.dtypeInt4">INT4（0.5 字节/参数）</option>
+                            </select>
+                        </div>
+                        <div class="vc-field">
+                            <label for="layers" data-i18n="tool.vramCalculator.form.layers">层数（layers）</label>
+                            <input type="number" id="layers" min="1" step="1" value="32" inputmode="numeric">
+                        </div>
+                        <div class="vc-field">
+                            <label for="hidden-size" data-i18n="tool.vramCalculator.form.hiddenSize">隐藏维度（hidden size）</label>
+                            <input type="number" id="hidden-size" min="1" step="1" value="4096" inputmode="numeric">
+                        </div>
+                        <div class="vc-field">
+                            <label for="num-heads" data-i18n="tool.vramCalculator.form.heads">注意力头数</label>
+                            <input type="number" id="num-heads" min="1" step="1" value="32" inputmode="numeric">
+                        </div>
+                        <div class="vc-field">
+                            <label for="kv-heads" data-i18n="tool.vramCalculator.form.kvHeads">KV 头数（GQA）</label>
+                            <input type="number" id="kv-heads" min="1" step="1" value="8" inputmode="numeric">
+                        </div>
+                        <div class="vc-field">
+                            <label for="kv-dtype" data-i18n="tool.vramCalculator.form.kvDtype">KV 精度</label>
+                            <select id="kv-dtype">
+                                <option value="2" selected data-i18n="tool.vramCalculator.form.kvDtypeFp16">FP16 / BF16（2 字节）</option>
+                                <option value="1" data-i18n="tool.vramCalculator.form.kvDtypeFp8">FP8 / INT8（1 字节）</option>
+                            </select>
+                        </div>
+                        <div class="vc-field">
+                            <label for="seq-len" data-i18n="tool.vramCalculator.form.seqLen">上下文长度（序列）</label>
+                            <input type="number" id="seq-len" min="1" step="1" value="4096" inputmode="numeric">
+                        </div>
+                        <div class="vc-field">
+                            <label for="batch-size" data-i18n="tool.vramCalculator.form.batchSize">批大小（batch）</label>
+                            <input type="number" id="batch-size" min="1" step="1" value="1" inputmode="numeric">
+                        </div>
+                        <div class="vc-field">
+                            <label for="overhead" data-i18n="tool.vramCalculator.form.overhead">额外开销（%）</label>
+                            <input type="number" id="overhead" min="0" step="1" value="10" inputmode="decimal">
+                        </div>
+                    </div>
+                    <div id="preset-note" class="vc-preset-note" hidden></div>
+                </div>
+
+                <div class="vc-result">
+                    <div class="vc-result-header">
+                        <h2 data-i18n="tool.vramCalculator.result.title">估算结果</h2>
+                        <button id="copy-btn" data-i18n="tool.vramCalculator.result.copy">复制结果</button>
+                    </div>
+                    <div id="vc-error" class="vc-error"></div>
+                    <div class="vc-total-card">
+                        <div class="vc-total-label" data-i18n="tool.vramCalculator.result.totalLabel">预计总显存需求</div>
+                        <div class="vc-total-value" id="total-value">—</div>
+                        <div class="vc-total-sub" id="total-sub"></div>
+                    </div>
+                    <div class="vc-cards">
+                        <div class="vc-card">
+                            <div class="vc-card-label" data-i18n="tool.vramCalculator.result.weights">模型权重</div>
+                            <div class="vc-card-value" id="weights-value">—</div>
+                        </div>
+                        <div class="vc-card">
+                            <div class="vc-card-label" data-i18n="tool.vramCalculator.result.kv">KV Cache 总量</div>
+                            <div class="vc-card-value" id="kv-value">—</div>
+                        </div>
+                        <div class="vc-card">
+                            <div class="vc-card-label" data-i18n="tool.vramCalculator.result.overhead">额外开销</div>
+                            <div class="vc-card-value" id="overhead-value">—</div>
+                        </div>
+                        <div class="vc-card">
+                            <div class="vc-card-label" data-i18n="tool.vramCalculator.result.kvPerToken">每 Token KV Cache</div>
+                            <div class="vc-card-value" id="kv-token-value">—</div>
+                        </div>
+                    </div>
+                    <div class="vc-note" data-i18n="tool.vramCalculator.result.note">按 1 GiB = 1024³ 字节计算，包含模型权重、KV Cache 与按比例估算的额外开销（框架、激活值等），不含显卡驱动与 CUDA 上下文占用，结果仅供参考。</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.vramCalculator.intro.title">工具介绍</h3>
+                </header>
+                <div class="info-content">
+                    <h4 data-i18n="tool.vramCalculator.intro.problemTitle">为什么需要大模型显存估算工具</h4>
+                    <ul>
+                        <li data-i18n="tool.vramCalculator.intro.problem1">部署本地大模型前最常被问的问题是“这张卡跑不跑得动”：参数量只决定权重占用，上下文长度、并发批大小与 KV Cache 精度还会显著影响总显存，靠经验拍脑袋容易买错卡或显存溢出。</li>
+                        <li data-i18n="tool.vramCalculator.intro.problem2">在线显存计算器多需要把模型参数提交到服务器，也不一定支持 GQA（分组查询注意力）与 KV 量化；本工具在浏览器本地直接按公式计算，可自由调整层数、隐藏维度与 KV 头数。</li>
+                        <li data-i18n="tool.vramCalculator.intro.problem3">同一模型选择 FP16、INT8 或 INT4 权重以及 FP16 / FP8 KV Cache 时显存差距很大，需要一个能实时切换配置、对比不同上下文长度与批大小结果的工具。</li>
+                    </ul>
+                    <h4 data-i18n="tool.vramCalculator.intro.coreTitle">核心功能</h4>
+                    <ul>
+                        <li data-i18n="tool.vramCalculator.intro.core1">权重显存估算：按参数量 × 权重精度字节数计算模型权重占用，支持 FP32（4 字节）、FP16/BF16（2 字节）、INT8/FP8（1 字节）与 INT4（0.5 字节）。</li>
+                        <li data-i18n="tool.vramCalculator.intro.core2">KV Cache 估算：按 2 × 层数 × KV 头数 × head_dim × KV 精度字节数计算每 Token 的 KV 大小，再乘以上下文长度与批大小，支持 MHA / GQA / MQA 结构。</li>
+                        <li data-i18n="tool.vramCalculator.intro.core3">预设与实时反馈：内置 Llama 3.1（8B / 70B / 405B）、Qwen2.5（7B / 14B / 32B / 72B）、Mistral 7B、Mixtral 8x7B、Phi-3 Mini 与 DeepSeek（V2 236B、V3 / R1 671B，按 MLA 估算 KV Cache）预设，修改任意参数立即重算，显示权重、KV Cache、额外开销、每 Token KV 大小与总显存，并支持一键复制结果。</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.vramCalculator.instructions.title">使用说明</h3>
+                </header>
+                <div class="info-content">
+                    <ol>
+                        <li data-i18n="tool.vramCalculator.instructions.step1">在“预设模型”中选择一个接近的模型（如 Llama 3.1 8B），工具会自动填入参数量、层数、隐藏维度、注意力头数与 KV 头数；也可以选择“自定义”手动填写。</li>
+                        <li data-i18n="tool.vramCalculator.instructions.step2">选择权重精度（默认 FP16 / BF16）与 KV 精度（默认 FP16 / BF16），并按部署计划填写上下文长度、批大小与额外开销百分比（默认 10%）。</li>
+                        <li data-i18n="tool.vramCalculator.instructions.step3">右侧会实时显示预计总显存、模型权重、KV Cache 总量、额外开销与每 Token KV Cache 大小；若输入不合法（如 KV 头数大于注意力头数），顶部会给出具体提示。</li>
+                        <li data-i18n="tool.vramCalculator.instructions.step4">点击“复制结果”可复制一份包含配置与分项数值的文本摘要，便于贴到部署方案或群里讨论；点击“恢复默认”回到 Llama 3.1 8B 默认配置。</li>
+                    </ol>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.vramCalculator.notes.title">注意事项</h3>
+                </header>
+                <div class="info-content">
+                    <ul>
+                        <li data-i18n="tool.vramCalculator.notes.note1">估算基于静态公式：权重显存 = 参数量 × 10⁹ × 权重字节数 / 1024³，KV Cache = 2 × 层数 × KV 头数 × head_dim × KV 字节数 × 序列长度 × 批大小 / 1024³，其中 head_dim = 隐藏维度 / 注意力头数，单位为 GiB。</li>
+                        <li data-i18n="tool.vramCalculator.notes.note2">额外开销按“权重 + KV Cache”的百分比估算，用于粗略覆盖框架缓冲、激活值与碎片，不含显卡驱动、CUDA 上下文与显存对齐开销；生产部署建议留出 1–2 GiB 余量。</li>
+                        <li data-i18n="tool.vramCalculator.notes.note3">隐藏维度必须能被注意力头数整除，KV 头数不能大于注意力头数；预设模型参数取自公开模型配置，如与原模型配置文件（config.json）不一致，请以配置文件为准手动修改。</li>
+                        <li data-i18n="tool.vramCalculator.notes.note4">本工具只做理论估算，不考虑量化校准误差、分页注意力实现差异或 CPU offload 等情况；所有计算在浏览器本地完成，不联网、不上传任何输入。</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.vramCalculator.scenarios.title">典型场景</h3>
+                </header>
+                <div class="info-content">
+                    <ul>
+                        <li data-i18n="tool.vramCalculator.scenarios.s1">本地部署选卡：计划用 24GB 显卡部署 Llama 3.1 8B 做 8K 上下文推理，先把序列长度改为 8192、批大小设为 4，确认总显存是否仍有余量。</li>
+                        <li data-i18n="tool.vramCalculator.scenarios.s2">量化方案对比：同一模型分别选择 FP16、INT8 与 INT4 权重精度，对比权重与总显存差异，评估量化后能否放进目标显卡。</li>
+                        <li data-i18n="tool.vramCalculator.scenarios.s3">长上下文评估：固定模型与批大小，把上下文长度从 4K 提高到 32K，观察 KV Cache 增长与每 Token KV 大小，判断是否需要 FP8 KV Cache。</li>
+                        <li data-i18n="tool.vramCalculator.scenarios.s4">服务器容量规划：按目标并发数设置批大小，估算单卡或单实例显存上限，为多卡切分与批量部署提供初步依据。</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.vramCalculator.guide.scenarioTitle">适用场景：本地 LLM 推理显存估算与配置对比</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="tool.vramCalculator.guide.scenarioIntro">本工具在浏览器内按公开的显存计算公式完成全部估算，不请求任何外部接口。所有结果以 GiB 显示（1 GiB = 1024³ 字节），每 Token KV Cache 以 KB 显示（1 KB = 1024 字节）。</p>
+                    <h4 data-i18n="tool.vramCalculator.guide.tableTitle">输入参数与计算口径速查</h4>
+                    <table class="info-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="tool.vramCalculator.guide.thScene">项目</th>
+                                <th data-i18n="tool.vramCalculator.guide.thEffect">计算方式</th>
+                                <th data-i18n="tool.vramCalculator.guide.thTip">注意事项</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td data-i18n="tool.vramCalculator.guide.row1Scene">模型权重</td>
+                                <td data-i18n="tool.vramCalculator.guide.row1Effect">参数量（B）× 10⁹ × 权重字节数 ÷ 1024³，单位 GiB</td>
+                                <td data-i18n="tool.vramCalculator.guide.row1Tip">FP16/BF16 为 2 字节，INT8/FP8 为 1 字节，INT4 按 0.5 字节估算</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="tool.vramCalculator.guide.row2Scene">每 Token KV Cache</td>
+                                <td data-i18n="tool.vramCalculator.guide.row2Effect">2（K 与 V）× 层数 × KV 头数 × head_dim × KV 字节数，head_dim = 隐藏维度 ÷ 注意力头数</td>
+                                <td data-i18n="tool.vramCalculator.guide.row2Tip">MHA 时 KV 头数等于注意力头数；GQA/MQA 时 KV 头数更少，KV Cache 显著下降</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="tool.vramCalculator.guide.row3Scene">KV Cache 总量</td>
+                                <td data-i18n="tool.vramCalculator.guide.row3Effect">每 Token KV Cache × 上下文长度 × 批大小 ÷ 1024³，单位 GiB</td>
+                                <td data-i18n="tool.vramCalculator.guide.row3Tip">按每条序列都占满上下文长度估算，属于偏保守的上限口径</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="tool.vramCalculator.guide.row4Scene">额外开销</td>
+                                <td data-i18n="tool.vramCalculator.guide.row4Effect">（模型权重 + KV Cache）× 额外开销百分比</td>
+                                <td data-i18n="tool.vramCalculator.guide.row4Tip">默认 10%，用于粗略覆盖框架缓冲与激活值；不含驱动与 CUDA 上下文</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="tool.vramCalculator.guide.row5Scene">预计总显存</td>
+                                <td data-i18n="tool.vramCalculator.guide.row5Effect">模型权重 + KV Cache 总量 + 额外开销</td>
+                                <td data-i18n="tool.vramCalculator.guide.row5Tip">生产部署建议在结果基础上再预留 1–2 GiB 余量</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="tool.vramCalculator.guide.tipsTitle">估算建议</h4>
+                    <ul>
+                        <li data-i18n="tool.vramCalculator.guide.tip1">优先从预设模型开始，再到模型仓库核对 config.json 中的 num_hidden_layers、hidden_size、num_attention_heads 与 num_key_value_heads。</li>
+                        <li data-i18n="tool.vramCalculator.guide.tip2">长上下文场景下 KV Cache 往往超过权重本身，可对比 FP16 与 FP8 KV 精度，或减少批大小来腾出显存。</li>
+                        <li data-i18n="tool.vramCalculator.guide.tip3">估算结果适合做初步容量规划，最终还需要在目标显卡上实测推理框架的显存占用。</li>
+                    </ul>
+                    <h4 data-i18n="tool.vramCalculator.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="tool.vramCalculator.guide.mistake1">把 B（十亿参数）与 GB 混为一谈：1B 参数在 FP16 下约 1.86 GiB，而不是 1 GiB。</li>
+                        <li data-i18n="tool.vramCalculator.guide.mistake2">以为 KV Cache 与上下文长度无关：KV Cache 随序列长度与批大小线性增长，长上下文场景必须单独估算。</li>
+                        <li data-i18n="tool.vramCalculator.guide.mistake3">忽略 GQA 结构：用注意力头数直接替代 KV 头数会高估 KV Cache 数倍，请填写模型实际的 KV 头数。</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.vramCalculator.guide.relatedTitle">相关工具</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="tool.vramCalculator.guide.relatedIntro">部署与选型时可以搭配这些工具：</p>
+                    <ul class="related-tools">
+                        <li><a href="/tool/token-counter/" data-i18n="tool.vramCalculator.guide.rel1">AI Token 计算器</a></li>
+                        <li><a href="/tool/file-size/" data-i18n="tool.vramCalculator.guide.rel2">文件大小换算</a></li>
+                        <li><a href="/tool/embedding-similarity/" data-i18n="tool.vramCalculator.guide.rel3">Embedding 相似度计算</a></li>
+                        <li><a href="/tool/prompt-template/" data-i18n="tool.vramCalculator.guide.rel4">Prompt 模板工具</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="tool.vramCalculator.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-16。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
+        </div>
+
+        <!-- Footer component container -->
+        <div id="footer-container">
+            <footer class="footer">
+                <p data-i18n="footer.copyright">&copy; 2026 Helpoke 助点站. 保留所有权利.</p>
+                <p>
+                    <a href="/privacy/" data-i18n="footer.privacy" title="隐私政策"><i class="fas fa-lock"></i> 隐私政策</a>
+                    |
+                    <a href="/terms/" data-i18n="footer.terms" title="服务条款"><i class="fas fa-file-contract"></i>
+                        服务条款</a> |
+                    <a href="/about/" data-i18n="footer.about" title="关于我们"><i class="fas fa-user"></i> 关于我们</a> |
+                    <a href="/contact/" data-i18n="footer.contact" title="联系我们"><i class="fas fa-envelope"></i>
+                        联系我们</a>
+                </p>
+            </footer>
+        </div>
+    </main>
+    <script src="/common/js/utils.js?v=202612162102" defer></script>
+    <script src="/common/js/theme.js?v=202612162102" defer></script>
+    <script src="/common/js/tools-data.js?v=202612162102" defer></script>
+    <script src="/common/js/nav.js?v=202612162102" defer></script>
+    <script src="script.js?v=202612162102" defer></script>
+
+</body>
+
+</html>

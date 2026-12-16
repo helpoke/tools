@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="description"
+        content="免费的 RAG 文本分块工具，在浏览器本地把长文本切成适合向量检索的文本块：支持按字符、估算 Token、段落、自定义分隔符四种切分方式，可设置块大小与重叠，实时统计每块字符数与估算 Token，并导出 JSON / JSONL。无需注册，文本不上传。">
+    <meta name="keywords" content="RAG文本分块,文本切分工具,Chunk切分,向量检索分块,Token分块,文本重叠切分,JSONL导出,RAG预处理,知识库分块">
+    <meta name="author" content="余一叶知秋尽">
+    <link rel="icon" href="/common/img/helpoke.webp" type="image/x-icon">
+    <!-- 初始化主题 -->
+    <script src="/common/js/theme-init.js?v=202612162102"></script>
+    <!-- i18n 初始化 -->
+    <script src="/common/js/i18n/i18n-init.js?v=202612162102"></script>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; 
+    script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://*.googlesyndication.com https://*.doubleclick.net https://*.googleadservices.com https://*.adtrafficquality.google https://*.cloudflareinsights.com https://*.google.com; 
+    style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://*.googlesyndication.com; 
+    font-src 'self' https://cdnjs.cloudflare.com data:; 
+    img-src 'self' data: blob: https:; 
+    media-src 'self' blob:; 
+    worker-src 'self' blob:; 
+    connect-src 'self' blob: https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.googleadservices.com https://*.adtrafficquality.google https://cloudflareinsights.com https://*.cloudflareinsights.com; 
+    frame-src 'self' https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google https://*.googlesyndication.com https://googleads.g.doubleclick.net;">
+    <meta name="robots" content="index, follow">
+    <title>RAG 文本分块工具 - 按字符/Token/段落/分隔符切分并导出 JSONL | Helpoke 助点站</title>
+    <meta property="og:title" content="RAG 文本分块工具 - 按字符/Token/段落/分隔符切分并导出 JSONL | Helpoke 助点站">
+    <meta property="og:description"
+        content="在浏览器本地把长文本切成适合 RAG 检索的文本块：支持按字符、估算 Token、段落、自定义分隔符切分，可设置块大小与重叠，实时显示每块字符数与估算 Token，支持导出 JSON / JSONL。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://helpoke.com/tool/rag-chunker/">
+    <meta property="og:site_name" content="Helpoke">
+    <meta property="og:locale" content="zh_CN">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta property="og:image" content="https://helpoke.com/common/img/helpoke.webp">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="RAG 文本分块工具 - 在线切分长文本并导出 JSONL">
+    <meta name="twitter:description"
+        content="按字符/估算 Token/段落/分隔符切分长文本，自定义块大小与重叠，统计每块字符数和估算 Token，一键复制或导出 JSON/JSONL，纯本地处理。">
+    <meta name="twitter:image" content="https://helpoke.com/common/img/helpoke.webp">
+    <link rel="canonical" href="https://helpoke.com/tool/rag-chunker/">
+    <link rel="alternate" hreflang="zh" href="https://helpoke.com/tool/rag-chunker/">
+    <link rel="alternate" hreflang="x-default" href="https://helpoke.com/tool/rag-chunker/">
+
+    <link rel="stylesheet" href="/common/css/style.css?v=202612162102">
+    <link rel="stylesheet" href="/common/css/utils.css?v=202612162102">
+    <link rel="stylesheet" href="/common/css/i18n.css?v=202612162102">
+    <link rel="stylesheet" href="style.css?v=202612162102">
+    <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=202612162102">
+
+    <script src="/common/js/ads.js?v=202612162102" async></script>
+
+    <script src="/common/js/i18n/i18n.js?v=202612162102" defer></script>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "RAG 文本分块工具",
+        "description": "免费在线 RAG 文本分块工具，在浏览器本地把长文本按字符、估算 Token、段落或自定义分隔符切分为文本块，支持设置块大小与重叠，实时统计每块字符数与估算 Token，并可复制或导出 JSON / JSONL。Split long text into RAG-ready chunks locally in your browser by characters, estimated tokens, paragraphs or custom delimiters, with size/overlap control and JSON/JSONL export.",
+        "url": "https://helpoke.com/tool/rag-chunker/",
+        "applicationCategory": "https://schema.org/DeveloperTool",
+        "inLanguage": ["zh-CN", "en-US"],
+        "featureList": [
+            "按固定字符数切分并支持重叠",
+            "按估算 Token 数切分并支持重叠",
+            "按段落合并切分，超长段落自动再拆分",
+            "按自定义分隔符切分",
+            "实时显示每块字符数与估算 Token",
+            "一键复制 JSONL、导出 JSON / JSONL",
+            "纯本地处理，文本不上传"
+        ],
+        "operatingSystem": "Web",
+        "author": {
+            "@type": "Organization",
+            "name": "Helpoke",
+            "url": "https://helpoke.com/"
+        },
+        "offers": {
+            "@type": "Offer",
+            "price": 0,
+            "priceCurrency": "CNY",
+            "availability": "https://schema.org/InStock"
+        }
+    }
+    </script>
+</head>
+
+<body>
+    <!-- Navigation component container -->
+    <div id="nav-container"></div>
+
+    <main class="main">
+        <section class="page-hero">
+            <h1 data-i18n="tool.ragChunker.title">RAG 文本分块工具</h1>
+            <a href="note.html" class="doc-link"><span data-i18n="common.buttons.viewDoc">查看详细使用文档与 FAQ</span></a>
+            <a href="javascript:void(0)" id="back-home-link" title="to home"><span
+                    data-i18n="common.buttons.backHome">返回首页</span></a>
+            <p data-i18n="tool.ragChunker.desc">在浏览器本地把长文档切成适合向量检索的文本块：支持按字符、估算 Token、段落、自定义分隔符切分，可设置块大小与重叠，实时查看每块字符数与估算 Token，并导出 JSON / JSONL。
+            </p>
+            <p class="description" data-i18n="common.privacyNote">
+                *（<b><em>所有处理完全在您本地浏览器中完成，本站绝不收集、不存储、不传播、不上传您的任何数据文件</em></b>）</p>
+        </section>
+        <div class="container">
+            <div class="rc-options">
+                <div class="option-group">
+                    <label for="mode-select" data-i18n="tool.ragChunker.options.mode">分块方式</label>
+                    <select id="mode-select">
+                        <option value="chars" data-i18n="tool.ragChunker.options.modeChars">固定字符数</option>
+                        <option value="tokens" data-i18n="tool.ragChunker.options.modeTokens">估算 Token 数</option>
+                        <option value="paragraph" data-i18n="tool.ragChunker.options.modeParagraph">按段落</option>
+                        <option value="separator" data-i18n="tool.ragChunker.options.modeSeparator">按分隔符</option>
+                    </select>
+                </div>
+                <div class="option-group" id="size-group">
+                    <label for="chunk-size" data-i18n="tool.ragChunker.options.chunkSize">块大小</label>
+                    <input type="number" id="chunk-size" min="1" step="1" value="500" inputmode="numeric">
+                    <span class="unit-hint" id="size-unit">字符</span>
+                </div>
+                <div class="option-group" id="overlap-group">
+                    <label for="chunk-overlap" data-i18n="tool.ragChunker.options.overlap">重叠</label>
+                    <input type="number" id="chunk-overlap" min="0" step="1" value="50" inputmode="numeric">
+                    <span class="unit-hint" id="overlap-unit">字符</span>
+                </div>
+                <div class="option-group" id="separator-group" style="display:none;">
+                    <label for="separator-input" data-i18n="tool.ragChunker.options.separator">分隔符</label>
+                    <input type="text" id="separator-input" value="\n\n" spellcheck="false"
+                        data-i18n-placeholder="tool.ragChunker.options.separatorPlaceholder"
+                        placeholder="支持 \n、\t 等转义，默认空行（\n\n）">
+                </div>
+            </div>
+
+            <div class="editor-container">
+                <div class="input-section">
+                    <div class="section-header">
+                        <h2 data-i18n="tool.ragChunker.input.title">原始文本</h2>
+                        <button id="example-btn" data-i18n="tool.ragChunker.input.example">载入示例</button>
+                        <button id="clear-btn" data-i18n="common.buttons.clear">清空</button>
+                    </div>
+                    <textarea id="rc-input" spellcheck="false"
+                        data-i18n-placeholder="tool.ragChunker.input.placeholder"
+                        placeholder="粘贴需要切分的长文本，例如知识库文档、产品手册或论文内容…"></textarea>
+                    <div id="input-stats" class="stats-bar"></div>
+                </div>
+
+                <div class="result-section">
+                    <div class="section-header">
+                        <h2 data-i18n="tool.ragChunker.result.title">分块结果</h2>
+                        <button id="copy-jsonl-btn" data-i18n="tool.ragChunker.result.copyJsonl">复制 JSONL</button>
+                        <button id="export-json-btn" data-i18n="tool.ragChunker.result.exportJson">导出 JSON</button>
+                        <button id="export-jsonl-btn" data-i18n="tool.ragChunker.result.exportJsonl">导出 JSONL</button>
+                    </div>
+                    <div id="result-stats" class="stats-bar"></div>
+                    <div id="chunk-list" class="rc-chunk-list">
+                        <div class="rc-empty" data-i18n="tool.ragChunker.result.empty">输入文本后这里会显示分块结果</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.ragChunker.intro.title">工具介绍</h3>
+                </header>
+                <div class="info-content">
+                    <h4 data-i18n="tool.ragChunker.intro.problemTitle">为什么需要 RAG 文本分块工具</h4>
+                    <ul>
+                        <li data-i18n="tool.ragChunker.intro.problem1">向量检索要求先把长文档切成大小合适的块（Chunk）。手工复制粘贴切分既费时又难以控制长度，块太大检索不精准，块太小又容易丢失上下文。</li>
+                        <li data-i18n="tool.ragChunker.intro.problem2">不少在线切分网站需要把文档贴到服务器处理，涉及内部资料或客户文档时有泄露风险；本工具全程在当前浏览器内完成切分，内容不会上传。</li>
+                        <li data-i18n="tool.ragChunker.intro.problem3">不同嵌入模型对块长度、重叠的要求不同，需要能快速调整块大小和重叠比例并直观看到每一块的实际长度，再导出成脚本可直接读取的 JSON / JSONL。</li>
+                    </ul>
+                    <h4 data-i18n="tool.ragChunker.intro.coreTitle">核心功能</h4>
+                    <ul>
+                        <li data-i18n="tool.ragChunker.intro.core1">四种切分方式：固定字符数、估算 Token 数、按段落合并（超长段落自动再拆分）、按自定义分隔符（支持 \n、\t 等转义写法）严格切分。</li>
+                        <li data-i18n="tool.ragChunker.intro.core2">块大小与重叠可调：字符与 Token 模式按设定大小滑动切分并保留重叠；段落模式按块大小合并相邻段落，重叠参数表示带入下一块的段落数量。</li>
+                        <li data-i18n="tool.ragChunker.intro.core3">实时统计与导出：每块显示序号、字符数与估算 Token，底部汇总块数、平均长度和最长块；支持一键复制 JSONL、导出 JSON 与 JSONL 文件。</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.ragChunker.instructions.title">使用说明</h3>
+                </header>
+                <div class="info-content">
+                    <ol>
+                        <li data-i18n="tool.ragChunker.instructions.step1">在顶部选择“分块方式”：处理中文长文档常用固定字符数或按段落，对接 GPT 嵌入模型时可选择估算 Token 数，已有固定分节标记的文档可选按分隔符。</li>
+                        <li data-i18n="tool.ragChunker.instructions.step2">设置“块大小”和“重叠”：例如 500 字符、重叠 50 字符；切换到按分隔符时，在“分隔符”输入框中填写分隔字符串（默认空行 \n\n）。</li>
+                        <li data-i18n="tool.ragChunker.instructions.step3">在左侧粘贴文本，或点击“载入示例”快速体验；右侧会实时列出每一块的序号、字符数、估算 Token 与内容预览。</li>
+                        <li data-i18n="tool.ragChunker.instructions.step4">点击“复制 JSONL”直接复制结果，或点击“导出 JSON / 导出 JSONL”下载文件，用于后续嵌入与入库脚本。</li>
+                    </ol>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.ragChunker.notes.title">注意事项</h3>
+                </header>
+                <div class="info-content">
+                    <ul>
+                        <li data-i18n="tool.ragChunker.notes.note1">Token 为本地估算值：中日韩字符按约 1 字 = 1 Token、其他字符按约 4 字符 = 1 Token 累加后向上取整，不是官方分词器结果。需要精确 GPT 计数请搭配站内“AI Token 计算器”。</li>
+                        <li data-i18n="tool.ragChunker.notes.note2">固定字符数与估算 Token 模式会在字符边界直接切分，不保证切在句子结尾；希望保持语义完整请优先使用“按段落”或“按分隔符”模式。</li>
+                        <li data-i18n="tool.ragChunker.notes.note3">重叠值必须小于块大小：在字符和 Token 模式下，重叠大于等于块大小会自动收敛为“块大小 - 1”；段落模式下重叠段落数超过单块段落数时会自动退化为向前移动一块，避免死循环。</li>
+                        <li data-i18n="tool.ragChunker.notes.note4">按分隔符模式为严格切分：每段直接成为一块，空段会被丢弃，不应用块大小和重叠；分隔符为空时不会生成结果并会提示。所有处理均在本地浏览器完成，关闭页面即清除。</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.ragChunker.scenarios.title">典型场景</h3>
+                </header>
+                <div class="info-content">
+                    <ul>
+                        <li data-i18n="tool.ragChunker.scenarios.s1">知识库搭建：把产品手册、FAQ 文档按 500 字左右切块并保留 50 字重叠，导出 JSONL 后写入向量数据库，提升检索命中率。</li>
+                        <li data-i18n="tool.ragChunker.scenarios.s2">长文档问答：处理论文或合同前先按段落合并切分，保持条款段落完整，再将每块送入嵌入模型与问答流水线。</li>
+                        <li data-i18n="tool.ragChunker.scenarios.s3">嵌入模型调参：同一篇文档分别用 300 / 500 / 800 字符切分，观察块数、平均长度和最长块，找到召回效果与成本的平衡点。</li>
+                        <li data-i18n="tool.ragChunker.scenarios.s4">日志与记录拆分：已有固定分隔标记（如 ==== 或自定义分隔符）的批量记录，按分隔符严格切分后直接导出给下游脚本。</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.ragChunker.guide.scenarioTitle">适用场景：本地文本切分、长度统计与 JSONL 导出</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="tool.ragChunker.guide.scenarioIntro">本工具在浏览器内完成全部文本解析与切分，不请求任何外部接口。切分结果可以通过统计栏核对，导出文件只包含切分后的文本和长度统计字段，不包含原始文件的任何元数据。</p>
+                    <h4 data-i18n="tool.ragChunker.guide.tableTitle">切分方式与行为速查</h4>
+                    <table class="info-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="tool.ragChunker.guide.thScene">项目</th>
+                                <th data-i18n="tool.ragChunker.guide.thEffect">实际行为</th>
+                                <th data-i18n="tool.ragChunker.guide.thTip">注意事项</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td data-i18n="tool.ragChunker.guide.row1Scene">固定字符数</td>
+                                <td data-i18n="tool.ragChunker.guide.row1Effect">按 Unicode 字符数（码点）滑动切分，每块最多为设定大小，相邻块保留设定重叠</td>
+                                <td data-i18n="tool.ragChunker.guide.row1Tip">会在句子中间断开；不会拆坏 emoji 等多字节字符</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="tool.ragChunker.guide.row2Scene">估算 Token 数</td>
+                                <td data-i18n="tool.ragChunker.guide.row2Effect">按中日韩字符 1 Token/字、其他字符 0.25 Token/字符累加，尽量装满设定 Token 数后切分</td>
+                                <td data-i18n="tool.ragChunker.guide.row2Tip">结果仅用于控制块长度量级，不等于 GPT 等模型的精确 Token 数</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="tool.ragChunker.guide.row3Scene">按段落</td>
+                                <td data-i18n="tool.ragChunker.guide.row3Effect">以空行分段，相邻段落合并到不超过块大小，超长段落按块大小再拆；重叠为带入下块的段落数</td>
+                                <td data-i18n="tool.ragChunker.guide.row3Tip">段落间以空行重新连接；重叠段落数受单块段落数限制</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="tool.ragChunker.guide.row4Scene">按分隔符</td>
+                                <td data-i18n="tool.ragChunker.guide.row4Effect">按填写的分隔字符串严格切分，每段为一块并去除首尾空白，空段丢弃</td>
+                                <td data-i18n="tool.ragChunker.guide.row4Tip">分隔符支持 \n、\t、\r 等转义；不使用块大小与重叠设置</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="tool.ragChunker.guide.row5Scene">导出格式</td>
+                                <td data-i18n="tool.ragChunker.guide.row5Effect">JSON 包含 source、mode、chunkSize、overlap 与 chunks 数组；JSONL 每行一个 {index, text, chars, tokens} 对象</td>
+                                <td data-i18n="tool.ragChunker.guide.row5Tip">列表超过 500 块时仅预览前 500 块，复制与导出仍包含全部结果</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="tool.ragChunker.guide.tipsTitle">分块参数建议</h4>
+                    <ul>
+                        <li data-i18n="tool.ragChunker.guide.tip1">先按段落切分观察自然段长度，再决定块大小；一般中文知识库可从 300–600 字、重叠 10%–20% 开始试验。</li>
+                        <li data-i18n="tool.ragChunker.guide.tip2">面向检索的文档建议保留重叠，避免关键句恰好落在两块边界上被拆散；面向摘要或分类的文档可以不加重叠。</li>
+                        <li data-i18n="tool.ragChunker.guide.tip3">切分后可用站内数据统计器核对块数量与长度分布，用 AI Token 计算器精确统计关键块的 Token 数。</li>
+                    </ul>
+                    <h4 data-i18n="tool.ragChunker.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="tool.ragChunker.guide.mistake1">把估算 Token 当成官方分词结果：估算只按字符类型加权，与实际 GPT 分词可能相差 10%–30%。</li>
+                        <li data-i18n="tool.ragChunker.guide.mistake2">以为块大小是硬性上限：段落模式中单个超长段落会被继续拆分成多块，各行长度不会超过块大小但可能在中途断开。</li>
+                        <li data-i18n="tool.ragChunker.guide.mistake3">以为工具会自动调用嵌入模型：本工具只负责切分与导出，不会发起任何网络请求或向量化操作。</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.ragChunker.guide.relatedTitle">相关工具</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="tool.ragChunker.guide.relatedIntro">切分前后可以搭配这些工具使用：</p>
+                    <ul class="related-tools">
+                        <li><a href="/tool/token-counter/" data-i18n="tool.ragChunker.guide.rel1">AI Token 计算器</a></li>
+                        <li><a href="/tool/embedding-similarity/" data-i18n="tool.ragChunker.guide.rel2">Embedding 相似度计算</a></li>
+                        <li><a href="/tool/stats/" data-i18n="tool.ragChunker.guide.rel3">数据统计器</a></li>
+                        <li><a href="/tool/lines/" data-i18n="tool.ragChunker.guide.rel4">行处理工具</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="tool.ragChunker.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-16。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
+        </div>
+
+        <!-- Footer component container -->
+        <div id="footer-container">
+            <footer class="footer">
+                <p data-i18n="footer.copyright">&copy; 2026 Helpoke 助点站. 保留所有权利.</p>
+                <p>
+                    <a href="/privacy/" data-i18n="footer.privacy" title="隐私政策"><i class="fas fa-lock"></i> 隐私政策</a>
+                    |
+                    <a href="/terms/" data-i18n="footer.terms" title="服务条款"><i class="fas fa-file-contract"></i>
+                        服务条款</a> |
+                    <a href="/about/" data-i18n="footer.about" title="关于我们"><i class="fas fa-user"></i> 关于我们</a> |
+                    <a href="/contact/" data-i18n="footer.contact" title="联系我们"><i class="fas fa-envelope"></i>
+                        联系我们</a>
+                </p>
+            </footer>
+        </div>
+    </main>
+    <script src="/common/js/utils.js?v=202612162102" defer></script>
+    <script src="/common/js/theme.js?v=202612162102" defer></script>
+    <script src="/common/js/tools-data.js?v=202612162102" defer></script>
+    <script src="/common/js/nav.js?v=202612162102" defer></script>
+    <script src="script.js?v=202612162102" defer></script>
+
+</body>
+
+</html>

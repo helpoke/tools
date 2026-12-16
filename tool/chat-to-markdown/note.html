@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="AI 对话清洗转 Markdown 使用说明与常见问题：角色前缀识别规则、支持的角色别名与格式、时间戳/零宽字符/空行清洗选项、Markdown 与 JSONL 输出结构，以及本地处理隐私说明。">
+    <meta name="keywords" content="AI对话转Markdown教程, 对话记录清洗, 角色前缀识别, 对话转JSONL格式, ChatGPT记录整理, Prompt数据清洗">
+    <meta name="author" content="余一叶知秋尽">
+    <link rel="icon" href="/common/img/helpoke.webp" type="image/x-icon">
+    <script src="/common/js/theme-init.js?v=202612162102"></script>
+    <title>AI 对话清洗转 Markdown 使用说明与 FAQ | Helpoke 助点站</title>
+    <meta property="og:title" content="AI 对话清洗转 Markdown 使用说明与 FAQ | Helpoke 助点站">
+    <meta property="og:description" content="对话角色识别规则、清洗选项、Markdown/JSONL 输出格式与常见问题说明。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://helpoke.com/tool/chat-to-markdown/note.html">
+    <meta property="og:site_name" content="Helpoke">
+    <meta property="og:locale" content="zh_CN">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://helpoke.com/tool/chat-to-markdown/note.html">
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": "支持哪些角色前缀格式？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "支持行首的“用户”“助手”“系统”“其他”以及 User、Assistant、AI、ChatGPT、GPT、Bot、Human、Me、System 等英文角色名，后面跟中文全角冒号或英文半角冒号。前缀前可带 [2024-05-20 10:12] 形式的时间戳，也兼容 Markdown 加粗写法 **User:**、**助手：** 以及二级标题写法 ### Assistant。只有出现在行首的角色前缀才会被识别为新消息。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "多行回复会被切断吗？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "不会。角色前缀所在行开启一条新消息，之后的所有行——包括空行、代码块和列表——都会一直归入这条消息，直到遇到下一个行首角色前缀为止。单条消息内部的换行会被完整保留，并参与清洗（空行压缩只在开启对应选项时生效）。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "第一个角色前缀之前的内容会怎么处理？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "这些内容会被归入“其他（other）”角色，在 Markdown 中以“其他”标题或 **其他：** 显示，在 JSONL 中 role 字段为 other。如果开头只是空白行或说明性文字，可以开启“压缩多余空行”并手动删除，或直接忽略这段 other 消息。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "时间戳清洗会删除哪些格式？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "开启“去除行首时间戳”后，每行开头的日期时间前缀会被移除，支持 [2024-05-20 10:12]、[2024-05-20 10:12:30]、2024/05/20 10:12、[10:12]、10:12:30 - 等写法，前后允许有方括号或圆括号。时间戳出现在正文中间时不会被删除。关闭该选项后，普通内容行的时间戳会保留在正文中；角色行前缀前的时间戳只用于识别角色，不会进入消息内容。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Markdown 和 JSONL 输出有什么区别？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Markdown 适合阅读与归档，支持“## 角色”标题式和“**角色：**”对话加粗式两种样式，角色名跟随界面语言显示；JSONL 适合程序处理，每行一个 JSON 对象，格式固定为 {\"role\":\"user|assistant|system|other\",\"content\":\"消息内容\"}，内容中的换行以 \\n 转义，可直接逐行 JSON.parse。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "上传的对话会被保存或发送吗？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "不会。角色识别、清洗、Markdown/JSONL 生成都在当前浏览器内完成，页面不会把内容发送到服务器，也不会写入 localStorage。关闭或刷新页面后内容即清除，需要保留请及时复制或下载。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "为什么提示未识别到角色前缀？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "通常是因为角色名和内容写在同一行中间，或角色名不在支持的别名列表里，或者冒号前带有其他符号导致前缀不在行首。请确认每条消息单独成段并以“角色名 + 冒号”开头，例如“用户：你好”“Assistant: Hello”；也检查角色名拼写是否为常见的用户 / 助手 / 系统 / User / Assistant / AI / ChatGPT / System 等。"
+                }
+            }
+        ]
+    }
+    </script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.8;
+            min-height: 100vh;
+        }
+
+        .note-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(90deg, #2563eb 0%, #1e3a8a 100%);
+            color: white;
+            padding: 50px 30px;
+            text-align: center;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .back-link {
+            display: inline-block;
+            padding: 8px 20px;
+            margin: 0 10px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            text-decoration: none;
+            border-radius: 20px;
+            transition: background 0.3s;
+        }
+
+        .back-link:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .info-section {
+            background: var(--bg-card);
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: var(--box-shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .info-section h2 {
+            color: #2563eb;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid #2563eb;
+            font-size: 1.5rem;
+        }
+
+        .info-section h2:not(:first-child) {
+            margin-top: 30px;
+        }
+
+        .info-section h3 {
+            color: var(--primary-color);
+            margin: 25px 0 15px;
+            font-size: 1.2rem;
+        }
+
+        .info-section p {
+            font-size: 1.05rem;
+            margin-bottom: 15px;
+            text-indent: 2em;
+        }
+
+        .info-section ul {
+            padding-left: 30px;
+            margin-bottom: 15px;
+        }
+
+        .info-section li {
+            margin-bottom: 10px;
+            font-size: 1.02rem;
+        }
+
+        code {
+            background: var(--bg-tertiary);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9em;
+        }
+
+        .code-block {
+            text-indent: 0 !important;
+            padding: 14px !important;
+            background: var(--bg-tertiary);
+            border-radius: 6px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.85rem;
+            white-space: pre-wrap;
+            word-break: break-all;
+            border: 1px solid var(--border-color);
+        }
+
+        .feature-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .feature-tag {
+            background: var(--bg-tertiary);
+            color: #2563eb;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.95rem;
+        }
+
+        .warning-box {
+            background: var(--bg-tertiary);
+            border-left: 4px solid var(--warning-color);
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+            border-top: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .warning-box p {
+            margin-bottom: 0 !important;
+            text-indent: 0 !important;
+        }
+
+        @media (max-width: 768px) {
+            .content-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .info-section,
+            .related-tools {
+                padding: 20px;
+            }
+        }
+    </style>
+
+    <link rel="stylesheet" href="style.css?v=202612162102">
+    <link rel="stylesheet" href="/common/css/style.css?v=202612162102">
+    <link rel="stylesheet" href="/common/css/note.css?v=202612162102">
+    <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=202612162102">
+    <script src="/common/js/ads.js?v=202612162102" async></script>
+    <script src="/common/js/theme.js?v=202612162102" defer></script>
+    <script src="/common/js/note.js?v=202612162102" defer></script>
+    <script src="/common/js/layout.js?v=202612162102" defer></script>
+</head>
+
+<body>
+    <div class="note-container">
+        <header>
+            <h1>AI 对话清洗转 Markdown - 使用说明与 FAQ</h1>
+            <p class="subtitle">本地识别对话角色、清洗格式噪声，输出规范 Markdown 或 JSONL，方便归档、分享与数据整理</p>
+            <a href="/" class="back-link"><i class="fas fa-home"></i> 返回首页</a>
+            <a href="index.html" class="back-link"><i class="fas fa-comments"></i> 使用工具</a>
+        </header>
+
+        <div class="content-wrapper">
+            <div class="info-section">
+                <h2>什么是 AI 对话清洗转 Markdown 工具？</h2>
+                <p>和 AI 助手沟通时，我们经常需要把聊天记录复制出来：写进博客、贴到群文档、整理成客服话术，或者清洗成结构化数据用于训练与评测。但从聊天界面直接复制出来的文本往往带着一堆问题——每行开头的日期时间戳、不可见的零宽字符、忽多忽少的空行、不统一的角色写法，贴到文档里格式凌乱，交给脚本又难以稳定解析。</p>
+                <p>本工具在浏览器本地完成“解析 + 清洗 + 导出”一整条流程：它按行首角色前缀把对话拆成一条条消息，多行内容会完整归入当前角色；随后按你的勾选项去除时间戳前缀、零宽字符与多余空行；最后按需要输出为 Markdown（标题式或对话加粗式）或 JSONL（每行 <code>{role, content}</code>）。所有处理都在当前页面完成，内容不会上传到服务器。</p>
+                <p>工具不调用任何 AI 接口，也不会自动改写正文措辞。它只解决“格式”问题：把杂乱的聊天文本变成结构清晰、便于阅读或程序读取的规范格式，让你自己决定后续是发布、归档还是进入数据流水线。</p>
+
+                <h2>支持的输入与输出</h2>
+                <p><strong>输入：</strong>任意聊天记录文本。每条消息以行首角色前缀开头，支持中文与英文角色名以及全角 / 半角冒号；支持 <code>[2024-05-20 10:12]</code> 形式的行首时间戳，也兼容 <code>**User:**</code>、<code>**助手：**</code>、<code>### Assistant</code> 等 Markdown 写法。多行回复、代码块与列表无需特殊处理，会一直归入当前角色直到下一个角色前缀。</p>
+                <p><strong>可识别的角色别名：</strong></p>
+                <ul>
+                    <li><strong>system（系统）：</strong><code>System</code>、<code>系统</code>、<code>系统消息</code>、<code>指令</code>。</li>
+                    <li><strong>user（用户）：</strong><code>User</code>、<code>用户</code>、<code>Human</code>、<code>Me</code>、<code>我</code>、<code>提问</code>。</li>
+                    <li><strong>assistant（助手）：</strong><code>Assistant</code>、<code>助手</code>、<code>AI</code>、<code>ChatGPT</code>、<code>GPT</code>、<code>Bot</code>、<code>机器人</code>、<code>模型</code>、<code>回答</code>、<code>答</code>、<code>Claude</code>、<code>Gemini</code>。</li>
+                    <li><strong>other（其他）：</strong>首个角色前缀之前出现的非空内容会自动归入该角色。</li>
+                </ul>
+                <p><strong>输出：</strong></p>
+                <ul>
+                    <li><strong>角色标题式 Markdown：</strong>每条消息为 <code>## 角色</code> 加空行再加正文，消息间以空行分隔。</li>
+                    <li><strong>对话加粗式 Markdown：</strong>每条消息为 <code>**角色：**</code> 加空行再加正文。</li>
+                    <li><strong>JSONL：</strong>每行一个 JSON 对象，例如 <code>{"role":"user","content":"你好"}</code>，共 4 种 role 值：user、assistant、system、other。</li>
+                    <li><strong>统计信息：</strong>结果区显示消息总数、各角色条数与输出字符数；未识别到角色前缀时会给出黄色提示。</li>
+                </ul>
+
+                <h2>如何快速开始？</h2>
+                <h3>第一步：粘贴对话记录</h3>
+                <p>把聊天记录粘贴到左侧“原始对话”输入框，或点击“载入示例”查看带时间戳的标准示例。输入后约 0.2 秒会自动解析并刷新右侧结果，无需点击转换按钮。点击“清空”可移除当前文本。</p>
+                <h3>第二步：选择输出格式与样式</h3>
+                <p>在顶部“输出格式”中选择 Markdown 或 JSONL。选择 Markdown 时，“Markdown 样式”可选“角色标题（## 角色）”或“对话加粗（**角色：**）”；选择 JSONL 时样式选项会自动隐藏。</p>
+                <h3>第三步：勾选清洗选项</h3>
+                <p>按需开关“去除行首时间戳”“去除零宽字符与首尾空白”“压缩多余空行”，三个选项默认全部开启，适合绝大多数从聊天界面复制出来的记录。每次改动都会立即重算结果。</p>
+                <h3>第四步：复制或下载</h3>
+                <p>确认右侧结果与统计无误后，点击“复制结果”写入剪贴板，或点击“下载文件”按当前格式保存为 <code>chat.md</code> 或 <code>chat.jsonl</code>。</p>
+            </div>
+
+            <div class="info-section">
+                <h2>典型应用场景</h2>
+                <p><strong>技术文章与问答归档：</strong>把与 AI 的多轮技术问答清洗为角色标题式 Markdown，直接贴进博客草稿或团队 Wiki，读者能一眼区分提问与解答，不再掺杂时间戳和杂乱空行。</p>
+                <p><strong>客服对话质检：</strong>把导出的客服聊天记录转成 JSONL，脚本按 <code>role</code> 字段统计用户与客服的轮次、字数与响应内容，便于抽样复核与质量分析。</p>
+                <p><strong>大模型训练数据清洗：</strong>整理 SFT 或评测样本时，用本工具去掉复制带出的零宽字符、时间戳与重复空行，输出标准化的 <code>{role, content}</code> 消息序列。</p>
+                <p><strong>Prompt 调优留档：</strong>把多轮调试对话清洗成 Markdown 存入笔记，同时把验证有效的提示词沉淀到本站 Prompt 模板工具中复用。</p>
+
+                <h2>特点与优势</h2>
+                <div class="feature-list">
+                    <span class="feature-tag">纯本地处理，内容不上传</span>
+                    <span class="feature-tag">中英文角色前缀识别</span>
+                    <span class="feature-tag">多行消息完整保留</span>
+                    <span class="feature-tag">时间戳清洗可开关</span>
+                    <span class="feature-tag">零宽字符与空行清洗</span>
+                    <span class="feature-tag">Markdown 两种样式</span>
+                    <span class="feature-tag">JSONL 结构化输出</span>
+                    <span class="feature-tag">一键复制与下载</span>
+                    <span class="feature-tag">无需注册，即用即走</span>
+                </div>
+
+                <h2>常见问题（FAQ）</h2>
+                <h3>问：支持哪些角色前缀格式？</h3>
+                <p><strong>答：</strong>支持行首的“用户”“助手”“系统”“其他”以及 User、Assistant、AI、ChatGPT、GPT、Bot、Human、Me、System 等英文角色名，后面跟中文全角冒号或英文半角冒号。前缀前可带 <code>[2024-05-20 10:12]</code> 形式的时间戳，也兼容 Markdown 加粗写法 <code>**User:**</code>、<code>**助手：**</code> 以及二级标题写法 <code>### Assistant</code>。只有出现在行首的角色前缀才会被识别为新消息。</p>
+                <h3>问：多行回复会被切断吗？</h3>
+                <p><strong>答：</strong>不会。角色前缀所在行开启一条新消息，之后的所有行——包括空行、代码块和列表——都会一直归入这条消息，直到遇到下一个行首角色前缀为止。单条消息内部的换行会被完整保留，并参与清洗（空行压缩只在开启对应选项时生效）。</p>
+                <h3>问：第一个角色前缀之前的内容会怎么处理？</h3>
+                <p><strong>答：</strong>这些内容会被归入“其他（other）”角色，在 Markdown 中以“其他”标题或 <code>**其他：**</code> 显示，在 JSONL 中 role 字段为 <code>other</code>。如果开头只是空白行或说明性文字，可以开启“压缩多余空行”并手动删除，或直接忽略这段 other 消息。</p>
+                <h3>问：时间戳清洗会删除哪些格式？</h3>
+                <p><strong>答：</strong>开启“去除行首时间戳”后，每行开头的日期时间前缀会被移除，支持 <code>[2024-05-20 10:12]</code>、<code>[2024-05-20 10:12:30]</code>、<code>2024/05/20 10:12</code>、<code>[10:12]</code>、<code>10:12:30 -</code> 等写法，前后允许有方括号或圆括号。时间戳出现在正文中间时不会被删除。关闭该选项后，普通内容行的时间戳会保留在正文中；角色行前缀前的时间戳只用于识别角色，不会进入消息内容。</p>
+                <h3>问：Markdown 和 JSONL 输出有什么区别？</h3>
+                <p><strong>答：</strong>Markdown 适合阅读与归档，支持“## 角色”标题式和“**角色：**”对话加粗式两种样式，角色名跟随界面语言显示；JSONL 适合程序处理，每行一个 JSON 对象，格式固定为 <code>{"role":"user|assistant|system|other","content":"消息内容"}</code>，内容中的换行以 <code>\n</code> 转义，可直接逐行 <code>JSON.parse</code>。</p>
+                <h3>问：上传的对话会被保存或发送吗？</h3>
+                <p><strong>答：</strong>不会。角色识别、清洗、Markdown/JSONL 生成都在当前浏览器内完成，页面不会把内容发送到服务器，也不会写入 localStorage。关闭或刷新页面后内容即清除，需要保留请及时复制或下载。</p>
+                <h3>问：为什么提示未识别到角色前缀？</h3>
+                <p><strong>答：</strong>通常是因为角色名和内容写在同一行中间，或角色名不在支持的别名列表里，或者冒号前带有其他符号导致前缀不在行首。请确认每条消息单独成段并以“角色名 + 冒号”开头，例如“用户：你好”“Assistant: Hello”；也检查角色名拼写是否为常见的用户 / 助手 / 系统 / User / Assistant / AI / ChatGPT / System 等。</p>
+
+                <h2>使用最佳实践与注意事项</h2>
+                <div class="warning-box">
+                    <p><strong>提示：</strong>本工具只处理格式噪声，不会修正错别字、重复语句或不当内容；对内容质量有要求时，请在导出后人工校对或用站内文本对比器与原文核对。</p>
+                </div>
+                <ul>
+                    <li>清洗前确认每条消息的角色前缀都位于行首；角色名和正文写在同一行中间时不会被拆分为独立消息。</li>
+                    <li>空消息（角色行后面没有内容）会被自动丢弃；连续同一角色的多条消息会保留为独立条目，不会自动合并。</li>
+                    <li>需要按角色统计或导入程序时优先选 JSONL；需要阅读分享时选 Markdown，长对话用标题式更易浏览。</li>
+                    <li>关闭“去除行首时间戳”可保留时间信息用于审计归档；如果时间戳只出现在角色行前缀前，它只用于识别角色，不会进入正文。</li>
+                    <li>所有处理均在本地完成，内容只存在于当前页面内存中，关闭页面即清除，请及时导出需要保留的结果。</li>
+                </ul>
+
+                <h2>相关工具推荐</h2>
+                <ul>
+                    <li><a href="/tool/prompt-template/">Prompt 模板工具</a> —— 把整理好的提示词沉淀为带变量模板，支持 CSV 批量生成。</li>
+                    <li><a href="/tool/token-counter/">AI Token 计算器</a> —— 统计清洗后对话的 Token 数与估算 API 成本。</li>
+                    <li><a href="/tool/diff/">文本内容对比器</a> —— 对比清洗前后的文本，确认没有误删需要保留的内容。</li>
+                    <li><a href="/tool/lines/">行处理工具</a> —— 对文本做去重、删空行、排序等进一步预处理。</li>
+                </ul>
+                <p style="text-indent:0; margin-top:20px; color: var(--text-secondary); font-size: 0.95rem;">
+                    <a href="index.html" style="color:#2563eb; text-decoration:none;">← 返回 AI 对话清洗转 Markdown 工具主页</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

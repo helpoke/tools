@@ -1,0 +1,300 @@
+/* ================= 大模型显存估算样式 ================= */
+html {
+    scrollbar-gutter: stable;
+}
+
+.vc-layout {
+    display: flex;
+    gap: 18px;
+    align-items: stretch;
+}
+
+.vc-form,
+.vc-result {
+    min-width: 0;
+    background: var(--card-bg, #fff);
+    border: 1px solid var(--border-color, #e5e7eb);
+    border-radius: 10px;
+    padding: 16px 18px;
+}
+
+.vc-form {
+    flex: 1.15;
+}
+
+.vc-result {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.vc-form-header,
+.vc-result-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.vc-form-header h2,
+.vc-result-header h2 {
+    flex: 1;
+    min-width: 100px;
+    margin: 0;
+    font-size: 17px;
+    color: var(--text-color, #1f2937);
+}
+
+.vc-form-header button,
+.vc-result-header button {
+    padding: 6px 12px;
+    border: 1px solid var(--border-color, #d1d5db);
+    border-radius: 6px;
+    background: var(--bg-color, #f9fafb);
+    color: var(--text-color, #374151);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.vc-form-header button:hover,
+.vc-result-header button:hover {
+    background: var(--primary-color, #3b82f6);
+    border-color: var(--primary-color, #3b82f6);
+    color: #fff;
+}
+
+#copy-btn {
+    background: var(--primary-color, #3b82f6);
+    border-color: var(--primary-color, #3b82f6);
+    color: #fff;
+    font-weight: 600;
+}
+
+#copy-btn:hover {
+    filter: brightness(1.1);
+}
+
+.vc-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+}
+
+.vc-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.vc-field-full {
+    grid-column: 1 / -1;
+}
+
+.vc-field>label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-color, #374151);
+}
+
+.vc-field input[type="number"],
+.vc-field select {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid var(--border-color, #d1d5db);
+    border-radius: 6px;
+    background: var(--bg-color, #fff);
+    color: var(--text-color, #1f2937);
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.vc-field input[type="number"]:focus,
+.vc-field select:focus {
+    outline: none;
+    border-color: var(--primary-color, #3b82f6);
+}
+
+.vc-preset-note {
+    margin-top: 12px;
+    padding: 8px 12px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #92400e;
+    background: rgba(245, 158, 11, 0.1);
+    border-left: 3px solid #f59e0b;
+    border-radius: 0 6px 6px 0;
+}
+
+.vc-preset-note[hidden] {
+    display: none;
+}
+
+/* 结果区 */
+.vc-error {
+    margin-bottom: 10px;
+    padding: 8px 12px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #b91c1c;
+    background: rgba(220, 38, 38, 0.07);
+    border-left: 3px solid #dc2626;
+    border-radius: 0 6px 6px 0;
+}
+
+.vc-error:empty {
+    display: none;
+}
+
+.vc-total-card {
+    padding: 18px 16px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.12), rgba(99, 102, 241, 0.12));
+    border: 1px solid rgba(59, 130, 246, 0.25);
+    text-align: center;
+}
+
+.vc-total-label {
+    font-size: 13px;
+    color: var(--text-color, #4b5563);
+}
+
+.vc-total-value {
+    margin: 4px 0;
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--primary-color, #2563eb);
+    word-break: break-word;
+}
+
+.vc-total-sub {
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--text-color, #6b7280);
+}
+
+.vc-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.vc-card {
+    padding: 12px 14px;
+    border: 1px solid var(--border-color, #e5e7eb);
+    border-radius: 8px;
+    background: var(--bg-color, #f9fafb);
+}
+
+.vc-card-label {
+    font-size: 12px;
+    color: var(--text-color, #6b7280);
+}
+
+.vc-card-value {
+    margin-top: 4px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-color, #1f2937);
+    word-break: break-word;
+}
+
+.vc-note {
+    margin-top: 14px;
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--text-color, #6b7280);
+}
+
+/* ==================== 暗色模式 ==================== */
+html.dark-mode .vc-form,
+html.dark-mode .vc-result {
+    background: #242424;
+    border-color: #3a3a3a;
+}
+
+html.dark-mode .vc-field input[type="number"],
+html.dark-mode .vc-field select,
+html.dark-mode .vc-form-header button,
+html.dark-mode .vc-result-header button {
+    background: #1e1e1e;
+    border-color: #4a4a4a;
+    color: #e5e7eb;
+}
+
+html.dark-mode .vc-form-header h2,
+html.dark-mode .vc-result-header h2,
+html.dark-mode .vc-field>label {
+    color: #e5e7eb;
+}
+
+html.dark-mode .vc-field>label {
+    color: #d1d5db;
+}
+
+html.dark-mode .vc-total-card {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(99, 102, 241, 0.2));
+    border-color: rgba(147, 197, 253, 0.3);
+}
+
+html.dark-mode .vc-total-label,
+html.dark-mode .vc-total-sub,
+html.dark-mode .vc-card-label,
+html.dark-mode .vc-note {
+    color: #9ca3af;
+}
+
+html.dark-mode .vc-total-value {
+    color: #93c5fd;
+}
+
+html.dark-mode .vc-card {
+    background: #1e1e1e;
+    border-color: #3a3a3a;
+}
+
+html.dark-mode .vc-card-value {
+    color: #e5e7eb;
+}
+
+html.dark-mode .vc-error {
+    color: #fca5a5;
+    background: rgba(248, 113, 113, 0.1);
+    border-left-color: #f87171;
+}
+
+html.dark-mode .vc-preset-note {
+    color: #fcd34d;
+    background: rgba(245, 158, 11, 0.12);
+    border-left-color: #f59e0b;
+}
+
+html.dark-mode #copy-btn,
+html.dark-mode .vc-form-header button:hover,
+html.dark-mode .vc-result-header button:hover {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #fff;
+}
+
+/* 响应式 */
+@media (max-width: 900px) {
+    .vc-layout {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 560px) {
+    .vc-grid,
+    .vc-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .vc-total-value {
+        font-size: 28px;
+    }
+}

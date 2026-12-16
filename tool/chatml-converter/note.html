@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="对话转 ChatML / OpenAI Messages 工具使用说明与常见问题：支持的角色前缀写法与角色映射，system prompt 注入方式，ChatML 文本格式与 messages JSON 结构说明，未标注内容的处理规则与本地隐私边界。">
+    <meta name="keywords" content="对话转ChatML教程, ChatML格式说明, OpenAI messages格式, 角色前缀识别, system prompt注入, 聊天记录转JSON, 微调数据准备">
+    <meta name="author" content="余一叶知秋尽">
+    <link rel="icon" href="/common/img/helpoke.webp" type="image/x-icon">
+    <script src="/common/js/theme-init.js?v=202612162102"></script>
+    <title>对话转 ChatML / OpenAI Messages 使用说明与 FAQ | Helpoke 助点站</title>
+    <meta property="og:title" content="对话转 ChatML / OpenAI Messages 使用说明与 FAQ | Helpoke 助点站">
+    <meta property="og:description" content="角色前缀识别规则、system prompt 注入、ChatML 与 messages 输出格式及常见问题说明。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://helpoke.com/tool/chatml-converter/note.html">
+    <meta property="og:site_name" content="Helpoke">
+    <meta property="og:locale" content="zh_CN">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://helpoke.com/tool/chatml-converter/note.html">
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": "什么样的对话格式能被识别？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "每行以角色前缀开头即可，例如“用户：”“助手：”“系统：”“User:”“Assistant:”“AI:”“ChatGPT:”。也支持中文全角冒号、Markdown 加粗（**User:**）与标题前缀（### Assistant），行首带时间戳（如 [2024-05-20 10:12]）时也能识别。角色前缀之后的同一行内容作为该消息首行，后续行直到下一个角色前缀都归入这条消息。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "ChatML 输出格式具体长什么样？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "每条消息输出为 <|im_start|>role 换行 content<|im_end|>，role 为 system、user 或 assistant；多条消息之间用换行连接，文件末尾保留换行。content 为清洗后的原文，不做额外转义，方便与模型模板逐一对照。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "OpenAI messages 输出是什么结构？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "输出缩进 2 个空格的 JSON 数组，每项为 {\"role\":\"system|user|assistant\",\"content\":\"消息内容\"}。内容里的换行、引号等按标准 JSON 规则转义，可直接 JSON.parse 或写入 .json 文件交给训练脚本与接口使用。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "什么是“未标注”内容？会被怎么处理？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "第一个角色前缀之前出现的非空内容无法判断角色，会被归为“未标注”。由于 ChatML 与 OpenAI messages 只接受 system / user / assistant 三种角色，这些内容不会出现在转换结果中，结果统计栏会显示“已忽略 N 条未标注内容”。如果这些文字需要保留，请在原文中为它补上角色前缀。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "勾选“添加 system prompt”和原文里已有“系统：”有什么区别？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "勾选并填写 system prompt 后，工具会在输出消息的最前面插入一条新的 system 消息，并且不会与原文里的系统消息合并，因此可能出现两条 system 消息。如果原文已经有系统消息且不需要额外指令，请不要勾选，或在转换后手动删除重复项。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "清洗选项会影响消息内容吗？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "清洗只处理格式噪声：移除行首日期/时间前缀、删除零宽字符（U+200B–U+200D、U+FEFF、U+2060）并修剪首尾空白、把连续多个空行压缩为一个空行。不会改写正文用词，也不会合并连续同一角色的消息；每个选项都可单独开关。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "对话内容会被上传吗？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "不会。角色识别、消息拆分、清洗、格式转换与下载全部在当前浏览器内完成，页面不发起任何与转换相关的网络请求。关闭或刷新页面后输入内容与结果即清除，不会保存到本地存储或服务器。"
+                }
+            }
+        ]
+    }
+    </script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.8;
+            min-height: 100vh;
+        }
+
+        .note-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(90deg, #0891b2 0%, #164e63 100%);
+            color: white;
+            padding: 50px 30px;
+            text-align: center;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .back-link {
+            display: inline-block;
+            padding: 8px 20px;
+            margin: 0 10px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            text-decoration: none;
+            border-radius: 20px;
+            transition: background 0.3s;
+        }
+
+        .back-link:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .info-section {
+            background: var(--bg-card);
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: var(--box-shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .info-section h2 {
+            color: #0891b2;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid #0891b2;
+            font-size: 1.5rem;
+        }
+
+        .info-section h2:not(:first-child) {
+            margin-top: 30px;
+        }
+
+        .info-section h3 {
+            color: var(--primary-color);
+            margin: 25px 0 15px;
+            font-size: 1.2rem;
+        }
+
+        .info-section p {
+            font-size: 1.05rem;
+            margin-bottom: 15px;
+            text-indent: 2em;
+        }
+
+        .info-section ul {
+            padding-left: 30px;
+            margin-bottom: 15px;
+        }
+
+        .info-section li {
+            margin-bottom: 10px;
+            font-size: 1.02rem;
+        }
+
+        code {
+            background: var(--bg-tertiary);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9em;
+        }
+
+        .code-block {
+            text-indent: 0 !important;
+            padding: 14px !important;
+            background: var(--bg-tertiary);
+            border-radius: 6px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.85rem;
+            white-space: pre-wrap;
+            word-break: break-all;
+            border: 1px solid var(--border-color);
+        }
+
+        .feature-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .feature-tag {
+            background: var(--bg-tertiary);
+            color: #0891b2;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.95rem;
+        }
+
+        .warning-box {
+            background: var(--bg-tertiary);
+            border-left: 4px solid var(--warning-color);
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+            border-top: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .warning-box p {
+            margin-bottom: 0 !important;
+            text-indent: 0 !important;
+        }
+
+        @media (max-width: 768px) {
+            .content-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .info-section,
+            .related-tools {
+                padding: 20px;
+            }
+        }
+    </style>
+
+    <link rel="stylesheet" href="style.css?v=202612162102">
+    <link rel="stylesheet" href="/common/css/style.css?v=202612162102">
+    <link rel="stylesheet" href="/common/css/note.css?v=202612162102">
+    <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=202612162102">
+    <script src="/common/js/ads.js?v=202612162102" async></script>
+    <script src="/common/js/theme.js?v=202612162102" defer></script>
+    <script src="/common/js/note.js?v=202612162102" defer></script>
+    <script src="/common/js/layout.js?v=202612162102" defer></script>
+</head>
+
+<body>
+    <div class="note-container">
+        <header>
+            <h1>对话转 ChatML / OpenAI Messages - 使用说明与 FAQ</h1>
+            <p class="subtitle">在浏览器本地把聊天记录解析为角色消息，支持 system prompt 与文本清洗，输出 ChatML 文本或 OpenAI messages JSON 数组</p>
+            <a href="/" class="back-link"><i class="fas fa-home"></i> 返回首页</a>
+            <a href="index.html" class="back-link"><i class="fas fa-comments"></i> 使用工具</a>
+        </header>
+
+        <div class="content-wrapper">
+            <div class="info-section">
+                <h2>什么是对话转 ChatML / OpenAI Messages 工具？</h2>
+                <p>ChatML 是许多开源大模型对话微调使用的模板格式，用 <code>&lt;|im_start|&gt;</code> 与 <code>&lt;|im_end|&gt;</code> 包裹每条角色消息；OpenAI messages 则是当今最常见的结构化对话表示，每项由 <code>role</code> 与 <code>content</code> 组成。两者都依赖清晰的角色划分，而我们从聊天界面复制出来的对话往往是“用户：…… 助手：……”的纯文本。</p>
+                <p>本工具在浏览器本地完成角色前缀识别、消息拆分、可选清洗与格式转换：左侧粘贴对话，右侧实时生成 ChatML 文本或 OpenAI messages JSON 数组，并显示消息数量与角色统计。可以选择在输出最前面补充一条统一的 system prompt，也可以分别开关时间戳、零宽字符与空行的清洗。</p>
+                <p>工具只输出 <strong>system / user / assistant</strong> 三种角色，正好对应 ChatML 与 OpenAI messages 的标准角色；无法识别角色的内容会被单独归类并在统计中提示“已忽略”，避免被误写进训练数据。</p>
+
+                <h2>支持的输入与输出</h2>
+                <p><strong>输入：</strong>纯文本对话记录，每个角色前缀需位于行首（可带时间戳、Markdown 加粗或 ### 标题标记）。支持的中英文角色别名包括：</p>
+                <ul>
+                    <li><strong>system：</strong>system、系统、系统消息、指令。</li>
+                    <li><strong>user：</strong>user、用户、human、me、我、提问。</li>
+                    <li><strong>assistant：</strong>assistant、助手、ai、chatgpt、gpt、bot、机器人、模型、回答、答、claude、gemini、助手回复。</li>
+                </ul>
+                <p><strong>输出：</strong></p>
+                <ul>
+                    <li><strong>ChatML 文本：</strong>每条消息为 <code>&lt;|im_start|&gt;role</code> 换行 <code>content&lt;|im_end|&gt;</code>，消息之间以换行连接，文件末尾保留换行。</li>
+                    <li><strong>OpenAI messages（JSON）：</strong>缩进 2 空格的 JSON 数组，每项 <code>{"role":"system|user|assistant","content":"…"}</code>。</li>
+                    <li><strong>统计信息：</strong>输入区显示原文字符数；结果区显示消息总数、system / user / assistant 各自条数、已忽略未标注条数与输出字符数。</li>
+                    <li><strong>复制与下载：</strong>可一键复制结果，或下载为 <code>chatml.txt</code> / <code>messages.json</code>。</li>
+                </ul>
+
+                <h2>如何快速开始？</h2>
+                <h3>第一步：粘贴对话</h3>
+                <p>把带角色前缀的对话粘贴到左侧“原始对话”输入框，或点击“载入示例”载入一段带时间戳与系统消息的四轮示例。输入变化后约 0.2 秒自动刷新结果。</p>
+                <h3>第二步：选择输出格式</h3>
+                <p>在“输出格式”中选择“ChatML 文本”或“OpenAI messages（JSON）”。前者适合对照模型模板检查特殊标记，后者适合喂给训练脚本、数据集转换工具或接口调用。</p>
+                <h3>第三步：按需添加 system prompt 与清洗</h3>
+                <p>勾选“添加 system prompt”并在输入框填写系统指令，输出最前面会插入一条 system 消息；不勾选时输入框不可编辑。再根据原始记录的干净程度勾选“去除行首时间戳”“去除零宽字符与首尾空白”“压缩多余空行”。</p>
+                <h3>第四步：复制或下载</h3>
+                <p>确认右侧结果与统计信息后，点击“复制结果”复制到剪贴板，或点击“下载文件”保存为 .txt / .json 文件。</p>
+            </div>
+
+            <div class="info-section">
+                <h2>典型应用场景</h2>
+                <p><strong>制作 SFT 对话样本：</strong>把内部整理好的问答记录粘贴进来，补上统一的 system prompt，选择 OpenAI messages（JSON）下载，再交给“微调数据集格式转换”转成 ShareGPT 或 Alpaca 供不同框架使用。</p>
+                <p><strong>检查 ChatML 模板：</strong>用 ChatML 文本输出直观查看 <code>&lt;|im_start|&gt;</code> 与 <code>&lt;|im_end|&gt;</code> 的位置、角色顺序与换行，确认与目标模型的对话模板一致后再用于推理或训练。</p>
+                <p><strong>批量评测前注入系统指令：</strong>把评测对话统一转换为 messages 数组前，先通过“添加 system prompt”附加固定的评测指令，确保每条样本使用同一条系统提示。</p>
+                <p><strong>客服对话整理：</strong>从客服系统导出的带时间戳记录常含零宽字符与多余空行，清洗后转为结构化消息，便于后续脚本按 role 统计轮次与内容长度。</p>
+
+                <h2>特点与优势</h2>
+                <div class="feature-list">
+                    <span class="feature-tag">纯本地处理，内容不上传</span>
+                    <span class="feature-tag">中英文角色前缀自动识别</span>
+                    <span class="feature-tag">可选 system prompt</span>
+                    <span class="feature-tag">时间戳 / 零宽字符 / 空行清洗</span>
+                    <span class="feature-tag">ChatML 文本输出</span>
+                    <span class="feature-tag">OpenAI messages JSON 输出</span>
+                    <span class="feature-tag">消息数与已忽略条数统计</span>
+                    <span class="feature-tag">一键复制与 .txt / .json 下载</span>
+                    <span class="feature-tag">无需注册，即用即走</span>
+                </div>
+
+                <h2>常见问题（FAQ）</h2>
+                <h3>问：什么样的对话格式能被识别？</h3>
+                <p><strong>答：</strong>每行以角色前缀开头即可，例如“用户：”“助手：”“系统：”“User:”“Assistant:”“AI:”“ChatGPT:”。也支持中文全角冒号、Markdown 加粗（<code>**User:**</code>）与标题前缀（<code>### Assistant</code>），行首带时间戳（如 <code>[2024-05-20 10:12]</code>）时也能识别。角色前缀之后的同一行内容作为该消息首行，后续行直到下一个角色前缀都归入这条消息。</p>
+                <h3>问：ChatML 输出格式具体长什么样？</h3>
+                <p><strong>答：</strong>每条消息输出为 <code>&lt;|im_start|&gt;role</code> 换行 <code>content&lt;|im_end|&gt;</code>，role 为 system、user 或 assistant；多条消息之间用换行连接，文件末尾保留换行。content 为清洗后的原文，不做额外转义，方便与模型模板逐一对照。</p>
+                <h3>问：OpenAI messages 输出是什么结构？</h3>
+                <p><strong>答：</strong>输出缩进 2 个空格的 JSON 数组，每项为 <code>{"role":"system|user|assistant","content":"消息内容"}</code>。内容里的换行、引号等按标准 JSON 规则转义，可直接 <code>JSON.parse</code> 或写入 .json 文件交给训练脚本与接口使用。</p>
+                <h3>问：什么是“未标注”内容？会被怎么处理？</h3>
+                <p><strong>答：</strong>第一个角色前缀之前出现的非空内容无法判断角色，会被归为“未标注”。由于 ChatML 与 OpenAI messages 只接受 system / user / assistant 三种角色，这些内容不会出现在转换结果中，结果统计栏会显示“已忽略 N 条未标注内容”。如果这些文字需要保留，请在原文中为它补上角色前缀。</p>
+                <h3>问：勾选“添加 system prompt”和原文里已有“系统：”有什么区别？</h3>
+                <p><strong>答：</strong>勾选并填写 system prompt 后，工具会在输出消息的最前面插入一条新的 system 消息，并且不会与原文里的系统消息合并，因此可能出现两条 system 消息。如果原文已经有系统消息且不需要额外指令，请不要勾选，或在转换后手动删除重复项。</p>
+                <h3>问：清洗选项会影响消息内容吗？</h3>
+                <p><strong>答：</strong>清洗只处理格式噪声：移除行首日期/时间前缀、删除零宽字符（U+200B–U+200D、U+FEFF、U+2060）并修剪首尾空白、把连续多个空行压缩为一个空行。不会改写正文用词，也不会合并连续同一角色的消息；每个选项都可单独开关。</p>
+                <h3>问：对话内容会被上传吗？</h3>
+                <p><strong>答：</strong>不会。角色识别、消息拆分、清洗、格式转换与下载全部在当前浏览器内完成，页面不发起任何与转换相关的网络请求。关闭或刷新页面后输入内容与结果即清除，不会保存到本地存储或服务器。</p>
+
+                <h2>使用最佳实践与注意事项</h2>
+                <div class="warning-box">
+                    <p><strong>提示：</strong>角色前缀必须位于行首才会被识别，正文中间出现的“用户：”不会被拆成新消息；如果原始记录把角色写在行中，请先手动整理为行首前缀格式，并留意统计中的“已忽略”条数。</p>
+                </div>
+                <ul>
+                    <li>粘贴前确认每条消息的角色前缀都在行首；如果原文包含连续同一角色的多条消息，工具会保留为多条独立消息，不会自动合并。</li>
+                    <li>文首的说明文字会被归为“未标注”并忽略，如需要进入输出，请补上“用户：”或“系统：”前缀。</li>
+                    <li>原文已有系统消息时谨慎使用“添加 system prompt”，避免输出出现两条 system 消息。</li>
+                    <li>ChatML 输出不做转义，适合对照模板；需要给程序读取时请选择 OpenAI messages（JSON）。</li>
+                    <li>所有处理均在本地完成，数据只存在于当前页面内存中，关闭页面即清除，请及时复制或下载需要保留的结果。</li>
+                </ul>
+
+                <h2>相关工具推荐</h2>
+                <ul>
+                    <li><a href="/tool/dataset-converter/">微调数据集格式转换</a> —— 把 messages 进一步转为 ShareGPT、Alpaca 或 JSONL。</li>
+                    <li><a href="/tool/chat-to-markdown/">AI 对话清洗转 Markdown</a> —— 把对话清洗为 Markdown 标题式或对话式文档。</li>
+                    <li><a href="/tool/token-counter/">AI Token 计算器</a> —— 使用本地分词器核对转换后对话的 Token 长度。</li>
+                    <li><a href="/tool/prompt-template/">Prompt 模板工具</a> —— 管理与批量生成 system prompt 等提示词模板。</li>
+                </ul>
+                <p style="text-indent:0; margin-top:20px; color: var(--text-secondary); font-size: 0.95rem;">
+                    <a href="index.html" style="color:#0891b2; text-decoration:none;">← 返回对话转 ChatML / OpenAI Messages 工具主页</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

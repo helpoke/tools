@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Embedding 相似度计算使用说明与常见问题：余弦相似度、欧氏距离与点积的计算公式与含义，支持的向量输入格式，维度不一致、零向量与格式错误的处理方式，以及本地处理隐私说明。">
+    <meta name="keywords" content="Embedding相似度教程, 余弦相似度公式, 欧氏距离计算, 向量点积, RAG召回校验, 向量维度校验">
+    <meta name="author" content="余一叶知秋尽">
+    <link rel="icon" href="/common/img/helpoke.webp" type="image/x-icon">
+    <script src="/common/js/theme-init.js?v=202612162102"></script>
+    <title>Embedding 相似度计算使用说明与 FAQ | Helpoke 助点站</title>
+    <meta property="og:title" content="Embedding 相似度计算使用说明与 FAQ | Helpoke 助点站">
+    <meta property="og:description" content="余弦相似度、欧氏距离、点积的计算方法与向量格式、维度校验、常见问题说明。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://helpoke.com/tool/embedding-similarity/note.html">
+    <meta property="og:site_name" content="Helpoke">
+    <meta property="og:locale" content="zh_CN">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://helpoke.com/tool/embedding-similarity/note.html">
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": "余弦相似度、欧氏距离和点积有什么区别？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "余弦相似度是两向量点积除以各自 L2 范数之积，只反映方向是否一致，取值范围 -1 到 1，越接近 1 越相似；欧氏距离是两向量对应分量差值的平方和开根号，反映空间中的直线距离，越小越接近；点积是对应分量乘积之和，同时受方向和长度影响。判断文本语义相似通常优先看余弦相似度，若向量已做 L2 归一化，点积与余弦相似度数值相同。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "支持哪些向量输入格式？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "支持 JSON 数组格式，例如 [0.12, -0.34, 0.56]，也支持不带括号、用空格、换行、逗号或分号分隔的数字序列；首尾的方括号、圆括号或花括号会自动去除。每个值必须是普通十进制数或科学计数法（如 1.2e-3），不能包含 JSON 对象、字符串或 NaN、Infinity 等内容。解析失败时会提示第几个值不合法。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "为什么提示维度不一致？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "两段向量的元素个数不同，例如 A 是 1536 维而 B 是 768 维。不同嵌入模型（如 text-embedding-3-small 默认 1536 维、text-embedding-3-large 3072 维）或同一模型设置了不同 dimensions 参数时，输出维度会不同。维度不一致无法计算余弦、欧氏距离和点积，请确认两段向量来自同一个模型且维度设置一致。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "零向量为什么不能计算余弦相似度？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "余弦相似度的分母是两个向量的 L2 范数之积，零向量（所有分量都是 0）的 L2 范数为 0，会导致除以零，而且零向量本身没有方向。页面会检测到 L2 范数为 0 的情况并提示，此时余弦相似度显示为“—”，但维度、范数以及欧氏距离、点积仍然可用。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "余弦相似度多少算“相似”？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "没有统一阈值，它强烈依赖嵌入模型、语料领域和文本长度。页面为了便于直观理解，把 0.9995 以上标为“几乎相同”、0.8 以上“高度相似”、0.5 以上“较为相似”、0.2 以上“弱相关”、-0.2 到 0.2 之间“几乎无关”、-0.8 到 -0.2 “负相关”、低于 -0.8 “方向相反”。这些标签只是提示，正式业务中应使用你自己的正负样本测出阈值。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "向量会不会被上传到服务器？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "不会。向量解析、范数计算、相似度计算与刻度展示都在当前浏览器内完成，页面不发送任何与计算相关的网络请求，也不会把向量写入本地存储。关闭或刷新页面后输入内容即清除。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "支持多大维度的向量？计算会不会卡？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "页面没有设置维度上限，常见嵌入模型输出 384、768、1536、3072 维都能即时完成。计算是一次线性扫描，每个维度做常数次乘加，通常数千维在毫秒级别完成；输入框粘贴和解析超大向量（如数万维）会花更多时间，但输入后有约 0.2 秒防抖，不会每敲一个字符就重算。"
+                }
+            }
+        ]
+    }
+    </script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.8;
+            min-height: 100vh;
+        }
+
+        .note-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(90deg, #2563eb 0%, #1e3a8a 100%);
+            color: white;
+            padding: 50px 30px;
+            text-align: center;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .back-link {
+            display: inline-block;
+            padding: 8px 20px;
+            margin: 0 10px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            text-decoration: none;
+            border-radius: 20px;
+            transition: background 0.3s;
+        }
+
+        .back-link:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .info-section {
+            background: var(--bg-card);
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: var(--box-shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .info-section h2 {
+            color: #2563eb;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid #2563eb;
+            font-size: 1.5rem;
+        }
+
+        .info-section h2:not(:first-child) {
+            margin-top: 30px;
+        }
+
+        .info-section h3 {
+            color: var(--primary-color);
+            margin: 25px 0 15px;
+            font-size: 1.2rem;
+        }
+
+        .info-section p {
+            font-size: 1.05rem;
+            margin-bottom: 15px;
+            text-indent: 2em;
+        }
+
+        .info-section ul {
+            padding-left: 30px;
+            margin-bottom: 15px;
+        }
+
+        .info-section li {
+            margin-bottom: 10px;
+            font-size: 1.02rem;
+        }
+
+        code {
+            background: var(--bg-tertiary);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9em;
+        }
+
+        .code-block {
+            text-indent: 0 !important;
+            padding: 14px !important;
+            background: var(--bg-tertiary);
+            border-radius: 6px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.85rem;
+            white-space: pre-wrap;
+            word-break: break-all;
+            border: 1px solid var(--border-color);
+        }
+
+        .feature-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .feature-tag {
+            background: var(--bg-tertiary);
+            color: #2563eb;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.95rem;
+        }
+
+        .warning-box {
+            background: var(--bg-tertiary);
+            border-left: 4px solid var(--warning-color);
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+            border-top: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .warning-box p {
+            margin-bottom: 0 !important;
+            text-indent: 0 !important;
+        }
+
+        @media (max-width: 768px) {
+            .content-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .info-section,
+            .related-tools {
+                padding: 20px;
+            }
+        }
+    </style>
+
+    <link rel="stylesheet" href="style.css?v=202612162102">
+    <link rel="stylesheet" href="/common/css/style.css?v=202612162102">
+    <link rel="stylesheet" href="/common/css/note.css?v=202612162102">
+    <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=202612162102">
+    <script src="/common/js/ads.js?v=202612162102" async></script>
+    <script src="/common/js/theme.js?v=202612162102" defer></script>
+    <script src="/common/js/note.js?v=202612162102" defer></script>
+    <script src="/common/js/layout.js?v=202612162102" defer></script>
+</head>
+
+<body>
+    <div class="note-container">
+        <header>
+            <h1>Embedding 相似度计算 - 使用说明与 FAQ</h1>
+            <p class="subtitle">本地粘贴两段向量，计算余弦相似度、欧氏距离与点积，并自动校验维度、格式与零向量</p>
+            <a href="/" class="back-link"><i class="fas fa-home"></i> 返回首页</a>
+            <a href="index.html" class="back-link"><i class="fas fa-vector-square"></i> 使用工具</a>
+        </header>
+
+        <div class="content-wrapper">
+            <div class="info-section">
+                <h2>什么是 Embedding 相似度计算工具？</h2>
+                <p>Embedding（嵌入向量）是把文本、图片等内容映射到高维空间后得到的一串实数。两段内容语义越接近，它们的向量方向通常越一致，因此可以用余弦相似度等指标衡量。在 RAG 检索、语义去重、聚类和推荐系统里，验证“这两个向量到底有多相似”是调参和排查问题的日常操作。</p>
+                <p>本工具提供一个纯本地的向量计算面板：把两段向量分别粘贴到“向量 A”和“向量 B”，页面实时计算余弦相似度、欧氏距离、点积，以及两个向量的 L2 范数和维度；同时用 -1 到 +1 的刻度条和文字等级直观展示相似程度。所有计算都在当前浏览器完成，向量不会上传到服务器。</p>
+                <p>工具还内置了输入校验：维度不一致、某个值不是合法数字、向量为零向量等情况都会在结果区给出明确提示，并尽量保留可用的信息（例如维度仍会展示），帮助你快速判断问题出在复制格式、模型选择还是向量内容本身。</p>
+
+                <h2>支持的输入与输出</h2>
+                <p><strong>输入：</strong>两个数值向量，分别粘贴到向量 A 与向量 B 输入框。每个向量可以是 JSON 数组（如 <code>[0.12, -0.34, 0.56]</code>），也可以是空格、换行、逗号或分号分隔的数字序列；首尾的 <code>[ ]</code>、<code>( )</code>、<code>{ }</code> 会自动剥离。每个值必须是十进制数或科学计数法（如 <code>1.2e-3</code>），不支持字符串、JSON 对象或 <code>NaN</code>、<code>Infinity</code>。</p>
+                <p><strong>输出：</strong></p>
+                <ul>
+                    <li><strong>余弦相似度：</strong>取值范围 -1 到 1，保留 6 位小数；附带刻度条定位与文字等级（几乎相同 / 高度相似 / 较为相似 / 弱相关 / 几乎无关 / 负相关 / 方向相反）。</li>
+                    <li><strong>欧氏距离：</strong>两向量在空间中的直线距离，保留 6 位小数，越小越接近。</li>
+                    <li><strong>点积：</strong>对应分量乘积之和，保留 6 位小数。</li>
+                    <li><strong>L2 范数 A / B：</strong>各向量分量平方和开根号，用于判断向量长度与是否为零向量。</li>
+                    <li><strong>维度（A / B）：</strong>两个向量的元素个数；不一致时会高亮提示。</li>
+                    <li><strong>输入区元信息：</strong>每个输入框下方实时显示该向量的维数与 L2 范数，解析失败时显示具体是第几个值出错。</li>
+                </ul>
+
+                <h2>如何快速开始？</h2>
+                <h3>第一步：粘贴两段向量</h3>
+                <p>把两段向量分别粘贴到左侧“向量 A”和右侧“向量 B”输入框。可以直接粘贴接口返回的 JSON 数组，也可以粘贴去掉括号的纯数字序列；点击“载入示例”会填入一组 8 维示例向量。</p>
+                <h3>第二步：查看实时计算结果</h3>
+                <p>输入变化后约 0.2 秒自动计算，无需点击按钮。结果卡片会显示余弦相似度大数字、文字等级、刻度条位置，以及欧氏距离、点积、L2 范数和维度。若输入框顺序贴反，点击“交换 A/B”即可互换；点击“清空”可移除两段输入。</p>
+                <h3>第三步：处理校验提示</h3>
+                <p>如果结果区出现红色提示，根据提示处理：值不是数字时核对第几个值出错；维度不一致时确认两段向量来自同一模型且维度相同；零向量提示时检查向量是否全为 0。修改输入后提示会自动消失或更新。</p>
+                <h3>第四步：复制结果</h3>
+                <p>确认结果后点击“复制结果”，会把余弦相似度、欧氏距离、点积、L2 范数和维度以纯文本形式复制到剪贴板，方便贴进实验记录或工单。</p>
+            </div>
+
+            <div class="info-section">
+                <h2>典型应用场景</h2>
+                <p><strong>RAG 召回质量校验：</strong>把用户问题向量和召回文本块的向量粘贴进来，计算余弦相似度，快速判断召回块是否确实相关；配合站内 RAG 文本分块工具调整块大小与重叠，再观察相似度变化。</p>
+                <p><strong>语义去重与聚类验证：</strong>从业务数据里抽取两条疑似重复的文案或 FAQ，分别生成向量后计算相似度，帮助确定去重阈值或验证聚类结果是否合理。</p>
+                <p><strong>嵌入接口排查：</strong>当向量检索结果异常时，检查两个向量的维度是否一致、L2 范数是否为 0、是否出现异常大的数值，快速定位是模型调用问题还是数据问题。</p>
+                <p><strong>模型迁移评估：</strong>同一对文本分别用旧模型和新模型生成向量，比较余弦相似度分布与范数差异，评估新模型是否保持原有的语义排序能力。</p>
+
+                <h2>特点与优势</h2>
+                <div class="feature-list">
+                    <span class="feature-tag">纯本地处理，向量不上传</span>
+                    <span class="feature-tag">余弦相似度计算</span>
+                    <span class="feature-tag">欧氏距离计算</span>
+                    <span class="feature-tag">点积与 L2 范数</span>
+                    <span class="feature-tag">相似度刻度条可视化</span>
+                    <span class="feature-tag">维度不一致校验</span>
+                    <span class="feature-tag">非法数字定位提示</span>
+                    <span class="feature-tag">宽容的向量格式解析</span>
+                    <span class="feature-tag">无需注册，即用即走</span>
+                </div>
+
+                <h2>常见问题（FAQ）</h2>
+                <h3>问：余弦相似度、欧氏距离和点积有什么区别？</h3>
+                <p><strong>答：</strong>余弦相似度是两向量点积除以各自 L2 范数之积，只反映方向是否一致，取值范围 -1 到 1，越接近 1 越相似；欧氏距离是两向量对应分量差值的平方和开根号，反映空间中的直线距离，越小越接近；点积是对应分量乘积之和，同时受方向和长度影响。判断文本语义相似通常优先看余弦相似度，若向量已做 L2 归一化，点积与余弦相似度数值相同。</p>
+                <h3>问：支持哪些向量输入格式？</h3>
+                <p><strong>答：</strong>支持 JSON 数组格式，例如 <code>[0.12, -0.34, 0.56]</code>，也支持不带括号、用空格、换行、逗号或分号分隔的数字序列；首尾的方括号、圆括号或花括号会自动去除。每个值必须是普通十进制数或科学计数法（如 <code>1.2e-3</code>），不能包含 JSON 对象、字符串或 <code>NaN</code>、<code>Infinity</code> 等内容。解析失败时会提示第几个值不合法。</p>
+                <h3>问：为什么提示维度不一致？</h3>
+                <p><strong>答：</strong>两段向量的元素个数不同，例如 A 是 1536 维而 B 是 768 维。不同嵌入模型（如 text-embedding-3-small 默认 1536 维、text-embedding-3-large 3072 维）或同一模型设置了不同 dimensions 参数时，输出维度会不同。维度不一致无法计算余弦、欧氏距离和点积，请确认两段向量来自同一个模型且维度设置一致。</p>
+                <h3>问：零向量为什么不能计算余弦相似度？</h3>
+                <p><strong>答：</strong>余弦相似度的分母是两个向量的 L2 范数之积，零向量（所有分量都是 0）的 L2 范数为 0，会导致除以零，而且零向量本身没有方向。页面会检测到 L2 范数为 0 的情况并提示，此时余弦相似度显示为“—”，但维度、范数以及欧氏距离、点积仍然可用。</p>
+                <h3>问：余弦相似度多少算“相似”？</h3>
+                <p><strong>答：</strong>没有统一阈值，它强烈依赖嵌入模型、语料领域和文本长度。页面为了便于直观理解，把 0.9995 以上标为“几乎相同”、0.8 以上“高度相似”、0.5 以上“较为相似”、0.2 以上“弱相关”、-0.2 到 0.2 之间“几乎无关”、-0.8 到 -0.2“负相关”、低于 -0.8“方向相反”。这些标签只是提示，正式业务中应使用你自己的正负样本测出阈值。</p>
+                <h3>问：向量会不会被上传到服务器？</h3>
+                <p><strong>答：</strong>不会。向量解析、范数计算、相似度计算与刻度展示都在当前浏览器内完成，页面不发送任何与计算相关的网络请求，也不会把向量写入本地存储。关闭或刷新页面后输入内容即清除。</p>
+                <h3>问：支持多大维度的向量？计算会不会卡？</h3>
+                <p><strong>答：</strong>页面没有设置维度上限，常见嵌入模型输出 384、768、1536、3072 维都能即时完成。计算是一次线性扫描，每个维度做常数次乘加，通常数千维在毫秒级别完成；输入框粘贴和解析超大向量（如数万维）会花更多时间，但输入后有约 0.2 秒防抖，不会每敲一个字符就重算。</p>
+
+                <h2>使用最佳实践与注意事项</h2>
+                <div class="warning-box">
+                    <p><strong>提示：</strong>两段向量必须来自同一个嵌入模型且维度一致，比较结果才有意义；即使维度相同，不同模型生成的向量空间也不兼容。</p>
+                </div>
+                <ul>
+                    <li>优先使用余弦相似度比较语义相似度；如果模型文档说明输出已 L2 归一化，余弦相似度与点积数值相同，可以直接比较点积。</li>
+                    <li>向量长度（L2 范数）差异很大时，欧氏距离与余弦相似度的排序可能不一致，请结合模型输出特点选择指标。</li>
+                    <li>页面展示的文字等级（高度相似、较为相似等）只是通用参考，不同业务与语料的最佳阈值应通过标注样本实测确定。</li>
+                    <li>所有计算均在本地完成，向量只存在于当前页面内存中，关闭页面即清除；结果如需留档请点击“复制结果”保存。</li>
+                </ul>
+
+                <h2>相关工具推荐</h2>
+                <ul>
+                    <li><a href="/tool/rag-chunker/">RAG 文本分块工具</a> —— 把长文档切成适合向量检索的文本块并导出 JSONL。</li>
+                    <li><a href="/tool/token-counter/">AI Token 计算器</a> —— 精确统计提示词与文本的 Token 数量，估算 API 成本。</li>
+                    <li><a href="/tool/stats/">数据统计器</a> —— 对向量导出的数值数据做基础统计与分布查看。</li>
+                    <li><a href="/json">JSON 格式化</a> —— 查看和格式化接口返回的向量 JSON 数据。</li>
+                </ul>
+                <p style="text-indent:0; margin-top:20px; color: var(--text-secondary); font-size: 0.95rem;">
+                    <a href="index.html" style="color:#2563eb; text-decoration:none;">← 返回 Embedding 相似度计算工具主页</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

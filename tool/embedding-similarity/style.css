@@ -1,0 +1,378 @@
+/* ================= Embedding 相似度计算样式 ================= */
+html {
+    scrollbar-gutter: stable;
+}
+
+/* 双向量输入区 */
+.es-editor {
+    display: flex;
+    gap: 18px;
+    align-items: stretch;
+    margin-bottom: 18px;
+}
+
+.input-section {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--card-bg, #fff);
+    border: 1px solid var(--border-color, #e5e7eb);
+    border-radius: 10px;
+    padding: 14px;
+}
+
+.section-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.section-header h2 {
+    flex: 1;
+    min-width: 80px;
+    margin: 0;
+    font-size: 17px;
+    color: var(--text-color, #1f2937);
+}
+
+.section-header button {
+    padding: 6px 12px;
+    border: 1px solid var(--border-color, #d1d5db);
+    border-radius: 6px;
+    background: var(--bg-color, #f9fafb);
+    color: var(--text-color, #374151);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.section-header button:hover {
+    background: var(--primary-color, #3b82f6);
+    border-color: var(--primary-color, #3b82f6);
+    color: #fff;
+}
+
+#vec-a,
+#vec-b {
+    flex: 1;
+    min-height: 180px;
+    resize: vertical;
+    padding: 12px;
+    border: 1px solid var(--border-color, #d1d5db);
+    border-radius: 8px;
+    background: var(--bg-color, #C7EDCC);
+    color: var(--text-color, #1f2937);
+    font-family: Consolas, Monaco, "Courier New", monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    word-break: break-all;
+}
+
+#vec-a:focus,
+#vec-b:focus {
+    outline: none;
+    border-color: var(--primary-color, #3b82f6);
+}
+
+.es-meta {
+    min-height: 18px;
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--text-color, #6b7280);
+}
+
+.es-meta.error {
+    color: #b91c1c;
+}
+
+/* 结果卡片 */
+.es-result-card {
+    background: var(--card-bg, #fff);
+    border: 1px solid var(--border-color, #e5e7eb);
+    border-radius: 10px;
+    padding: 16px 18px 18px;
+}
+
+.es-result-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.es-result-head h2 {
+    flex: 1;
+    margin: 0;
+    font-size: 17px;
+    color: var(--text-color, #1f2937);
+}
+
+.es-result-head button {
+    padding: 6px 14px;
+    border: 1px solid var(--primary-color, #3b82f6);
+    border-radius: 6px;
+    background: var(--primary-color, #3b82f6);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.es-result-head button:hover {
+    filter: brightness(1.08);
+}
+
+.es-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px 28px;
+    padding: 16px;
+    border-radius: 10px;
+    background: var(--bg-color, #f9fafb);
+    border: 1px solid var(--border-color, #e5e7eb);
+    margin-bottom: 16px;
+}
+
+.es-cosine-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 160px;
+}
+
+.es-cosine-label {
+    font-size: 13px;
+    color: var(--text-color, #6b7280);
+}
+
+.es-cosine-value {
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--primary-color, #2563eb);
+    font-family: Consolas, Monaco, "Courier New", monospace;
+}
+
+.es-interpret {
+    display: inline-block;
+    align-self: flex-start;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: #e5e7eb;
+    color: #374151;
+}
+
+.es-interpret.level-strong {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.es-interpret.level-medium {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.es-interpret.level-weak {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.es-interpret.level-negative {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.es-meter-wrap {
+    flex: 1;
+    min-width: 220px;
+}
+
+.es-meter {
+    position: relative;
+    height: 14px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #ef4444 0%, #f59e0b 35%, #e5e7eb 50%, #86efac 65%, #16a34a 100%);
+}
+
+.es-meter-marker {
+    position: absolute;
+    top: -5px;
+    width: 4px;
+    height: 24px;
+    border-radius: 2px;
+    background: #1f2937;
+    box-shadow: 0 0 0 2px #fff;
+    transform: translateX(-50%);
+    transition: left 0.2s ease;
+}
+
+.es-meter-scale {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-size: 11px;
+    color: var(--text-color, #6b7280);
+}
+
+/* 指标网格 */
+.es-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.es-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 14px;
+    border: 1px solid var(--border-color, #e5e7eb);
+    border-radius: 8px;
+    background: var(--bg-color, #f9fafb);
+}
+
+.es-metric-label {
+    font-size: 12px;
+    color: var(--text-color, #6b7280);
+}
+
+.es-metric-value {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-color, #1f2937);
+    font-family: Consolas, Monaco, "Courier New", monospace;
+    word-break: break-all;
+}
+
+.es-validation {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    border: 1px solid #fca5a5;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.es-validation.info {
+    border-color: #93c5fd;
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+/* ==================== 暗色模式 ==================== */
+html.dark-mode .input-section,
+html.dark-mode .es-result-card,
+html.dark-mode .es-summary,
+html.dark-mode .es-metric {
+    background: #242424;
+    border-color: #3a3a3a;
+}
+
+html.dark-mode #vec-a,
+html.dark-mode #vec-b,
+html.dark-mode .section-header button {
+    background: #1e1e1e;
+    border-color: #4a4a4a;
+    color: #e5e7eb;
+}
+
+html.dark-mode .section-header h2,
+html.dark-mode .es-result-head h2,
+html.dark-mode .es-metric-value {
+    color: #e5e7eb;
+}
+
+html.dark-mode .es-cosine-label,
+html.dark-mode .es-meta,
+html.dark-mode .es-meter-scale,
+html.dark-mode .es-metric-label {
+    color: #9ca3af;
+}
+
+html.dark-mode .es-cosine-value {
+    color: #93c5fd;
+}
+
+html.dark-mode .es-meta.error {
+    color: #fca5a5;
+}
+
+html.dark-mode .es-meter-marker {
+    background: #f9fafb;
+    box-shadow: 0 0 0 2px #1f2937;
+}
+
+html.dark-mode .es-interpret {
+    background: #374151;
+    color: #e5e7eb;
+}
+
+html.dark-mode .es-interpret.level-strong {
+    background: rgba(22, 163, 74, 0.25);
+    color: #86efac;
+}
+
+html.dark-mode .es-interpret.level-medium {
+    background: rgba(37, 99, 235, 0.25);
+    color: #93c5fd;
+}
+
+html.dark-mode .es-interpret.level-weak {
+    background: rgba(217, 119, 6, 0.25);
+    color: #fcd34d;
+}
+
+html.dark-mode .es-interpret.level-negative {
+    background: rgba(220, 38, 38, 0.25);
+    color: #fca5a5;
+}
+
+html.dark-mode .es-validation {
+    border-color: #7f1d1d;
+    background: rgba(127, 29, 29, 0.25);
+    color: #fca5a5;
+}
+
+html.dark-mode .es-validation.info {
+    border-color: #1e40af;
+    background: rgba(30, 64, 175, 0.25);
+    color: #93c5fd;
+}
+
+html.dark-mode .section-header button:hover,
+html.dark-mode .es-result-head button {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #fff;
+}
+
+/* 响应式 */
+@media (max-width: 900px) {
+    .es-editor {
+        flex-direction: column;
+    }
+
+    .es-metrics {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 560px) {
+    .es-metrics {
+        grid-template-columns: 1fr;
+    }
+
+    .section-header h2 {
+        flex-basis: 100%;
+    }
+}

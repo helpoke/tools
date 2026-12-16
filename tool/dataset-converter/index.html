@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="description"
+        content="免费的微调数据集格式转换工具，在浏览器本地把 Alpaca、ShareGPT、OpenAI messages 三种常见大模型微调数据格式互相转换：支持粘贴 JSON 数组或 JSONL，逐条校验并列出错误条目，输出 JSON / JSONL 并一键复制或下载。无需注册，数据不上传。">
+    <meta name="keywords" content="微调数据集格式转换,Alpaca转ShareGPT,ShareGPT转OpenAI,OpenAI messages转换,JSONL数据集转换,SFT数据格式,大模型微调数据,本地数据转换">
+    <meta name="author" content="余一叶知秋尽">
+    <link rel="icon" href="/common/img/helpoke.webp" type="image/x-icon">
+    <!-- 初始化主题 -->
+    <script src="/common/js/theme-init.js?v=202612162102"></script>
+    <!-- i18n 初始化 -->
+    <script src="/common/js/i18n/i18n-init.js?v=202612162102"></script>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; 
+    script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://*.googlesyndication.com https://*.doubleclick.net https://*.googleadservices.com https://*.adtrafficquality.google https://*.cloudflareinsights.com https://*.google.com; 
+    style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://*.googlesyndication.com; 
+    font-src 'self' https://cdnjs.cloudflare.com data:; 
+    img-src 'self' data: blob: https:; 
+    media-src 'self' blob:; 
+    worker-src 'self' blob:; 
+    connect-src 'self' blob: https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.googleadservices.com https://*.adtrafficquality.google https://cloudflareinsights.com https://*.cloudflareinsights.com; 
+    frame-src 'self' https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google https://*.googlesyndication.com https://googleads.g.doubleclick.net;">
+    <meta name="robots" content="index, follow">
+    <title>微调数据集格式转换 - Alpaca / ShareGPT / OpenAI Messages 互转 | Helpoke 助点站</title>
+    <meta property="og:title" content="微调数据集格式转换 - Alpaca / ShareGPT / OpenAI Messages 互转 | Helpoke 助点站">
+    <meta property="og:description"
+        content="在浏览器本地把 Alpaca、ShareGPT、OpenAI messages 三种微调数据格式互相转换，支持 JSON 数组与 JSONL 输入，逐条校验并列出错误条目，输出 JSON / JSONL 并支持复制与下载。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://helpoke.com/tool/dataset-converter/">
+    <meta property="og:site_name" content="Helpoke">
+    <meta property="og:locale" content="zh_CN">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta property="og:image" content="https://helpoke.com/common/img/helpoke.webp">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="微调数据集格式转换 - Alpaca / ShareGPT / OpenAI Messages 互转">
+    <meta name="twitter:description"
+        content="Alpaca、ShareGPT、OpenAI messages 三种微调数据格式本地互转，JSON / JSONL 输入，逐条校验并列出错误条目，一键复制或下载。">
+    <meta name="twitter:image" content="https://helpoke.com/common/img/helpoke.webp">
+    <link rel="canonical" href="https://helpoke.com/tool/dataset-converter/">
+    <link rel="alternate" hreflang="zh" href="https://helpoke.com/tool/dataset-converter/">
+    <link rel="alternate" hreflang="x-default" href="https://helpoke.com/tool/dataset-converter/">
+
+    <link rel="stylesheet" href="/common/css/style.css?v=202612162102">
+    <link rel="stylesheet" href="/common/css/utils.css?v=202612162102">
+    <link rel="stylesheet" href="/common/css/i18n.css?v=202612162102">
+    <link rel="stylesheet" href="style.css?v=202612162102">
+    <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=202612162102">
+
+    <script src="/common/js/ads.js?v=202612162102" async></script>
+
+    <script src="/common/js/i18n/i18n.js?v=202612162102" defer></script>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "微调数据集格式转换",
+        "description": "免费在线微调数据集格式转换工具，在浏览器本地把 Alpaca、ShareGPT、OpenAI messages 三种常见大模型微调数据格式互相转换，支持粘贴 JSON 数组或 JSONL，逐条校验并列出错误条目，支持复制与下载 JSON / JSONL。Convert fine-tuning datasets between Alpaca, ShareGPT and OpenAI messages locally in your browser.",
+        "url": "https://helpoke.com/tool/dataset-converter/",
+        "applicationCategory": "https://schema.org/DeveloperTool",
+        "inLanguage": ["zh-CN", "en-US"],
+        "featureList": [
+            "Alpaca、ShareGPT、OpenAI messages 三种格式互转",
+            "支持 JSON 数组与 JSONL 输入，可自动识别输入格式",
+            "逐条校验并列出错误条目的序号与原因",
+            "输出 OpenAI JSON / JSONL、ShareGPT、Alpaca",
+            "一键复制与下载，纯本地处理不上传"
+        ],
+        "operatingSystem": "Web",
+        "author": {
+            "@type": "Organization",
+            "name": "Helpoke",
+            "url": "https://helpoke.com/"
+        },
+        "offers": {
+            "@type": "Offer",
+            "price": 0,
+            "priceCurrency": "CNY",
+            "availability": "https://schema.org/InStock"
+        }
+    }
+    </script>
+</head>
+
+<body>
+    <!-- Navigation component container -->
+    <div id="nav-container"></div>
+
+    <main class="main">
+        <section class="page-hero">
+            <h1 data-i18n="tool.datasetConverter.title">微调数据集格式转换</h1>
+            <a href="note.html" class="doc-link"><span data-i18n="common.buttons.viewDoc">查看详细使用文档与 FAQ</span></a>
+            <a href="javascript:void(0)" id="back-home-link" title="to home"><span
+                    data-i18n="common.buttons.backHome">返回首页</span></a>
+            <p data-i18n="tool.datasetConverter.desc">在浏览器本地把 Alpaca、ShareGPT、OpenAI messages 三种微调数据格式互相转换，支持粘贴 JSON 数组或 JSONL，逐条校验并列出错误条目，输出 JSON / JSONL 并支持复制与下载。
+            </p>
+            <p class="description" data-i18n="common.privacyNote">
+                *（<b><em>所有处理完全在您本地浏览器中完成，本站绝不收集、不存储、不传播、不上传您的任何数据文件</em></b>）</p>
+        </section>
+        <div class="container">
+            <div class="dc-options">
+                <div class="option-group">
+                    <label for="format-in" data-i18n="tool.datasetConverter.options.formatIn">输入格式</label>
+                    <select id="format-in">
+                        <option value="auto" data-i18n="tool.datasetConverter.options.formatAuto">自动识别</option>
+                        <option value="alpaca" data-i18n="tool.datasetConverter.options.formatAlpaca">Alpaca（instruction/input/output）</option>
+                        <option value="sharegpt" data-i18n="tool.datasetConverter.options.formatSharegpt">ShareGPT（conversations）</option>
+                        <option value="openai" data-i18n="tool.datasetConverter.options.formatOpenai">OpenAI messages（messages）</option>
+                    </select>
+                </div>
+                <div class="option-group">
+                    <label for="format-out" data-i18n="tool.datasetConverter.options.formatOut">输出格式</label>
+                    <select id="format-out">
+                        <option value="openai-json" data-i18n="tool.datasetConverter.options.outOpenaiJson">OpenAI messages（JSON）</option>
+                        <option value="openai-jsonl" data-i18n="tool.datasetConverter.options.outOpenaiJsonl">OpenAI messages（JSONL）</option>
+                        <option value="sharegpt" data-i18n="tool.datasetConverter.options.outSharegpt">ShareGPT（JSON）</option>
+                        <option value="alpaca" data-i18n="tool.datasetConverter.options.outAlpaca">Alpaca（JSON）</option>
+                    </select>
+                </div>
+            </div>
+            <div class="dc-hint" data-i18n="tool.datasetConverter.options.hint">输入支持 JSON 数组（[...]）或 JSONL（每行一个 JSON 对象）。输出为 Alpaca 时仅支持单轮对话（1 条 user + 1 条 assistant）。</div>
+
+            <div class="editor-container">
+                <div class="input-section">
+                    <div class="section-header">
+                        <h2 data-i18n="tool.datasetConverter.input.title">原始数据集</h2>
+                        <button id="example-btn" data-i18n="tool.datasetConverter.input.example">载入示例</button>
+                        <button id="clear-btn" data-i18n="common.buttons.clear">清空</button>
+                    </div>
+                    <textarea id="dc-input" spellcheck="false"
+                        data-i18n-placeholder="tool.datasetConverter.input.placeholder"
+                        placeholder="粘贴 JSON 数组或 JSONL，例如：&#10;{&quot;instruction&quot;:&quot;解释什么是 RAG&quot;,&quot;input&quot;:&quot;&quot;,&quot;output&quot;:&quot;检索增强生成…&quot;}"></textarea>
+                    <div id="input-stats" class="stats-bar"></div>
+                </div>
+
+                <div class="result-section">
+                    <div class="section-header">
+                        <h2 data-i18n="tool.datasetConverter.result.title">转换结果</h2>
+                        <button id="copy-btn" data-i18n="tool.datasetConverter.result.copy">复制结果</button>
+                        <button id="download-btn" data-i18n="tool.datasetConverter.result.download">下载文件</button>
+                    </div>
+                    <textarea id="dc-output" readonly spellcheck="false"
+                        data-i18n-placeholder="tool.datasetConverter.result.placeholder"
+                        placeholder="转换后的数据集会实时显示在这里"></textarea>
+                    <div id="result-stats" class="stats-bar"></div>
+                    <div id="error-list" class="dc-error-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.datasetConverter.intro.title">工具介绍</h3>
+                </header>
+                <div class="info-content">
+                    <h4 data-i18n="tool.datasetConverter.intro.problemTitle">为什么需要微调数据集格式转换工具</h4>
+                    <ul>
+                        <li data-i18n="tool.datasetConverter.intro.problem1">不同微调框架要求的训练数据格式各不相同：LLaMA-Factory 常用 Alpaca，部分对话模型用 ShareGPT，OpenAI 兼容接口与多数训练脚本则要求 messages 结构，手工改写既费时又容易漏字段。</li>
+                        <li data-i18n="tool.datasetConverter.intro.problem2">网上不少转换脚本需要把数据集上传到服务器，涉及业务问答、客服记录等内部数据时存在泄露风险；本工具全程在当前浏览器内完成解析与转换。</li>
+                        <li data-i18n="tool.datasetConverter.intro.problem3">数据集里常混有格式错误或使用了不支持角色的条目，直接整批转换会因为一条坏数据失败；本工具逐条校验，只输出有效条目，并列出错误条目的序号与原因。</li>
+                    </ul>
+                    <h4 data-i18n="tool.datasetConverter.intro.coreTitle">核心功能</h4>
+                    <ul>
+                        <li data-i18n="tool.datasetConverter.intro.core1">三种格式互转：输入支持 Alpaca、ShareGPT、OpenAI messages 并可按条目自动识别，输出可选择 OpenAI messages（JSON / JSONL）、ShareGPT 或 Alpaca。</li>
+                        <li data-i18n="tool.datasetConverter.intro.core2">逐条校验：区分“非 JSON 对象”“缺少必需字段”“出现不支持的角色”“Alpaca 输出遇到多轮对话”等情况，错误条目不会混入结果，并在结果区逐条列出序号与原因。</li>
+                        <li data-i18n="tool.datasetConverter.intro.core3">实时转换与导出：输入或切换格式后约 0.2 秒刷新结果，统计解析总数、成功与失败条数；支持一键复制结果，或按输出格式下载 .json / .jsonl 文件。</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.datasetConverter.instructions.title">使用说明</h3>
+                </header>
+                <div class="info-content">
+                    <ol>
+                        <li data-i18n="tool.datasetConverter.instructions.step1">在左侧粘贴数据集：可以是 JSON 数组（[...]）或 JSONL（每行一个 JSON 对象），也可以点击“载入示例”快速体验。</li>
+                        <li data-i18n="tool.datasetConverter.instructions.step2">在顶部选择“输入格式”，默认“自动识别”会按每条数据的字段判断是 Alpaca、ShareGPT 还是 OpenAI messages；如果数据集字段相同但需要强制解释，可手动指定。</li>
+                        <li data-i18n="tool.datasetConverter.instructions.step3">选择“输出格式”，右侧会实时显示转换结果与统计信息；若有格式有误的条目，下方会列出对应序号与原因，有效条目仍会正常输出。</li>
+                        <li data-i18n="tool.datasetConverter.instructions.step4">确认结果后点击“复制结果”，或点击“下载文件”保存为 dataset.json / dataset.jsonl。</li>
+                    </ol>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.datasetConverter.notes.title">注意事项</h3>
+                </header>
+                <div class="info-content">
+                    <ul>
+                        <li data-i18n="tool.datasetConverter.notes.note1">输出 Alpaca 仅支持单轮对话：每条数据只能包含 1 条 user 与 1 条 assistant（system 会写入 system 字段），多轮对话或消息顺序不符会报错并被跳过。</li>
+                        <li data-i18n="tool.datasetConverter.notes.note2">Alpaca 转 OpenAI 时，user 内容为 instruction 与 input 拼接（input 非空时用空行分隔）；反向转回 Alpaca 时整段 user 内容写入 instruction、input 置为空字符串，不保证还原原始切分。</li>
+                        <li data-i18n="tool.datasetConverter.notes.note3">ShareGPT 仅识别 from 为 system / human / gpt 的消息，OpenAI messages 仅识别 role 为 system / user / assistant 且 content 为字符串的消息；出现其他角色或非字符串 content 的条目会被记为错误。</li>
+                        <li data-i18n="tool.datasetConverter.notes.note4">整段输入不是合法 JSON 数组时会提示解析失败；JSONL 按非空行逐条解析，某一行解析失败只影响该条。所有处理均在浏览器本地完成，关闭页面即清除。</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.datasetConverter.scenarios.title">典型场景</h3>
+                </header>
+                <div class="info-content">
+                    <ul>
+                        <li data-i18n="tool.datasetConverter.scenarios.s1">LLaMA-Factory 数据迁移：把团队收集的 Alpaca 指令微调数据转成 OpenAI messages JSONL，直接用于只接受 messages 格式的训练脚本。</li>
+                        <li data-i18n="tool.datasetConverter.scenarios.s2">开源数据集适配：下载的 ShareGPT 多轮对话数据需要喂给 OpenAI 兼容微调接口时，一键转换为 messages 数组并剔除含异常角色的条目。</li>
+                        <li data-i18n="tool.datasetConverter.scenarios.s3">数据质检：把待训练数据先按目标格式转换一遍，通过错误列表快速定位缺少 output、角色拼写错误或混入多轮对话的条目。</li>
+                        <li data-i18n="tool.datasetConverter.scenarios.s4">Prompt 与对话整理：将清洗后的对话数据转成 OpenAI messages 格式，便于配合 Token 计算器核对上下文长度后再投入训练。</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.datasetConverter.guide.scenarioTitle">适用场景：本地微调数据格式互转与逐条校验</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="tool.datasetConverter.guide.scenarioIntro">本工具在浏览器内完成全部 JSON 解析、格式识别与转换，不请求任何外部接口。转换后的数据集只包含目标格式的标准字段，原始数据中的额外字段不会保留。</p>
+                    <h4 data-i18n="tool.datasetConverter.guide.tableTitle">格式转换规则速查</h4>
+                    <table class="info-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="tool.datasetConverter.guide.thScene">项目</th>
+                                <th data-i18n="tool.datasetConverter.guide.thEffect">实际行为</th>
+                                <th data-i18n="tool.datasetConverter.guide.thTip">注意事项</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td data-i18n="tool.datasetConverter.guide.row1Scene">Alpaca 输入</td>
+                                <td data-i18n="tool.datasetConverter.guide.row1Effect">读取 instruction、input、output 与可选 system，生成 1 条 user（instruction + 空行 + input）与 1 条 assistant</td>
+                                <td data-i18n="tool.datasetConverter.guide.row1Tip">instruction 与 output 必须为字符串，input 可缺省视为空</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="tool.datasetConverter.guide.row2Scene">ShareGPT 输入</td>
+                                <td data-i18n="tool.datasetConverter.guide.row2Effect">读取 conversations 数组，from 字段 system / human / gpt 分别映射为 system / user / assistant</td>
+                                <td data-i18n="tool.datasetConverter.guide.row2Tip">出现其他 from 角色或非字符串 value 时该条报错</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="tool.datasetConverter.guide.row3Scene">OpenAI 输入</td>
+                                <td data-i18n="tool.datasetConverter.guide.row3Effect">读取 messages 数组，保留 role 为 system / user / assistant 的消息内容</td>
+                                <td data-i18n="tool.datasetConverter.guide.row3Tip">tool / function 等其他角色或 content 不是字符串时该条报错</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="tool.datasetConverter.guide.row4Scene">OpenAI 输出</td>
+                                <td data-i18n="tool.datasetConverter.guide.row4Effect">每条数据为 {"messages":[{"role":"system|user|assistant","content":"…"}]}，system 存在时置于数组首位</td>
+                                <td data-i18n="tool.datasetConverter.guide.row4Tip">选择 JSONL 时每行一个独立 JSON 对象，JSON 时为缩进数组</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="tool.datasetConverter.guide.row5Scene">Alpaca 输出</td>
+                                <td data-i18n="tool.datasetConverter.guide.row5Effect">要求除 system 外恰好 1 条 user 与 1 条 assistant，输出 instruction（user 内容）、input（空字符串）、output 与可选 system</td>
+                                <td data-i18n="tool.datasetConverter.guide.row5Tip">多轮对话或不满足 user→assistant 顺序时会报错跳过</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="tool.datasetConverter.guide.tipsTitle">使用建议</h4>
+                    <ul>
+                        <li data-i18n="tool.datasetConverter.guide.tip1">转换前先备份原始数据集；转换后抽查几条结果，确认消息顺序与字段符合目标训练框架的要求。</li>
+                        <li data-i18n="tool.datasetConverter.guide.tip2">遇到大量错误条目时，优先按错误原因归类排查，例如统一修正角色拼写或补齐缺失的 output 字段后再重新转换。</li>
+                        <li data-i18n="tool.datasetConverter.guide.tip3">转换后的数据可用站内“AI Token 计算器”抽样核对长度，或用“RAG 文本分块工具”处理长文本类样本。</li>
+                    </ul>
+                    <h4 data-i18n="tool.datasetConverter.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="tool.datasetConverter.guide.mistake1">以为 Alpaca 输出会保留原始 instruction / input 的切分：转换只按通用规则拼接与还原，反向转换会把整段 user 内容放进 instruction。</li>
+                        <li data-i18n="tool.datasetConverter.guide.mistake2">以为错误条目会导致整批失败：工具逐条处理，合法条目照常输出，错误条目仅在下方列出原因。</li>
+                        <li data-i18n="tool.datasetConverter.guide.mistake3">以为支持所有角色：目前只支持 system / user / assistant 三种角色，带 tool、function 等角色的数据会被判定为错误。</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.datasetConverter.guide.relatedTitle">相关工具</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="tool.datasetConverter.guide.relatedIntro">整理微调数据时可以搭配这些工具：</p>
+                    <ul class="related-tools">
+                        <li><a href="/tool/chatml-converter/" data-i18n="tool.datasetConverter.guide.rel1">对话转 ChatML / Messages</a></li>
+                        <li><a href="/tool/chat-to-markdown/" data-i18n="tool.datasetConverter.guide.rel2">AI 对话清洗转 Markdown</a></li>
+                        <li><a href="/tool/token-counter/" data-i18n="tool.datasetConverter.guide.rel3">AI Token 计算器</a></li>
+                        <li><a href="/tool/rag-chunker/" data-i18n="tool.datasetConverter.guide.rel4">RAG 文本分块工具</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="tool.datasetConverter.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-16。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
+        </div>
+
+        <!-- Footer component container -->
+        <div id="footer-container">
+            <footer class="footer">
+                <p data-i18n="footer.copyright">&copy; 2026 Helpoke 助点站. 保留所有权利.</p>
+                <p>
+                    <a href="/privacy/" data-i18n="footer.privacy" title="隐私政策"><i class="fas fa-lock"></i> 隐私政策</a>
+                    |
+                    <a href="/terms/" data-i18n="footer.terms" title="服务条款"><i class="fas fa-file-contract"></i>
+                        服务条款</a> |
+                    <a href="/about/" data-i18n="footer.about" title="关于我们"><i class="fas fa-user"></i> 关于我们</a> |
+                    <a href="/contact/" data-i18n="footer.contact" title="联系我们"><i class="fas fa-envelope"></i>
+                        联系我们</a>
+                </p>
+            </footer>
+        </div>
+    </main>
+    <script src="/common/js/utils.js?v=202612162102" defer></script>
+    <script src="/common/js/theme.js?v=202612162102" defer></script>
+    <script src="/common/js/tools-data.js?v=202612162102" defer></script>
+    <script src="/common/js/nav.js?v=202612162102" defer></script>
+    <script src="script.js?v=202612162102" defer></script>
+
+</body>
+
+</html>

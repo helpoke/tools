@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="description"
+        content="免费的 Embedding 相似度计算工具，在浏览器本地粘贴两段向量并实时计算余弦相似度、欧氏距离与点积，显示向量维度、L2 范数与相似度刻度条，自动校验维度不一致、数字格式错误与零向量。无需注册，向量不上传。">
+    <meta name="keywords" content="Embedding相似度计算,余弦相似度在线计算,向量相似度,欧氏距离计算,点积计算,文本向量比对,OpenAI Embedding,向量维度校验">
+    <meta name="author" content="余一叶知秋尽">
+    <link rel="icon" href="/common/img/helpoke.webp" type="image/x-icon">
+    <!-- 初始化主题 -->
+    <script src="/common/js/theme-init.js?v=202612162102"></script>
+    <!-- i18n 初始化 -->
+    <script src="/common/js/i18n/i18n-init.js?v=202612162102"></script>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; 
+    script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://*.googlesyndication.com https://*.doubleclick.net https://*.googleadservices.com https://*.adtrafficquality.google https://*.cloudflareinsights.com https://*.google.com; 
+    style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://*.googlesyndication.com; 
+    font-src 'self' https://cdnjs.cloudflare.com data:; 
+    img-src 'self' data: blob: https:; 
+    media-src 'self' blob:; 
+    worker-src 'self' blob:; 
+    connect-src 'self' blob: https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.googleadservices.com https://*.adtrafficquality.google https://cloudflareinsights.com https://*.cloudflareinsights.com; 
+    frame-src 'self' https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google https://*.googlesyndication.com https://googleads.g.doubleclick.net;">
+    <meta name="robots" content="index, follow">
+    <title>Embedding 相似度计算 - 余弦相似度/欧氏距离/点积在线计算 | Helpoke 助点站</title>
+    <meta property="og:title" content="Embedding 相似度计算 - 余弦相似度/欧氏距离/点积在线计算 | Helpoke 助点站">
+    <meta property="og:description"
+        content="在浏览器本地粘贴两段 Embedding 向量，实时计算余弦相似度、欧氏距离与点积，展示向量维度、L2 范数与相似度刻度，并自动校验维度不一致与格式错误。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://helpoke.com/tool/embedding-similarity/">
+    <meta property="og:site_name" content="Helpoke">
+    <meta property="og:locale" content="zh_CN">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta property="og:image" content="https://helpoke.com/common/img/helpoke.webp">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Embedding 相似度计算 - 在线计算向量余弦相似度">
+    <meta name="twitter:description"
+        content="粘贴两段 Embedding 向量即可计算余弦相似度、欧氏距离与点积，含维度校验与相似度刻度可视化，纯本地处理不上传。">
+    <meta name="twitter:image" content="https://helpoke.com/common/img/helpoke.webp">
+    <link rel="canonical" href="https://helpoke.com/tool/embedding-similarity/">
+    <link rel="alternate" hreflang="zh" href="https://helpoke.com/tool/embedding-similarity/">
+    <link rel="alternate" hreflang="x-default" href="https://helpoke.com/tool/embedding-similarity/">
+
+    <link rel="stylesheet" href="/common/css/style.css?v=202612162102">
+    <link rel="stylesheet" href="/common/css/utils.css?v=202612162102">
+    <link rel="stylesheet" href="/common/css/i18n.css?v=202612162102">
+    <link rel="stylesheet" href="style.css?v=202612162102">
+    <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=202612162102">
+
+    <script src="/common/js/ads.js?v=202612162102" async></script>
+
+    <script src="/common/js/i18n/i18n.js?v=202612162102" defer></script>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Embedding 相似度计算",
+        "description": "免费在线 Embedding 相似度计算工具，在浏览器本地粘贴两段向量，实时计算余弦相似度、欧氏距离、点积与 L2 范数，自动校验维度不一致、数字格式错误与零向量，并以刻度条可视化相似度。Compute cosine similarity, Euclidean distance and dot product of two embedding vectors locally in your browser with dimension validation.",
+        "url": "https://helpoke.com/tool/embedding-similarity/",
+        "applicationCategory": "https://schema.org/DeveloperTool",
+        "inLanguage": ["zh-CN", "en-US"],
+        "featureList": [
+            "余弦相似度计算",
+            "欧氏距离计算",
+            "向量点积计算",
+            "L2 范数与向量维度显示",
+            "相似度刻度条可视化",
+            "维度不一致、数字格式与零向量校验提示",
+            "复制计算结果，纯本地处理不上传"
+        ],
+        "operatingSystem": "Web",
+        "author": {
+            "@type": "Organization",
+            "name": "Helpoke",
+            "url": "https://helpoke.com/"
+        },
+        "offers": {
+            "@type": "Offer",
+            "price": 0,
+            "priceCurrency": "CNY",
+            "availability": "https://schema.org/InStock"
+        }
+    }
+    </script>
+</head>
+
+<body>
+    <!-- Navigation component container -->
+    <div id="nav-container"></div>
+
+    <main class="main">
+        <section class="page-hero">
+            <h1 data-i18n="tool.embeddingSimilarity.title">Embedding 相似度计算</h1>
+            <a href="note.html" class="doc-link"><span data-i18n="common.buttons.viewDoc">查看详细使用文档与 FAQ</span></a>
+            <a href="javascript:void(0)" id="back-home-link" title="to home"><span
+                    data-i18n="common.buttons.backHome">返回首页</span></a>
+            <p data-i18n="tool.embeddingSimilarity.desc">在浏览器本地粘贴两段 Embedding 向量，实时计算余弦相似度、欧氏距离与点积，显示向量维度与 L2 范数，并自动校验维度不一致与数字格式错误。
+            </p>
+            <p class="description" data-i18n="common.privacyNote">
+                *（<b><em>所有处理完全在您本地浏览器中完成，本站绝不收集、不存储、不传播、不上传您的任何数据文件</em></b>）</p>
+        </section>
+        <div class="container">
+            <div class="es-editor">
+                <div class="input-section">
+                    <div class="section-header">
+                        <h2 data-i18n="tool.embeddingSimilarity.inputA.title">向量 A</h2>
+                        <button id="example-btn" data-i18n="tool.embeddingSimilarity.buttons.example">载入示例</button>
+                        <button id="swap-btn" data-i18n="tool.embeddingSimilarity.buttons.swap">交换 A/B</button>
+                        <button id="clear-btn" data-i18n="common.buttons.clear">清空</button>
+                    </div>
+                    <textarea id="vec-a" spellcheck="false"
+                        data-i18n-placeholder="tool.embeddingSimilarity.inputA.placeholder"
+                        placeholder="粘贴向量 A，例如 [0.12, -0.34, 0.56, 0.78]；也支持空格、换行分隔的数字"></textarea>
+                    <div id="meta-a" class="es-meta"></div>
+                </div>
+                <div class="input-section">
+                    <div class="section-header">
+                        <h2 data-i18n="tool.embeddingSimilarity.inputB.title">向量 B</h2>
+                    </div>
+                    <textarea id="vec-b" spellcheck="false"
+                        data-i18n-placeholder="tool.embeddingSimilarity.inputB.placeholder"
+                        placeholder="粘贴向量 B，例如 [0.15, -0.30, 0.52, 0.74]"></textarea>
+                    <div id="meta-b" class="es-meta"></div>
+                </div>
+            </div>
+
+            <div class="es-result-card">
+                <div class="es-result-head">
+                    <h2 data-i18n="tool.embeddingSimilarity.result.title">相似度结果</h2>
+                    <button id="copy-btn" data-i18n="tool.embeddingSimilarity.result.copy">复制结果</button>
+                </div>
+
+                <div class="es-summary">
+                    <div class="es-cosine-wrap">
+                        <div class="es-cosine-label" data-i18n="tool.embeddingSimilarity.result.cosineLabel">余弦相似度</div>
+                        <div class="es-cosine-value" id="cosine-value">—</div>
+                        <div class="es-interpret" id="interpret-badge"></div>
+                    </div>
+                    <div class="es-meter-wrap">
+                        <div class="es-meter">
+                            <div class="es-meter-bar" id="meter-bar"></div>
+                            <div class="es-meter-marker" id="meter-marker" style="display:none;"></div>
+                        </div>
+                        <div class="es-meter-scale">
+                            <span>-1 反向</span>
+                            <span>0 无关</span>
+                            <span>+1 相同</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="es-metrics">
+                    <div class="es-metric">
+                        <span class="es-metric-label" data-i18n="tool.embeddingSimilarity.metrics.cosine">余弦相似度</span>
+                        <span class="es-metric-value" id="metric-cosine">—</span>
+                    </div>
+                    <div class="es-metric">
+                        <span class="es-metric-label" data-i18n="tool.embeddingSimilarity.metrics.euclidean">欧氏距离</span>
+                        <span class="es-metric-value" id="metric-euclidean">—</span>
+                    </div>
+                    <div class="es-metric">
+                        <span class="es-metric-label" data-i18n="tool.embeddingSimilarity.metrics.dot">点积</span>
+                        <span class="es-metric-value" id="metric-dot">—</span>
+                    </div>
+                    <div class="es-metric">
+                        <span class="es-metric-label" data-i18n="tool.embeddingSimilarity.metrics.normA">L2 范数 A</span>
+                        <span class="es-metric-value" id="metric-norm-a">—</span>
+                    </div>
+                    <div class="es-metric">
+                        <span class="es-metric-label" data-i18n="tool.embeddingSimilarity.metrics.normB">L2 范数 B</span>
+                        <span class="es-metric-value" id="metric-norm-b">—</span>
+                    </div>
+                    <div class="es-metric">
+                        <span class="es-metric-label" data-i18n="tool.embeddingSimilarity.metrics.dims">维度（A / B）</span>
+                        <span class="es-metric-value" id="metric-dims">—</span>
+                    </div>
+                </div>
+
+                <div id="validation-box" class="es-validation" style="display:none;"></div>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.embeddingSimilarity.intro.title">工具介绍</h3>
+                </header>
+                <div class="info-content">
+                    <h4 data-i18n="tool.embeddingSimilarity.intro.problemTitle">为什么需要 Embedding 相似度计算工具</h4>
+                    <ul>
+                        <li data-i18n="tool.embeddingSimilarity.intro.problem1">在搭建 RAG 或语义检索时，经常需要验证“两段文本的向量到底有多相似”：手工按公式逐个乘加不仅容易算错，还没法快速判断维度是否对得上、向量是否为异常的零向量。</li>
+                        <li data-i18n="tool.embeddingSimilarity.intro.problem2">不少在线计算器要求把向量贴到服务器或注册账号，而 Embedding 向量往往对应内部文档与业务语义，直接上传并不放心；本工具全部计算都在当前浏览器完成。</li>
+                        <li data-i18n="tool.embeddingSimilarity.intro.problem3">向量通常从接口返回的 JSON 数组复制而来，格式可能带方括号、换行或多余空格，解析失败时很难定位是哪个值出了问题，需要清晰的输入校验提示。</li>
+                    </ul>
+                    <h4 data-i18n="tool.embeddingSimilarity.intro.coreTitle">核心功能</h4>
+                    <ul>
+                        <li data-i18n="tool.embeddingSimilarity.intro.core1">三项核心指标：同时计算余弦相似度、欧氏距离与点积，并显示两个向量的 L2 范数与各自维度，方便核对模型输出是否一致。</li>
+                        <li data-i18n="tool.embeddingSimilarity.intro.core2">宽容的向量解析：支持 JSON 数组 [0.1, 0.2] 与空格 / 换行 / 逗号 / 分号分隔的数字，自动剥离首尾括号；解析失败会指出具体位置与非法内容。</li>
+                        <li data-i18n="tool.embeddingSimilarity.intro.core3">输入校验与可视化：维度不一致、零向量、非数字内容都会给出明确提示；余弦相似度以 -1 到 +1 的刻度条和文字等级展示，结果一键复制。</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.embeddingSimilarity.instructions.title">使用说明</h3>
+                </header>
+                <div class="info-content">
+                    <ol>
+                        <li data-i18n="tool.embeddingSimilarity.instructions.step1">把第一段向量粘贴到左侧“向量 A”，第二段粘贴到右侧“向量 B”；向量可以是 JSON 数组，也可以是空格、换行或逗号分隔的数字。</li>
+                        <li data-i18n="tool.embeddingSimilarity.instructions.step2">也可以点击“载入示例”快速体验；如果顺序贴反，点击“交换 A/B”即可互换两个输入框。</li>
+                        <li data-i18n="tool.embeddingSimilarity.instructions.step3">输入变化后约 0.2 秒自动计算，下方实时显示余弦相似度、欧氏距离、点积、L2 范数与维度，以及相似度刻度条和文字解读。</li>
+                        <li data-i18n="tool.embeddingSimilarity.instructions.step4">如果提示维度不一致、格式错误或零向量，请按提示检查向量来源与复制内容；确认结果后可点击“复制结果”。</li>
+                    </ol>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.embeddingSimilarity.notes.title">注意事项</h3>
+                </header>
+                <div class="info-content">
+                    <ul>
+                        <li data-i18n="tool.embeddingSimilarity.notes.note1">两段向量必须来自同一个嵌入模型且维度完全一致才能比较；不同模型即使维度相同，向量空间也不一致，相似度没有意义。</li>
+                        <li data-i18n="tool.embeddingSimilarity.notes.note2">余弦相似度只反映方向，不反映长度；零向量（L2 范数为 0）没有方向，无法计算余弦相似度，页面会提示并跳过该指标。</li>
+                        <li data-i18n="tool.embeddingSimilarity.notes.note3">结果默认保留 6 位小数；欧氏距离与点积会受向量是否归一化影响，比较前请确认模型输出的向量是否已做 L2 归一化。</li>
+                        <li data-i18n="tool.embeddingSimilarity.notes.note4">所有解析与计算均在本地浏览器完成，向量不会上传或保存；关闭页面即清除，超大向量（如数万维）计算会稍慢但只做一次线性扫描。</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.embeddingSimilarity.scenarios.title">典型场景</h3>
+                </header>
+                <div class="info-content">
+                    <ul>
+                        <li data-i18n="tool.embeddingSimilarity.scenarios.s1">RAG 召回校验：计算用户问题向量与召回文本块向量的余弦相似度，快速判断检索块是否真的相关，辅助调整分块与检索阈值。</li>
+                        <li data-i18n="tool.embeddingSimilarity.scenarios.s2">文本相似度验证：对比两段文案或两条 FAQ 的嵌入向量，验证重复内容检测、聚类与去重规则是否合理。</li>
+                        <li data-i18n="tool.embeddingSimilarity.scenarios.s3">模型输出排查：接口返回异常结果时，粘贴两段向量核对维度与 L2 范数，确认是否出现维度不一致、全零或数值溢出。</li>
+                        <li data-i18n="tool.embeddingSimilarity.scenarios.s4">嵌入模型对比：对同一对文本分别用两个模型生成向量，比较相似度分布，评估新模型是否更适合当前业务。</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.embeddingSimilarity.guide.scenarioTitle">适用场景：本地向量解析、相似度计算与维度校验</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="tool.embeddingSimilarity.guide.scenarioIntro">本工具在浏览器内完成向量解析与数值计算，不请求任何外部接口。余弦相似度取值范围为 -1 到 1，越接近 1 表示方向越一致；欧氏距离越小表示向量越接近；点积同时受方向和长度影响。</p>
+                    <h4 data-i18n="tool.embeddingSimilarity.guide.tableTitle">指标与行为速查</h4>
+                    <table class="info-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="tool.embeddingSimilarity.guide.thScene">项目</th>
+                                <th data-i18n="tool.embeddingSimilarity.guide.thEffect">计算方法 / 界面行为</th>
+                                <th data-i18n="tool.embeddingSimilarity.guide.thTip">注意事项</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td data-i18n="tool.embeddingSimilarity.guide.row1Scene">余弦相似度</td>
+                                <td data-i18n="tool.embeddingSimilarity.guide.row1Effect">A·B ÷ (|A| × |B|)，显示 6 位小数，配合 -1 到 +1 刻度条与文字等级（高度相似 / 较为相似 / 弱相关 / 几乎无关 / 负相关 / 方向相反）</td>
+                                <td data-i18n="tool.embeddingSimilarity.guide.row1Tip">任一向量为零向量时无法计算并会提示</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="tool.embeddingSimilarity.guide.row2Scene">欧氏距离</td>
+                                <td data-i18n="tool.embeddingSimilarity.guide.row2Effect">sqrt(Σ(Ai − Bi)²)，衡量两个向量在空间中的直线距离</td>
+                                <td data-i18n="tool.embeddingSimilarity.guide.row2Tip">维度不一致时无意义；数值越大差异越大</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="tool.embeddingSimilarity.guide.row3Scene">点积</td>
+                                <td data-i18n="tool.embeddingSimilarity.guide.row3Effect">Σ(Ai × Bi)，即两个向量对应分量乘积之和</td>
+                                <td data-i18n="tool.embeddingSimilarity.guide.row3Tip">结果受向量长度影响，适合比较已归一化的向量</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="tool.embeddingSimilarity.guide.row4Scene">向量解析</td>
+                                <td data-i18n="tool.embeddingSimilarity.guide.row4Effect">自动去掉首尾的 [ ] ( ) 括号，按空白、逗号或分号拆分并逐个校验为有限数字</td>
+                                <td data-i18n="tool.embeddingSimilarity.guide.row4Tip">解析失败会指出第几个值不合法；不支持 JSON 对象嵌套</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="tool.embeddingSimilarity.guide.row5Scene">维度校验</td>
+                                <td data-i18n="tool.embeddingSimilarity.guide.row5Effect">分别统计 A、B 维度，不一致时展示两者维度并提示无法计算相似度</td>
+                                <td data-i18n="tool.embeddingSimilarity.guide.row5Tip">即使维度相同，不同嵌入模型产生的向量也不可直接比较</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="tool.embeddingSimilarity.guide.tipsTitle">使用建议</h4>
+                    <ul>
+                        <li data-i18n="tool.embeddingSimilarity.guide.tip1">从 API 返回结果复制向量时，只复制数组本身即可；带方括号、换行或缩进的 JSON 数组都能直接解析。</li>
+                        <li data-i18n="tool.embeddingSimilarity.guide.tip2">判断语义重复时，不同模型与语料的阈值差异很大，建议先用一批正负样本测出适合业务的经验阈值。</li>
+                        <li data-i18n="tool.embeddingSimilarity.guide.tip3">向量维度与 Token 数不是同一概念；切分文档与统计 Token 可搭配站内 RAG 文本分块工具和 AI Token 计算器。</li>
+                    </ul>
+                    <h4 data-i18n="tool.embeddingSimilarity.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="tool.embeddingSimilarity.guide.mistake1">把余弦相似度当成概率：它的范围是 -1 到 1，0 只表示方向正交，不代表“50% 相似”。</li>
+                        <li data-i18n="tool.embeddingSimilarity.guide.mistake2">以为欧氏距离和余弦结论总是等价：未归一化的向量长度差异大时，两者排序可能不同。</li>
+                        <li data-i18n="tool.embeddingSimilarity.guide.mistake3">以为工具会调用嵌入模型：本工具只做纯数学计算，不会把文本转成向量或请求任何接口。</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.embeddingSimilarity.guide.relatedTitle">相关工具</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="tool.embeddingSimilarity.guide.relatedIntro">向量校验前后可以搭配这些工具：</p>
+                    <ul class="related-tools">
+                        <li><a href="/tool/rag-chunker/" data-i18n="tool.embeddingSimilarity.guide.rel1">RAG 文本分块工具</a></li>
+                        <li><a href="/tool/token-counter/" data-i18n="tool.embeddingSimilarity.guide.rel2">AI Token 计算器</a></li>
+                        <li><a href="/tool/stats/" data-i18n="tool.embeddingSimilarity.guide.rel3">数据统计器</a></li>
+                        <li><a href="/json" data-i18n="tool.embeddingSimilarity.guide.rel4">JSON 格式化</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="tool.embeddingSimilarity.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-16。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
+        </div>
+
+        <!-- Footer component container -->
+        <div id="footer-container">
+            <footer class="footer">
+                <p data-i18n="footer.copyright">&copy; 2026 Helpoke 助点站. 保留所有权利.</p>
+                <p>
+                    <a href="/privacy/" data-i18n="footer.privacy" title="隐私政策"><i class="fas fa-lock"></i> 隐私政策</a>
+                    |
+                    <a href="/terms/" data-i18n="footer.terms" title="服务条款"><i class="fas fa-file-contract"></i>
+                        服务条款</a> |
+                    <a href="/about/" data-i18n="footer.about" title="关于我们"><i class="fas fa-user"></i> 关于我们</a> |
+                    <a href="/contact/" data-i18n="footer.contact" title="联系我们"><i class="fas fa-envelope"></i>
+                        联系我们</a>
+                </p>
+            </footer>
+        </div>
+    </main>
+    <script src="/common/js/utils.js?v=202612162102" defer></script>
+    <script src="/common/js/theme.js?v=202612162102" defer></script>
+    <script src="/common/js/tools-data.js?v=202612162102" defer></script>
+    <script src="/common/js/nav.js?v=202612162102" defer></script>
+    <script src="script.js?v=202612162102" defer></script>
+
+</body>
+
+</html>

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="description"
+        content="免费的 Prompt 模板工具，在浏览器本地管理提示词模板：自动识别 {{变量}} 占位符、实时填充与预览、按 CSV/TSV 批量生成多条 Prompt、模板保存在本地并支持 JSON 导入导出。无需注册，内容不上传。">
+    <meta name="keywords" content="Prompt模板,提示词模板,Prompt变量填充,提示词批量生成,AI提示词管理,CSV批量Prompt,提示词模板库,本地提示词工具">
+    <meta name="author" content="余一叶知秋尽">
+    <link rel="icon" href="/common/img/helpoke.webp" type="image/x-icon">
+    <!-- 初始化主题 -->
+    <script src="/common/js/theme-init.js?v=202612162102"></script>
+    <!-- i18n 初始化 -->
+    <script src="/common/js/i18n/i18n-init.js?v=202612162102"></script>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; 
+    script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://*.googlesyndication.com https://*.doubleclick.net https://*.googleadservices.com https://*.adtrafficquality.google https://*.cloudflareinsights.com https://*.google.com; 
+    style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://*.googlesyndication.com; 
+    font-src 'self' https://cdnjs.cloudflare.com data:; 
+    img-src 'self' data: blob: https:; 
+    media-src 'self' blob:; 
+    worker-src 'self' blob:; 
+    connect-src 'self' blob: https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.googleadservices.com https://*.adtrafficquality.google https://cloudflareinsights.com https://*.cloudflareinsights.com; 
+    frame-src 'self' https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google https://*.googlesyndication.com https://googleads.g.doubleclick.net;">
+    <meta name="robots" content="index, follow">
+    <title>Prompt 模板工具 - 变量填充/批量生成/本地保存 | Helpoke 助点站</title>
+    <meta property="og:title" content="Prompt 模板工具 - 变量填充/批量生成/本地保存 | Helpoke 助点站">
+    <meta property="og:description"
+        content="在浏览器本地管理 Prompt 模板：自动识别 {{变量}} 占位符、实时填充预览、按 CSV/TSV 批量生成多条 Prompt，支持本地保存与 JSON 导入导出，内容不上传。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://helpoke.com/tool/prompt-template/">
+    <meta property="og:site_name" content="Helpoke">
+    <meta property="og:locale" content="zh_CN">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta property="og:image" content="https://helpoke.com/common/img/helpoke.webp">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Prompt 模板工具 - 在线管理提示词模板与变量">
+    <meta name="twitter:description"
+        content="自动识别 {{变量}} 占位符并实时预览，按 CSV 批量生成多条 Prompt，模板保存在本地浏览器，支持 JSON 导入导出。">
+    <meta name="twitter:image" content="https://helpoke.com/common/img/helpoke.webp">
+    <link rel="canonical" href="https://helpoke.com/tool/prompt-template/">
+    <link rel="alternate" hreflang="zh" href="https://helpoke.com/tool/prompt-template/">
+    <link rel="alternate" hreflang="x-default" href="https://helpoke.com/tool/prompt-template/">
+
+    <link rel="stylesheet" href="/common/css/style.css?v=202612162102">
+    <link rel="stylesheet" href="/common/css/utils.css?v=202612162102">
+    <link rel="stylesheet" href="/common/css/i18n.css?v=202612162102">
+    <link rel="stylesheet" href="style.css?v=202612162102">
+    <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=202612162102">
+
+    <script src="/common/js/ads.js?v=202612162102" async></script>
+
+    <script src="/common/js/i18n/i18n.js?v=202612162102" defer></script>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Prompt 模板工具",
+        "description": "免费在线 Prompt 模板工具，在浏览器本地管理提示词模板，自动识别 {{变量}} 占位符并实时填充预览，支持按 CSV/TSV 批量生成多条 Prompt、本地保存与 JSON 导入导出。Manage prompt templates locally in your browser with variable placeholders, live preview, CSV batch generation and JSON import/export.",
+        "url": "https://helpoke.com/tool/prompt-template/",
+        "applicationCategory": "https://schema.org/DeveloperTool",
+        "inLanguage": ["zh-CN", "en-US"],
+        "featureList": [
+            "自动识别 {{变量}} 占位符",
+            "变量填写与实时预览",
+            "内置常用 Prompt 模板",
+            "新建、编辑、删除模板并自动保存到本地浏览器",
+            "按 CSV / TSV 批量生成多条 Prompt",
+            "批量结果一键复制与下载 TXT",
+            "模板 JSON 导入与导出",
+            "纯本地处理，内容不上传"
+        ],
+        "operatingSystem": "Web",
+        "author": {
+            "@type": "Organization",
+            "name": "Helpoke",
+            "url": "https://helpoke.com/"
+        },
+        "offers": {
+            "@type": "Offer",
+            "price": 0,
+            "priceCurrency": "CNY",
+            "availability": "https://schema.org/InStock"
+        }
+    }
+    </script>
+</head>
+
+<body>
+    <!-- Navigation component container -->
+    <div id="nav-container"></div>
+
+    <main class="main">
+        <section class="page-hero">
+            <h1 data-i18n="tool.promptTemplate.title">Prompt 模板工具</h1>
+            <a href="note.html" class="doc-link"><span data-i18n="common.buttons.viewDoc">查看详细使用文档与 FAQ</span></a>
+            <a href="javascript:void(0)" id="back-home-link" title="to home"><span
+                    data-i18n="common.buttons.backHome">返回首页</span></a>
+            <p data-i18n="tool.promptTemplate.desc">在浏览器本地管理提示词模板：用 {{变量}} 占位符自动提取变量并实时预览，按 CSV/TSV 批量生成多条 Prompt，模板自动保存在本机浏览器并支持 JSON 导入导出。
+            </p>
+            <p class="description" data-i18n="common.privacyNote">
+                *（<b><em>所有处理完全在您本地浏览器中完成，本站绝不收集、不存储、不传播、不上传您的任何数据文件</em></b>）</p>
+        </section>
+        <div class="container">
+            <div class="pt-toolbar">
+                <div class="option-group">
+                    <label for="template-select" data-i18n="tool.promptTemplate.toolbar.label">模板：</label>
+                    <select id="template-select"></select>
+                </div>
+                <div class="pt-toolbar-actions">
+                    <button id="new-btn" class="pt-btn" data-i18n="tool.promptTemplate.toolbar.new">新建模板</button>
+                    <button id="delete-btn" class="pt-btn danger" data-i18n="tool.promptTemplate.toolbar.delete">删除模板</button>
+                    <button id="reset-btn" class="pt-btn" data-i18n="tool.promptTemplate.toolbar.reset">恢复默认</button>
+                    <button id="export-btn" class="pt-btn" data-i18n="tool.promptTemplate.toolbar.export">导出 JSON</button>
+                    <button id="import-btn" class="pt-btn" data-i18n="tool.promptTemplate.toolbar.import">导入 JSON</button>
+                    <input type="file" id="import-input" accept=".json,application/json" hidden>
+                </div>
+            </div>
+            <div class="pt-save-status" id="save-status"></div>
+
+            <div class="editor-container">
+                <div class="pt-editor-section">
+                    <div class="section-header">
+                        <h2 data-i18n="tool.promptTemplate.editor.title">模板编辑</h2>
+                        <button id="example-btn" data-i18n="tool.promptTemplate.editor.example">载入示例</button>
+                    </div>
+                    <div class="pt-name-row">
+                        <label for="template-name" data-i18n="tool.promptTemplate.editor.nameLabel">模板名称</label>
+                        <input type="text" id="template-name" maxlength="80"
+                            data-i18n-placeholder="tool.promptTemplate.editor.namePlaceholder" placeholder="给模板起个名字">
+                    </div>
+                    <textarea id="template-content" spellcheck="false"
+                        data-i18n-placeholder="tool.promptTemplate.editor.contentPlaceholder"
+                        placeholder="在这里编写提示词模板，用 {{变量名}} 插入占位符…"></textarea>
+                    <div class="pt-vars-bar">
+                        <span class="pt-vars-title" data-i18n="tool.promptTemplate.editor.varsTitle">检测到变量：</span>
+                        <span class="pt-var-tags" id="var-tags"></span>
+                    </div>
+                    <div class="pt-editor-meta" id="editor-meta"></div>
+                </div>
+
+                <div class="pt-fill-section">
+                    <div class="section-header">
+                        <h2 data-i18n="tool.promptTemplate.fill.title">变量填充与预览</h2>
+                        <button id="copy-btn" data-i18n="tool.promptTemplate.fill.copy">复制结果</button>
+                    </div>
+                    <div class="pt-var-inputs" id="var-inputs"></div>
+                    <textarea id="preview-output" readonly spellcheck="false"
+                        data-i18n-placeholder="tool.promptTemplate.fill.previewPlaceholder"
+                        placeholder="填写变量后这里实时显示渲染结果"></textarea>
+                    <div class="pt-preview-meta" id="preview-meta"></div>
+                </div>
+            </div>
+
+            <div class="pt-batch-card">
+                <div class="pt-batch-head">
+                    <h2 data-i18n="tool.promptTemplate.batch.title">批量生成（CSV / TSV）</h2>
+                    <span class="pt-batch-hint" data-i18n="tool.promptTemplate.batch.hint">首行表头为变量名，每行数据生成一条
+                        Prompt；支持逗号或制表符分隔，字段可用双引号包裹。</span>
+                </div>
+                <div class="pt-batch-grid">
+                    <div class="pt-batch-col">
+                        <div class="batch-header">
+                            <h3 data-i18n="tool.promptTemplate.batch.inputLabel">批量数据</h3>
+                            <button id="batch-example-btn" data-i18n="tool.promptTemplate.batch.example">填入示例</button>
+                            <button id="batch-generate-btn"
+                                data-i18n="tool.promptTemplate.batch.generate">生成批量结果</button>
+                            <button id="batch-clear-btn" data-i18n="tool.promptTemplate.batch.clear">清空</button>
+                        </div>
+                        <textarea id="batch-input" spellcheck="false"
+                            data-i18n-placeholder="tool.promptTemplate.batch.inputPlaceholder"
+                            placeholder="target_language,text&#10;英语,你好世界&#10;日语,早上好"></textarea>
+                    </div>
+                    <div class="pt-batch-col">
+                        <div class="batch-header">
+                            <h3 data-i18n="tool.promptTemplate.batch.outputLabel">生成结果</h3>
+                            <button id="batch-copy-btn" data-i18n="tool.promptTemplate.batch.copyAll">复制全部</button>
+                            <button id="batch-download-btn" data-i18n="tool.promptTemplate.batch.download">下载 TXT</button>
+                        </div>
+                        <textarea id="batch-output" spellcheck="false" readonly
+                            data-i18n-placeholder="tool.promptTemplate.batch.outputPlaceholder"
+                            placeholder="点击“生成批量结果”后显示"></textarea>
+                    </div>
+                </div>
+                <div class="pt-batch-stats" id="batch-stats"></div>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.promptTemplate.intro.title">工具介绍</h3>
+                </header>
+                <div class="info-content">
+                    <h4 data-i18n="tool.promptTemplate.intro.problemTitle">为什么需要 Prompt 模板工具</h4>
+                    <ul>
+                        <li data-i18n="tool.promptTemplate.intro.problem1">写提示词时总在重复改同一段话：换语言、换语气、换代码片段，每次都要手动替换占位内容，稍不留神就漏改一处。</li>
+                        <li data-i18n="tool.promptTemplate.intro.problem2">许多提示词管理网站要求登录或把模板保存在云端，涉及业务数据的 Prompt 直接贴上去并不放心；本工具把模板存在当前浏览器本地，不经过任何服务器。</li>
+                        <li data-i18n="tool.promptTemplate.intro.problem3">需要为几十条数据各生成一条 Prompt 时，手工复制粘贴既慢又容易出错；用 CSV/TSV 表头对应变量名，一次就能批量生成。</li>
+                    </ul>
+                    <h4 data-i18n="tool.promptTemplate.intro.coreTitle">核心功能</h4>
+                    <ul>
+                        <li data-i18n="tool.promptTemplate.intro.core1">模板管理与变量识别：内置翻译、总结、代码审查、邮件润色、文案改写等模板；在模板内容里写 {{变量名}} 即自动识别为变量并生成填写框。</li>
+                        <li data-i18n="tool.promptTemplate.intro.core2">实时预览与复制：填写变量后右侧即时渲染最终 Prompt，未填写的变量按空字符串替换；支持一键复制完整结果，修改自动保存到浏览器本地。</li>
+                        <li data-i18n="tool.promptTemplate.intro.core3">批量生成与导入导出：粘贴 CSV/TSV（首行表头为变量名）一次生成多条 Prompt，可复制全部或下载 TXT；模板可导出为 JSON 备份，也可从 JSON 文件导入。</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.promptTemplate.instructions.title">使用说明</h3>
+                </header>
+                <div class="info-content">
+                    <ol>
+                        <li data-i18n="tool.promptTemplate.instructions.step1">在顶部下拉框选择模板（首次打开会载入内置模板），或点击“载入示例”直接体验完整的变量填充效果。</li>
+                        <li data-i18n="tool.promptTemplate.instructions.step2">在左侧模板编辑区修改模板名称与内容，用 {{变量名}} 写占位符；下方会显示检测到的变量标签，改动自动保存到本机浏览器。</li>
+                        <li data-i18n="tool.promptTemplate.instructions.step3">在右侧为每个变量填写内容，预览区实时显示渲染后的 Prompt；点击“复制结果”即可取用。</li>
+                        <li data-i18n="tool.promptTemplate.instructions.step4">需要批量生成时，在下方粘贴首行为变量名的 CSV/TSV，点击“填入示例”可自动生成表头，再点击“生成批量结果”并复制或下载 TXT。</li>
+                    </ol>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.promptTemplate.notes.title">注意事项</h3>
+                </header>
+                <div class="info-content">
+                    <ul>
+                        <li data-i18n="tool.promptTemplate.notes.note1">变量语法为 {{变量名}}，变量名支持中英文、数字、下划线和短横线，花括号内两侧允许有空格；像 JSON 里的 {{"key": 1}} 这类不符合命名的内容会原样保留，不会被当作变量。</li>
+                        <li data-i18n="tool.promptTemplate.notes.note2">未填写的变量在预览和批量结果中按空字符串替换；请检查右侧“已填写 x/y 个变量”提示，避免漏填。</li>
+                        <li data-i18n="tool.promptTemplate.notes.note3">模板列表自动保存在当前浏览器的 localStorage 中，清除站点数据、更换浏览器或使用无痕模式都不会保留；重要模板请用“导出 JSON”备份。</li>
+                        <li data-i18n="tool.promptTemplate.notes.note4">批量生成时，CSV 首行表头需与变量名一致，多余的列会被忽略，缺少的变量按空字符串处理；分隔符在逗号与制表符之间自动判断，字段内包含分隔符或换行时请用双引号包裹。</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.promptTemplate.scenarios.title">典型场景</h3>
+                </header>
+                <div class="info-content">
+                    <ul>
+                        <li data-i18n="tool.promptTemplate.scenarios.s1">提示词工程：把常用的系统提示词整理成带变量的模板，换模型或换业务时只填变量，不再反复改写整段提示词。</li>
+                        <li data-i18n="tool.promptTemplate.scenarios.s2">多语言内容生产：用翻译模板按 CSV 批量生成多语言版本的 Prompt，一次导出后交给脚本或 API 调用。</li>
+                        <li data-i18n="tool.promptTemplate.scenarios.s3">代码审查与教学：准备代码审查模板，把待审查代码填入变量即可预览完整提示词，也可以批量处理多个文件或函数。</li>
+                        <li data-i18n="tool.promptTemplate.scenarios.s4">团队模板共享：用“导出 JSON”把整理好的模板发给同事，对方通过“导入 JSON”即可还原全部模板。</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.promptTemplate.guide.scenarioTitle">适用场景：本地模板管理、变量填充与 CSV 批量生成</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="tool.promptTemplate.guide.scenarioIntro">本工具在浏览器内完成模板编辑、变量替换与 CSV 解析，所有模板与批量数据都停留在当前页面，不请求任何外部接口。模板保存在浏览器本地存储中，导入导出的 JSON 只包含模板名称与内容，不包含变量填充值。</p>
+                    <h4 data-i18n="tool.promptTemplate.guide.tableTitle">功能与行为速查</h4>
+                    <table class="info-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="tool.promptTemplate.guide.thScene">项目</th>
+                                <th data-i18n="tool.promptTemplate.guide.thEffect">实际行为</th>
+                                <th data-i18n="tool.promptTemplate.guide.thTip">注意事项</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td data-i18n="tool.promptTemplate.guide.row1Scene">变量识别</td>
+                                <td data-i18n="tool.promptTemplate.guide.row1Effect">匹配 {{变量名}}，变量名仅允许中英文、数字、下划线和短横线，按出现顺序去重</td>
+                                <td data-i18n="tool.promptTemplate.guide.row1Tip">不符合命名规则的花括号内容原样保留；变量名区分大小写</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="tool.promptTemplate.guide.row2Scene">预览与替换</td>
+                                <td data-i18n="tool.promptTemplate.guide.row2Effect">填写变量后实时渲染，未填写的变量替换为空字符串</td>
+                                <td data-i18n="tool.promptTemplate.guide.row2Tip">查看“已填写 x/y 个变量”确认没有漏填；复制的是当前预览文本</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="tool.promptTemplate.guide.row3Scene">模板保存</td>
+                                <td data-i18n="tool.promptTemplate.guide.row3Effect">修改模板名称或内容后约 0.3 秒自动写入当前浏览器的 localStorage</td>
+                                <td data-i18n="tool.promptTemplate.guide.row3Tip">不跨设备同步；清除浏览器数据会丢失，请先导出 JSON 备份</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="tool.promptTemplate.guide.row4Scene">批量生成</td>
+                                <td data-i18n="tool.promptTemplate.guide.row4Effect">解析 CSV/TSV 首行表头作为变量名，每行生成一条 Prompt，用分隔线连接</td>
+                                <td data-i18n="tool.promptTemplate.guide.row4Tip">仅自动判断逗号与制表符；缺列按空值处理，多余列忽略，全空行跳过</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="tool.promptTemplate.guide.row5Scene">导入导出 JSON</td>
+                                <td data-i18n="tool.promptTemplate.guide.row5Effect">导出为 {version, templates:[{name, content}]}；导入支持该结构或直接的对象数组，追加到现有模板</td>
+                                <td data-i18n="tool.promptTemplate.guide.row5Tip">缺少 name/content 字符串字段的条目会被跳过；不会自动合并同名模板</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="tool.promptTemplate.guide.tipsTitle">使用建议</h4>
+                    <ul>
+                        <li data-i18n="tool.promptTemplate.guide.tip1">变量名尽量语义化（如 target_language、code、audience），批量 CSV 表头可以直接照搬变量名，减少对应错误。</li>
+                        <li data-i18n="tool.promptTemplate.guide.tip2">模板较长时，可搭配站内 Token 计算器查看渲染结果的 Token 数与预估费用。</li>
+                        <li data-i18n="tool.promptTemplate.guide.tip3">定期用“导出 JSON”备份模板；导入前可先确认文件结构为对象数组或包含 templates 字段。</li>
+                    </ul>
+                    <h4 data-i18n="tool.promptTemplate.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="tool.promptTemplate.guide.mistake1">以为变量会按默认值保留：未填写变量会被替换为空字符串，而不是保留 {{变量名}}。</li>
+                        <li data-i18n="tool.promptTemplate.guide.mistake2">以为模板会同步到云端：数据只保存在当前浏览器本地，换设备需要通过 JSON 导入导出迁移。</li>
+                        <li data-i18n="tool.promptTemplate.guide.mistake3">以为批量结果会自动调用模型：本工具只生成 Prompt 文本，不会请求任何 AI 接口。</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.promptTemplate.guide.relatedTitle">相关工具</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="tool.promptTemplate.guide.relatedIntro">生成 Prompt 后可以继续使用这些工具：</p>
+                    <ul class="related-tools">
+                        <li><a href="/tool/token-counter/" data-i18n="tool.promptTemplate.guide.rel1">AI Token 计算器</a></li>
+                        <li><a href="/tool/lines/" data-i18n="tool.promptTemplate.guide.rel2">行处理工具</a></li>
+                        <li><a href="/tool/diff/" data-i18n="tool.promptTemplate.guide.rel3">文本内容对比器</a></li>
+                        <li><a href="/tool/csv/" data-i18n="tool.promptTemplate.guide.rel4">CSV 数据转换</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="tool.promptTemplate.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-16。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
+        </div>
+
+        <!-- Footer component container -->
+        <div id="footer-container">
+            <footer class="footer">
+                <p data-i18n="footer.copyright">&copy; 2026 Helpoke 助点站. 保留所有权利.</p>
+                <p>
+                    <a href="/privacy/" data-i18n="footer.privacy" title="隐私政策"><i class="fas fa-lock"></i> 隐私政策</a>
+                    |
+                    <a href="/terms/" data-i18n="footer.terms" title="服务条款"><i class="fas fa-file-contract"></i>
+                        服务条款</a> |
+                    <a href="/about/" data-i18n="footer.about" title="关于我们"><i class="fas fa-user"></i> 关于我们</a> |
+                    <a href="/contact/" data-i18n="footer.contact" title="联系我们"><i class="fas fa-envelope"></i>
+                        联系我们</a>
+                </p>
+            </footer>
+        </div>
+    </main>
+    <script src="/common/js/utils.js?v=202612162102" defer></script>
+    <script src="/common/js/theme.js?v=202612162102" defer></script>
+    <script src="/common/js/tools-data.js?v=202612162102" defer></script>
+    <script src="/common/js/nav.js?v=202612162102" defer></script>
+    <script src="script.js?v=202612162102" defer></script>
+
+</body>
+
+</html>

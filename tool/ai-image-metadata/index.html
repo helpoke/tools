@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="description"
+        content="免费的 AI 图片元数据 / 提示词提取器，在浏览器本地读取 PNG、JPEG、WebP 图片中的文本元数据：解析 Stable Diffusion WebUI、NovelAI、ComfyUI 写入的提示词、反向提示词、Seed、Steps、Sampler、CFG 与模型信息，展示全部原始元数据并支持复制提示词、导出 JSON。无需注册，图片不上传。">
+    <meta name="keywords" content="AI图片元数据,提示词提取,Stable Diffusion元数据,PNG提示词提取,NovelAI元数据,ComfyUI提示词,图片EXIF读取,AI绘画参数提取">
+    <meta name="author" content="余一叶知秋尽">
+    <link rel="icon" href="/common/img/helpoke.webp" type="image/x-icon">
+    <!-- 初始化主题 -->
+    <script src="/common/js/theme-init.js?v=202612162102"></script>
+    <!-- i18n 初始化 -->
+    <script src="/common/js/i18n/i18n-init.js?v=202612162102"></script>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; 
+    script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://*.googlesyndication.com https://*.doubleclick.net https://*.googleadservices.com https://*.adtrafficquality.google https://*.cloudflareinsights.com https://*.google.com; 
+    style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://*.googlesyndication.com; 
+    font-src 'self' https://cdnjs.cloudflare.com data:; 
+    img-src 'self' data: blob: https:; 
+    media-src 'self' blob:; 
+    worker-src 'self' blob:; 
+    connect-src 'self' blob: https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.googleadservices.com https://*.adtrafficquality.google https://cloudflareinsights.com https://*.cloudflareinsights.com; 
+    frame-src 'self' https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google https://*.googlesyndication.com https://googleads.g.doubleclick.net;">
+    <meta name="robots" content="index, follow">
+    <title>AI 图片元数据 / 提示词提取器 - 读取 PNG/JPEG/WebP 提示词与生成参数 | Helpoke 助点站</title>
+    <meta property="og:title" content="AI 图片元数据 / 提示词提取器 - 读取 PNG/JPEG/WebP 提示词与生成参数 | Helpoke 助点站">
+    <meta property="og:description"
+        content="在浏览器本地读取 PNG、JPEG、WebP 图片中的文本元数据，解析 Stable Diffusion WebUI、NovelAI、ComfyUI 的提示词、反向提示词与生成参数，展示全部原始元数据，支持复制与导出 JSON。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://helpoke.com/tool/ai-image-metadata/">
+    <meta property="og:site_name" content="Helpoke">
+    <meta property="og:locale" content="zh_CN">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta property="og:image" content="https://helpoke.com/common/img/helpoke.webp">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="AI 图片元数据 / 提示词提取器 - 读取提示词与生成参数">
+    <meta name="twitter:description"
+        content="本地读取 PNG/JPEG/WebP 图片元数据，解析 Stable Diffusion、NovelAI、ComfyUI 提示词与 Seed、Steps、Sampler 等参数，支持复制与导出 JSON。">
+    <meta name="twitter:image" content="https://helpoke.com/common/img/helpoke.webp">
+    <link rel="canonical" href="https://helpoke.com/tool/ai-image-metadata/">
+    <link rel="alternate" hreflang="zh" href="https://helpoke.com/tool/ai-image-metadata/">
+    <link rel="alternate" hreflang="x-default" href="https://helpoke.com/tool/ai-image-metadata/">
+
+    <link rel="stylesheet" href="/common/css/style.css?v=202612162102">
+    <link rel="stylesheet" href="/common/css/utils.css?v=202612162102">
+    <link rel="stylesheet" href="/common/css/i18n.css?v=202612162102">
+    <link rel="stylesheet" href="style.css?v=202612162102">
+    <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=202612162102">
+
+    <script src="/common/js/ads.js?v=202612162102" async></script>
+
+    <script src="/common/js/i18n/i18n.js?v=202612162102" defer></script>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "AI 图片元数据 / 提示词提取器",
+        "description": "免费在线 AI 图片元数据 / 提示词提取器，在浏览器本地读取 PNG、JPEG、WebP 图片中的文本元数据，解析 Stable Diffusion WebUI、NovelAI、ComfyUI 的提示词、反向提示词与 Seed、Steps、Sampler、CFG 等生成参数，展示全部原始元数据并支持复制与导出 JSON。Extract AI image metadata and prompts from PNG, JPEG and WebP files locally in your browser.",
+        "url": "https://helpoke.com/tool/ai-image-metadata/",
+        "applicationCategory": "https://schema.org/DeveloperTool",
+        "inLanguage": ["zh-CN", "en-US"],
+        "featureList": [
+            "读取 PNG tEXt / iTXt / zTXt 与 eXIf 元数据",
+            "读取 JPEG EXIF、注释段与 XMP 元数据",
+            "读取 WebP EXIF 与 XMP 元数据",
+            "识别 Stable Diffusion WebUI（parameters）提示词与参数",
+            "识别 NovelAI（Comment JSON）与 ComfyUI（prompt JSON）",
+            "拆分正向 / 反向提示词并展示 Steps、Sampler、CFG、Seed 等参数",
+            "一键复制提示词与导出 JSON，纯本地处理不上传"
+        ],
+        "operatingSystem": "Web",
+        "author": {
+            "@type": "Organization",
+            "name": "Helpoke",
+            "url": "https://helpoke.com/"
+        },
+        "offers": {
+            "@type": "Offer",
+            "price": 0,
+            "priceCurrency": "CNY",
+            "availability": "https://schema.org/InStock"
+        }
+    }
+    </script>
+</head>
+
+<body>
+    <!-- Navigation component container -->
+    <div id="nav-container"></div>
+
+    <main class="main">
+        <section class="page-hero">
+            <h1 data-i18n="tool.aiImageMetadata.title">AI 图片元数据 / 提示词提取器</h1>
+            <a href="note.html" class="doc-link"><span data-i18n="common.buttons.viewDoc">查看详细使用文档与 FAQ</span></a>
+            <a href="javascript:void(0)" id="back-home-link" title="to home"><span
+                    data-i18n="common.buttons.backHome">返回首页</span></a>
+            <p data-i18n="tool.aiImageMetadata.desc">在浏览器本地读取 PNG / JPEG / WebP 图片中的文本元数据，解析 Stable Diffusion WebUI、NovelAI、ComfyUI 写入的提示词、反向提示词与 Seed、Steps、Sampler、CFG 等生成参数，并展示全部原始元数据。
+            </p>
+            <p class="description" data-i18n="common.privacyNote">
+                *（<b><em>所有处理完全在您本地浏览器中完成，本站绝不收集、不存储、不传播、不上传您的任何数据文件</em></b>）</p>
+        </section>
+        <div class="container">
+            <div class="editor-container">
+                <div class="input-section">
+                    <div class="section-header">
+                        <h2 data-i18n="tool.aiImageMetadata.input.title">图片文件</h2>
+                        <button id="example-btn" data-i18n="tool.aiImageMetadata.input.example">载入示例</button>
+                        <button id="clear-btn" data-i18n="common.buttons.clear">清空</button>
+                    </div>
+                    <input type="file" id="file-input" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" hidden>
+                    <div id="dropzone" class="aim-dropzone" tabindex="0" role="button">
+                        <div class="aim-drop-icon">🖼️</div>
+                        <p class="aim-drop-title" data-i18n="tool.aiImageMetadata.input.dropTitle">拖拽图片到此处，或点击选择图片</p>
+                        <p class="aim-drop-hint" data-i18n="tool.aiImageMetadata.input.dropHint">支持 PNG / JPEG / WebP，也可直接粘贴剪贴板中的图片；图片只在本地读取，不会上传。</p>
+                        <button id="choose-btn" type="button" data-i18n="tool.aiImageMetadata.input.choose">选择图片</button>
+                    </div>
+                    <div id="file-info" class="aim-file-info" hidden>
+                        <img id="preview-img" class="aim-preview" alt="图片预览">
+                        <div id="file-stats" class="stats-bar"></div>
+                    </div>
+                </div>
+
+                <div class="result-section">
+                    <div class="section-header">
+                        <h2 data-i18n="tool.aiImageMetadata.result.title">提取结果</h2>
+                        <button id="copy-all-btn" data-i18n="tool.aiImageMetadata.result.copyAll">复制全部</button>
+                        <button id="export-json-btn" data-i18n="tool.aiImageMetadata.result.exportJson">导出 JSON</button>
+                    </div>
+                    <div id="result-empty" class="aim-empty" data-i18n="tool.aiImageMetadata.result.empty">选择或拖入一张 AI 生成的图片后，这里会显示提示词与元数据</div>
+                    <div id="result-body" hidden>
+                        <div id="result-note" class="aim-note"></div>
+                        <div class="aim-block" id="prompt-block">
+                            <div class="aim-block-head">
+                                <span class="aim-block-title" data-i18n="tool.aiImageMetadata.result.promptTitle">提示词（Prompt）</span>
+                                <button id="copy-prompt-btn" type="button" data-i18n="tool.aiImageMetadata.result.copyPrompt">复制提示词</button>
+                            </div>
+                            <textarea id="prompt-output" class="aim-prompt" readonly spellcheck="false"></textarea>
+                        </div>
+                        <div class="aim-block" id="negative-block" hidden>
+                            <div class="aim-block-head">
+                                <span class="aim-block-title" data-i18n="tool.aiImageMetadata.result.negativeTitle">反向提示词（Negative Prompt）</span>
+                                <button id="copy-negative-btn" type="button" data-i18n="tool.aiImageMetadata.result.copyNegative">复制反向提示词</button>
+                            </div>
+                            <textarea id="negative-output" class="aim-prompt" readonly spellcheck="false"></textarea>
+                        </div>
+                        <div class="aim-block" id="params-block" hidden>
+                            <div class="aim-block-head">
+                                <span class="aim-block-title" data-i18n="tool.aiImageMetadata.result.paramsTitle">生成参数</span>
+                            </div>
+                            <div id="params-grid" class="aim-params-grid"></div>
+                        </div>
+                        <div class="aim-block">
+                            <div class="aim-block-head">
+                                <span class="aim-block-title" data-i18n="tool.aiImageMetadata.result.metaTitle">全部元数据</span>
+                            </div>
+                            <div id="meta-list" class="aim-meta-list"></div>
+                        </div>
+                    </div>
+                    <div id="result-stats" class="stats-bar"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.aiImageMetadata.intro.title">工具介绍</h3>
+                </header>
+                <div class="info-content">
+                    <h4 data-i18n="tool.aiImageMetadata.intro.problemTitle">为什么需要 AI 图片元数据 / 提示词提取器</h4>
+                    <ul>
+                        <li data-i18n="tool.aiImageMetadata.intro.problem1">AI 绘画工具会把提示词与生成参数写进图片的文本元数据（如 PNG 的 tEXt 块、JPEG 的 EXIF UserComment），普通看图软件并不显示；想复现一张图或整理提示词时，这些信息很难直接看到。</li>
+                        <li data-i18n="tool.aiImageMetadata.intro.problem2">不少在线元数据查看站需要把图片上传到服务器，涉及未公开作品、客户素材或内部设计稿时存在泄露风险；本工具全程在当前浏览器内直接解析文件字节，图片不会离开本机。</li>
+                        <li data-i18n="tool.aiImageMetadata.intro.problem3">复现一张 AI 绘图需要正向提示词、反向提示词、Seed、Steps、Sampler、CFG 与模型名等多项信息，逐项手抄既低效又容易出错，逐条复制更可靠。</li>
+                    </ul>
+                    <h4 data-i18n="tool.aiImageMetadata.intro.coreTitle">核心功能</h4>
+                    <ul>
+                        <li data-i18n="tool.aiImageMetadata.intro.core1">多格式元数据读取：解析 PNG 的 tEXt / iTXt / zTXt 文本块与 eXIf、JPEG 的 EXIF、注释段与 XMP、WebP 的 EXIF 与 XMP，并按文件头自动识别格式。</li>
+                        <li data-i18n="tool.aiImageMetadata.intro.core2">AI 提示词识别：识别 Stable Diffusion WebUI 的 parameters 文本、NovelAI 的 Comment JSON 与 ComfyUI 的 prompt JSON，拆分正向 / 反向提示词并整理 Steps、Sampler、CFG scale、Seed、Size、Model 等参数。</li>
+                        <li data-i18n="tool.aiImageMetadata.intro.core3">结果查看与导出：提示词、反向提示词与生成参数分区展示，全部原始元数据逐条列出可滚动查看；支持复制提示词、复制全部内容与导出 JSON 文件。</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.aiImageMetadata.instructions.title">使用说明</h3>
+                </header>
+                <div class="info-content">
+                    <ol>
+                        <li data-i18n="tool.aiImageMetadata.instructions.step1">点击左侧“选择图片”，把 PNG / JPEG / WebP 图片拖拽到虚线上传区，或直接粘贴剪贴板中的图片。</li>
+                        <li data-i18n="tool.aiImageMetadata.instructions.step2">想快速体验可点击“载入示例”，工具会生成一张带有 Stable Diffusion 参数元数据的示例 PNG 并自动解析。</li>
+                        <li data-i18n="tool.aiImageMetadata.instructions.step3">右侧会显示识别来源、正向 / 反向提示词、生成参数与全部元数据；可分别点击“复制提示词”“复制反向提示词”。</li>
+                        <li data-i18n="tool.aiImageMetadata.instructions.step4">需要保存时点击“复制全部”复制完整 JSON，或点击“导出 JSON”下载 &lt;原文件名&gt;-metadata.json。</li>
+                    </ol>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.aiImageMetadata.notes.title">注意事项</h3>
+                </header>
+                <div class="info-content">
+                    <ul>
+                        <li data-i18n="tool.aiImageMetadata.notes.note1">仅支持 PNG、JPEG 与 WebP 三种格式，按文件头而非扩展名判断；HEIC、AVIF 或经过截图、社交平台转码的图片可能已丢失元数据，无法提取到提示词。</li>
+                        <li data-i18n="tool.aiImageMetadata.notes.note2">PNG 的 zTXt 与压缩 iTXt 文本块依赖浏览器的 DecompressionStream 能力（现代 Chrome / Edge / Firefox / Safari 均已支持）；若浏览器不支持，会跳过压缩块并在元数据中保留原始信息提示。</li>
+                        <li data-i18n="tool.aiImageMetadata.notes.note3">AI 参数识别基于 Stable Diffusion WebUI、NovelAI 与 ComfyUI 的常见写入格式；其他工具写入的自定义字段不会丢失，会原样列在“全部元数据”中，但不会被拆分到提示词与参数区。</li>
+                        <li data-i18n="tool.aiImageMetadata.notes.note4">所有解析都在浏览器本地完成，文件不会上传或保存；刷新或关闭页面后，预览与结果即清除。</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.aiImageMetadata.scenarios.title">典型场景</h3>
+                </header>
+                <div class="info-content">
+                    <ul>
+                        <li data-i18n="tool.aiImageMetadata.scenarios.s1">复现 AI 画作：从之前生成的 PNG 中一键提取正向 / 反向提示词、Seed、Steps、Sampler、CFG 与模型名，填回绘画工具即可复刻或微调。</li>
+                        <li data-i18n="tool.aiImageMetadata.scenarios.s2">整理提示词库：把多张满意作品的提示词复制出来归档，沉淀为团队的 Prompt 模板素材。</li>
+                        <li data-i18n="tool.aiImageMetadata.scenarios.s3">素材来源核查：查看图片写入的 Software、Comment、parameters 等元数据，判断图片由哪款工具生成、是否包含生成参数。</li>
+                        <li data-i18n="tool.aiImageMetadata.scenarios.s4">排查提示词丢失：社交媒体压缩后的图片提取不到参数时，用“全部元数据”确认文件里是否还残留 EXIF、XMP 等信息。</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.aiImageMetadata.guide.scenarioTitle">适用场景：本地读取 AI 图片元数据、提取提示词与生成参数</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="tool.aiImageMetadata.guide.scenarioIntro">本工具在浏览器内直接解析图片文件的二进制结构，不调用任何图像识别模型，也不请求外部接口。未识别到 AI 参数时仍会列出文件中的全部文本元数据，方便判断元数据是否被移除。</p>
+                    <h4 data-i18n="tool.aiImageMetadata.guide.tableTitle">格式与解析行为速查</h4>
+                    <table class="info-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="tool.aiImageMetadata.guide.thScene">项目</th>
+                                <th data-i18n="tool.aiImageMetadata.guide.thEffect">实际行为</th>
+                                <th data-i18n="tool.aiImageMetadata.guide.thTip">注意事项</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td data-i18n="tool.aiImageMetadata.guide.row1Scene">PNG</td>
+                                <td data-i18n="tool.aiImageMetadata.guide.row1Effect">遍历数据块，读取 tEXt、zTXt、iTXt 文本块与 eXIf 中的 EXIF 信息</td>
+                                <td data-i18n="tool.aiImageMetadata.guide.row1Tip">Stable Diffusion WebUI 通常把参数写在 tEXt 的 parameters 键中</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="tool.aiImageMetadata.guide.row2Scene">JPEG</td>
+                                <td data-i18n="tool.aiImageMetadata.guide.row2Effect">读取 APP1 中的 EXIF 与 XMP，以及 COM 注释段文本</td>
+                                <td data-i18n="tool.aiImageMetadata.guide.row2Tip">部分工具把 parameters 写入 EXIF UserComment，按字符集前缀解码</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="tool.aiImageMetadata.guide.row3Scene">WebP</td>
+                                <td data-i18n="tool.aiImageMetadata.guide.row3Effect">读取 RIFF 容器中的 EXIF 与 XMP 数据块</td>
+                                <td data-i18n="tool.aiImageMetadata.guide.row3Tip">转换或压缩过的 WebP 通常不再保留提示词</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="tool.aiImageMetadata.guide.row4Scene">AI 参数识别</td>
+                                <td data-i18n="tool.aiImageMetadata.guide.row4Effect">识别 parameters 文本（Stable Diffusion WebUI）、Comment JSON（NovelAI）与 prompt JSON（ComfyUI），拆分提示词与参数</td>
+                                <td data-i18n="tool.aiImageMetadata.guide.row4Tip">ComfyUI 的多个提示词节点文本会按顺序合并展示，不区分正反向</td>
+                            </tr>
+                            <tr>
+                                <td data-i18n="tool.aiImageMetadata.guide.row5Scene">导出 JSON</td>
+                                <td data-i18n="tool.aiImageMetadata.guide.row5Effect">包含 file、image、ai（source / prompt / negativePrompt / parameters）与 metadata 数组</td>
+                                <td data-i18n="tool.aiImageMetadata.guide.row5Tip">metadata 保留全部原始文本键值，长文本在页面内滚动查看</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <h4 data-i18n="tool.aiImageMetadata.guide.tipsTitle">使用建议</h4>
+                    <ul>
+                        <li data-i18n="tool.aiImageMetadata.guide.tip1">尽量使用原始导出的 PNG 或 JPEG，避免经过聊天软件、社交平台二次压缩后再提取。</li>
+                        <li data-i18n="tool.aiImageMetadata.guide.tip2">复现时优先对齐 Seed、Steps、Sampler、CFG 与模型版本，模型哈希可用于确认对应权重文件。</li>
+                        <li data-i18n="tool.aiImageMetadata.guide.tip3">提取出的提示词可以配合站内“Prompt 模板工具”沉淀为模板，或转成微调对话数据。</li>
+                    </ul>
+                    <h4 data-i18n="tool.aiImageMetadata.guide.mistakesTitle">常见误区</h4>
+                    <ul>
+                        <li data-i18n="tool.aiImageMetadata.guide.mistake1">以为所有 AI 图片都带提示词：只有保存了元数据的原始文件才有，截图与二次压缩会清除这些信息。</li>
+                        <li data-i18n="tool.aiImageMetadata.guide.mistake2">以为能反推出未写入的提示词：工具只读取文件中已有的文本元数据，不会通过图像识别猜测提示词。</li>
+                        <li data-i18n="tool.aiImageMetadata.guide.mistake3">把 ComfyUI 合并展示的节点文本当作完整正向提示词：多个文本编码节点可能同时包含正向与反向内容，请结合参数区核对。</li>
+                    </ul>
+                </div>
+            </article>
+
+            <article class="info-details">
+                <header>
+                    <h3 data-i18n="tool.aiImageMetadata.guide.relatedTitle">相关工具</h3>
+                </header>
+                <div class="info-content">
+                    <p data-i18n="tool.aiImageMetadata.guide.relatedIntro">整理提示词与 AI 数据时可以搭配这些工具：</p>
+                    <ul class="related-tools">
+                        <li><a href="/tool/prompt-template/" data-i18n="tool.aiImageMetadata.guide.rel1">Prompt 模板工具</a></li>
+                        <li><a href="/tool/token-counter/" data-i18n="tool.aiImageMetadata.guide.rel2">AI Token 计算器</a></li>
+                        <li><a href="/tool/chatml-converter/" data-i18n="tool.aiImageMetadata.guide.rel3">对话转 ChatML / Messages</a></li>
+                        <li><a href="/tool/dataset-converter/" data-i18n="tool.aiImageMetadata.guide.rel4">微调数据集格式转换</a></li>
+                    </ul>
+                    <p class="content-meta" data-i18n="tool.aiImageMetadata.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-16。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                </div>
+            </article>
+        </div>
+
+        <!-- Footer component container -->
+        <div id="footer-container">
+            <footer class="footer">
+                <p data-i18n="footer.copyright">&copy; 2026 Helpoke 助点站. 保留所有权利.</p>
+                <p>
+                    <a href="/privacy/" data-i18n="footer.privacy" title="隐私政策"><i class="fas fa-lock"></i> 隐私政策</a>
+                    |
+                    <a href="/terms/" data-i18n="footer.terms" title="服务条款"><i class="fas fa-file-contract"></i>
+                        服务条款</a> |
+                    <a href="/about/" data-i18n="footer.about" title="关于我们"><i class="fas fa-user"></i> 关于我们</a> |
+                    <a href="/contact/" data-i18n="footer.contact" title="联系我们"><i class="fas fa-envelope"></i>
+                        联系我们</a>
+                </p>
+            </footer>
+        </div>
+    </main>
+    <script src="/common/js/utils.js?v=202612162102" defer></script>
+    <script src="/common/js/theme.js?v=202612162102" defer></script>
+    <script src="/common/js/tools-data.js?v=202612162102" defer></script>
+    <script src="/common/js/nav.js?v=202612162102" defer></script>
+    <script src="script.js?v=202612162102" defer></script>
+
+</body>
+
+</html>

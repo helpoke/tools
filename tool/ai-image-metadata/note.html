@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="AI 图片元数据 / 提示词提取器使用说明与常见问题：PNG tEXt / iTXt / zTXt、JPEG EXIF / XMP、WebP EXIF / XMP 的读取范围，Stable Diffusion WebUI、NovelAI、ComfyUI 提示词与参数如何识别拆分，导出 JSON 字段说明与本地隐私边界。">
+    <meta name="keywords" content="AI图片元数据教程, PNG提示词提取, Stable Diffusion parameters, NovelAI Comment JSON, ComfyUI prompt JSON, EXIF UserComment, 图片元数据读取">
+    <meta name="author" content="余一叶知秋尽">
+    <link rel="icon" href="/common/img/helpoke.webp" type="image/x-icon">
+    <script src="/common/js/theme-init.js?v=202612162102"></script>
+    <title>AI 图片元数据 / 提示词提取器使用说明与 FAQ | Helpoke 助点站</title>
+    <meta property="og:title" content="AI 图片元数据 / 提示词提取器使用说明与 FAQ | Helpoke 助点站">
+    <meta property="og:description" content="PNG/JPEG/WebP 元数据读取范围、AI 提示词与参数识别规则、导出 JSON 字段与常见问题说明。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://helpoke.com/tool/ai-image-metadata/note.html">
+    <meta property="og:site_name" content="Helpoke">
+    <meta property="og:locale" content="zh_CN">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://helpoke.com/tool/ai-image-metadata/note.html">
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": "支持哪些图片格式？元数据会从哪些位置读取？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "支持 PNG、JPEG 与 WebP，按文件头而非扩展名识别。PNG 读取 tEXt、zTXt、iTXt 文本块与 eXIf 块中的 EXIF 信息；JPEG 读取 APP1 中的 EXIF 与 XMP 以及 COM 注释段；WebP 读取 RIFF 容器中的 EXIF 与 XMP 数据块。图片尺寸与预览由浏览器解码得到。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Stable Diffusion WebUI 的提示词存在图片的哪里？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "WebUI 默认把 parameters 文本写在 PNG 的 tEXt 文本块里，内容通常为正向提示词、以 Negative prompt: 开头的反向提示词，以及最后一行 Steps、Sampler、CFG scale、Seed、Size、Model hash、Model 等参数。保存为 JPEG 时，部分工具会把同样的文本写入 EXIF 的 UserComment 或 JPEG 注释段，本工具会自动扫描这些位置。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "为什么有的 AI 图片提取不到提示词？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "常见原因有：图片经过聊天软件、社交平台或图床二次压缩转码，元数据被移除；截图或手工编辑保存后只保留像素；保存格式不支持写入这些元数据字段；或者由未写入标准 parameters 文本的工具生成。此时“全部元数据”仍会列出文件里实际存在的文本元数据，便于确认元数据是否还在。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "NovelAI 与 ComfyUI 生成的图片能识别吗？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "可以。NovelAI 通常在 PNG 中写入 Comment JSON（包含 prompt、steps、sampler、seed、scale 等字段）和 Description 字段，工具会解析 Comment JSON 并整理参数。ComfyUI 会写入 prompt JSON 节点图，工具会收集 CLIPTextEncode 节点的文本作为提示词，并从 KSampler、CheckpointLoader 节点提取 Steps、CFG、Seed、Sampler、调度器、降噪与模型名。由于节点图中不区分正反向语义，多个文本节点会按顺序合并展示。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "提示词与 Steps、Seed 等参数是怎么拆分出来的？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "工具按常见格式规则解析：parameters 文本中从末尾定位包含 Steps 或 Sampler 的最后一行作为参数行，按逗号加“键:”模式拆成键值对；参数行之前的内容再以行首的 Negative prompt: 拆分为正向与反向提示词。NovelAI 与 ComfyUI 则直接读取其 JSON 字段。整个过程只做文本解析，不会修改提示词用词。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "PNG 的 zTXt / iTXt 压缩文本为什么可能提取不到？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "zTXt 与压缩 iTXt 使用 zlib 压缩，需要浏览器支持 DecompressionStream 接口。现代 Chrome、Edge、Firefox 与 Safari 均已支持；在不支持该接口的旧浏览器中，工具会跳过压缩块，并在“全部元数据”中显示该键名的提示信息，未压缩的 tEXt 块不受影响。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "导出的 JSON 包含哪些字段？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "导出文件为 <原文件名>-metadata.json，包含 file（文件名、大小、类型）、image（格式、宽高）、ai（识别来源 source、prompt、negativePrompt 与 parameters 键值对象，未识别时为 null）以及 metadata（全部原始文本元数据的 key/value 数组，保留原始内容不截断）。"
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "图片会被上传吗？隐私如何保障？",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "不会上传。图片通过浏览器 File API 在本地读取为二进制数据后直接解析 PNG/JPEG/WebP 结构，预览使用本地 Object URL，页面不发起任何与解析相关的网络请求，也不会保存文件到本地存储或服务器。刷新或关闭页面后，预览与结果即清除。"
+                }
+            }
+        ]
+    }
+    </script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.8;
+            min-height: 100vh;
+        }
+
+        .note-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(90deg, #db2777 0%, #831843 100%);
+            color: white;
+            padding: 50px 30px;
+            text-align: center;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .back-link {
+            display: inline-block;
+            padding: 8px 20px;
+            margin: 0 10px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            text-decoration: none;
+            border-radius: 20px;
+            transition: background 0.3s;
+        }
+
+        .back-link:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .info-section {
+            background: var(--bg-card);
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: var(--box-shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .info-section h2 {
+            color: #db2777;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid #db2777;
+            font-size: 1.5rem;
+        }
+
+        .info-section h2:not(:first-child) {
+            margin-top: 30px;
+        }
+
+        .info-section h3 {
+            color: var(--primary-color);
+            margin: 25px 0 15px;
+            font-size: 1.2rem;
+        }
+
+        .info-section p {
+            font-size: 1.05rem;
+            margin-bottom: 15px;
+            text-indent: 2em;
+        }
+
+        .info-section ul {
+            padding-left: 30px;
+            margin-bottom: 15px;
+        }
+
+        .info-section li {
+            margin-bottom: 10px;
+            font-size: 1.02rem;
+        }
+
+        code {
+            background: var(--bg-tertiary);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9em;
+        }
+
+        .code-block {
+            text-indent: 0 !important;
+            padding: 14px !important;
+            background: var(--bg-tertiary);
+            border-radius: 6px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.85rem;
+            white-space: pre-wrap;
+            word-break: break-all;
+            border: 1px solid var(--border-color);
+        }
+
+        .feature-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .feature-tag {
+            background: var(--bg-tertiary);
+            color: #db2777;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.95rem;
+        }
+
+        .warning-box {
+            background: var(--bg-tertiary);
+            border-left: 4px solid var(--warning-color);
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+            border-top: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .warning-box p {
+            margin-bottom: 0 !important;
+            text-indent: 0 !important;
+        }
+
+        @media (max-width: 768px) {
+            .content-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .info-section,
+            .related-tools {
+                padding: 20px;
+            }
+        }
+    </style>
+
+    <link rel="stylesheet" href="style.css?v=202612162102">
+    <link rel="stylesheet" href="/common/css/style.css?v=202612162102">
+    <link rel="stylesheet" href="/common/css/note.css?v=202612162102">
+    <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=202612162102">
+    <script src="/common/js/ads.js?v=202612162102" async></script>
+    <script src="/common/js/theme.js?v=202612162102" defer></script>
+    <script src="/common/js/note.js?v=202612162102" defer></script>
+    <script src="/common/js/layout.js?v=202612162102" defer></script>
+</head>
+
+<body>
+    <div class="note-container">
+        <header>
+            <h1>AI 图片元数据 / 提示词提取器 - 使用说明与 FAQ</h1>
+            <p class="subtitle">在浏览器本地读取 PNG / JPEG / WebP 图片中的文本元数据，提取 Stable Diffusion、NovelAI、ComfyUI 的提示词与生成参数</p>
+            <a href="/" class="back-link"><i class="fas fa-home"></i> 返回首页</a>
+            <a href="index.html" class="back-link"><i class="fas fa-image"></i> 使用工具</a>
+        </header>
+
+        <div class="content-wrapper">
+            <div class="info-section">
+                <h2>什么是 AI 图片元数据 / 提示词提取器？</h2>
+                <p>用 Stable Diffusion WebUI、NovelAI、ComfyUI 等工具生成图片时，软件通常会把提示词与生成参数写入图片文件的文本元数据里：PNG 使用 <code>tEXt</code> / <code>iTXt</code> / <code>zTXt</code> 文本块，JPEG 使用 EXIF 的 <code>UserComment</code> 或注释段，部分工具还会写入 XMP。这些数据嵌在文件二进制结构里，普通看图软件不会展示。</p>
+                <p>本工具在浏览器本地直接解析图片字节：把文件读入内存后按格式遍历数据块，提取全部文本元数据，并尝试识别 Stable Diffusion WebUI 的 <code>parameters</code> 文本、NovelAI 的 <code>Comment</code> JSON 与 ComfyUI 的 <code>prompt</code> JSON，将结果拆分为正向提示词、反向提示词与 Steps、Sampler、CFG scale、Seed、Size、Model 等生成参数。</p>
+                <p>即使没有识别到 AI 生成参数，工具也会把文件中实际存在的 EXIF、XMP 与 PNG 文本块逐条列在“全部元数据”里，帮助你判断元数据是否被压缩移除。整个解析过程不联网、不上传，也不调用任何图像识别模型。</p>
+
+                <h2>支持的输入与输出</h2>
+                <p><strong>输入：</strong>通过点击选择、拖拽到上传区或直接粘贴剪贴板图片载入单个文件，支持：</p>
+                <ul>
+                    <li><strong>PNG：</strong>读取名为 <code>tEXt</code>、<code>zTXt</code>、<code>iTXt</code> 的文本块与 <code>eXIf</code> 块，展示 IHDR 中的宽高。</li>
+                    <li><strong>JPEG：</strong>读取 APP1 段中的 EXIF、XMP，以及 COM 注释段文本。</li>
+                    <li><strong>WebP：</strong>读取 RIFF 容器中的 <code>EXIF</code> 与 <code>XMP </code> 数据块。</li>
+                </ul>
+                <p><strong>输出：</strong></p>
+                <ul>
+                    <li><strong>图片预览与信息：</strong>显示缩略预览、文件名、格式、宽高与文件大小。</li>
+                    <li><strong>提示词 / 反向提示词：</strong>识别到 AI 参数时分区展示，可分别复制。</li>
+                    <li><strong>生成参数：</strong>以卡片形式显示 Steps、Sampler、CFG scale、Seed、Size、Model、Model hash、VAE、Denoising strength、Clip skip、Scheduler 等已知参数，未知键保留原始名称。</li>
+                    <li><strong>全部元数据：</strong>逐条列出所有原始文本键值，长内容在固定高度内滚动查看。</li>
+                    <li><strong>复制与导出：</strong>“复制全部”复制完整 JSON 文本，“导出 JSON”下载 <code>&lt;原文件名&gt;-metadata.json</code>。</li>
+                </ul>
+
+                <h2>如何快速开始？</h2>
+                <h3>第一步：载入图片</h3>
+                <p>点击左侧“选择图片”，或把图片拖拽到虚线区域，也可以直接按 Ctrl+V 粘贴剪贴板里的图片。想先体验流程可点击“载入示例”，工具会生成一张带有 Stable Diffusion 参数元数据的 PNG 并解析。</p>
+                <h3>第二步：查看提示词与生成参数</h3>
+                <p>右侧会显示识别到的元数据来源（如 Stable Diffusion WebUI、NovelAI、ComfyUI），下方依次是正向提示词、反向提示词与生成参数卡片。未识别到来源时会显示提示，并把所有文本元数据列在“全部元数据”中。</p>
+                <h3>第三步：复制需要的字段</h3>
+                <p>点击“复制提示词”或“复制反向提示词”把内容复制到剪贴板；参数卡片可直接手工查看 Steps、Seed、Sampler、CFG 等值用于复现。</p>
+                <h3>第四步：复制全部或导出 JSON</h3>
+                <p>需要完整备份时点击“复制全部”复制 JSON 文本，或点击“导出 JSON”下载文件；点击“清空”可清除当前图片预览与结果。</p>
+            </div>
+
+            <div class="info-section">
+                <h2>典型应用场景</h2>
+                <p><strong>复现 AI 画作：</strong>从本地保存的原始 PNG 中提取正向 / 反向提示词、Seed、Steps、Sampler、CFG 与模型名，填回绘画工具即可复刻或做微调。</p>
+                <p><strong>整理提示词素材：</strong>把满意作品的提示词复制出来，交给“Prompt 模板工具”或文档归档，沉淀为团队可复用的提示词库。</p>
+                <p><strong>核查素材来源：</strong>通过 Software、Comment、parameters、XMP.CreatorTool 等元数据判断图片由哪款工具生成、是否携带生成参数。</p>
+                <p><strong>排查提示词丢失：</strong>从社交平台保存的图片往往提取不到参数，用“全部元数据”确认文件中是否还残留 EXIF（如相机信息）或其他文本字段，判断元数据是被清除还是被压缩。</p>
+
+                <h2>特点与优势</h2>
+                <div class="feature-list">
+                    <span class="feature-tag">纯本地处理，图片不上传</span>
+                    <span class="feature-tag">PNG / JPEG / WebP 支持</span>
+                    <span class="feature-tag">PNG tEXt / zTXt / iTXt / eXIf</span>
+                    <span class="feature-tag">JPEG EXIF / COM / XMP</span>
+                    <span class="feature-tag">WebP EXIF / XMP</span>
+                    <span class="feature-tag">Stable Diffusion WebUI 参数解析</span>
+                    <span class="feature-tag">NovelAI Comment JSON 解析</span>
+                    <span class="feature-tag">ComfyUI prompt JSON 节点提取</span>
+                    <span class="feature-tag">一键复制提示词与导出 JSON</span>
+                    <span class="feature-tag">支持拖拽与粘贴图片</span>
+                </div>
+
+                <h2>常见问题（FAQ）</h2>
+                <h3>问：支持哪些图片格式？元数据会从哪些位置读取？</h3>
+                <p><strong>答：</strong>支持 PNG、JPEG 与 WebP，按文件头而非扩展名识别。PNG 读取 <code>tEXt</code>、<code>zTXt</code>、<code>iTXt</code> 文本块与 <code>eXIf</code> 块中的 EXIF 信息；JPEG 读取 APP1 中的 EXIF 与 XMP 以及 COM 注释段；WebP 读取 RIFF 容器中的 EXIF 与 XMP 数据块。图片尺寸与预览由浏览器解码得到。</p>
+                <h3>问：Stable Diffusion WebUI 的提示词存在图片的哪里？</h3>
+                <p><strong>答：</strong>WebUI 默认把 <code>parameters</code> 文本写在 PNG 的 <code>tEXt</code> 文本块里，内容通常为正向提示词、以 <code>Negative prompt:</code> 开头的反向提示词，以及最后一行 <code>Steps</code>、<code>Sampler</code>、<code>CFG scale</code>、<code>Seed</code>、<code>Size</code>、<code>Model hash</code>、<code>Model</code> 等参数。保存为 JPEG 时，部分工具会把同样的文本写入 EXIF 的 <code>UserComment</code> 或 JPEG 注释段，本工具会自动扫描这些位置。</p>
+                <h3>问：为什么有的 AI 图片提取不到提示词？</h3>
+                <p><strong>答：</strong>常见原因有：图片经过聊天软件、社交平台或图床二次压缩转码，元数据被移除；截图或手工编辑保存后只保留像素；保存格式不支持写入这些元数据字段；或者由未写入标准 parameters 文本的工具生成。此时“全部元数据”仍会列出文件里实际存在的文本元数据，便于确认元数据是否还在。</p>
+                <h3>问：NovelAI 与 ComfyUI 生成的图片能识别吗？</h3>
+                <p><strong>答：</strong>可以。NovelAI 通常在 PNG 中写入 <code>Comment</code> JSON（包含 prompt、steps、sampler、seed、scale 等字段）和 <code>Description</code> 字段，工具会解析 Comment JSON 并整理参数。ComfyUI 会写入 <code>prompt</code> JSON 节点图，工具会收集 <code>CLIPTextEncode</code> 节点的文本作为提示词，并从 <code>KSampler</code>、<code>CheckpointLoader</code> 节点提取 Steps、CFG、Seed、Sampler、调度器、降噪与模型名。由于节点图中不区分正反向语义，多个文本节点会按顺序合并展示。</p>
+                <h3>问：提示词与 Steps、Seed 等参数是怎么拆分出来的？</h3>
+                <p><strong>答：</strong>工具按常见格式规则解析：<code>parameters</code> 文本中从末尾定位包含 Steps 或 Sampler 的最后一行作为参数行，按逗号加“键:”模式拆成键值对；参数行之前的内容再以行首的 <code>Negative prompt:</code> 拆分为正向与反向提示词。NovelAI 与 ComfyUI 则直接读取其 JSON 字段。整个过程只做文本解析，不会修改提示词用词。</p>
+                <h3>问：PNG 的 zTXt / iTXt 压缩文本为什么可能提取不到？</h3>
+                <p><strong>答：</strong><code>zTXt</code> 与压缩 <code>iTXt</code> 使用 zlib 压缩，需要浏览器支持 <code>DecompressionStream</code> 接口。现代 Chrome、Edge、Firefox 与 Safari 均已支持；在不支持该接口的旧浏览器中，工具会跳过压缩块，并在“全部元数据”中显示该键名的提示信息，未压缩的 <code>tEXt</code> 块不受影响。</p>
+                <h3>问：导出的 JSON 包含哪些字段？</h3>
+                <p><strong>答：</strong>导出文件为 <code>&lt;原文件名&gt;-metadata.json</code>，包含 <code>file</code>（文件名、大小、类型）、<code>image</code>（格式、宽高）、<code>ai</code>（识别来源 source、prompt、negativePrompt 与 parameters 键值对象，未识别时为 null）以及 <code>metadata</code>（全部原始文本元数据的 key/value 数组，保留原始内容不截断）。</p>
+                <h3>问：图片会被上传吗？隐私如何保障？</h3>
+                <p><strong>答：</strong>不会上传。图片通过浏览器 File API 在本地读取为二进制数据后直接解析 PNG/JPEG/WebP 结构，预览使用本地 Object URL，页面不发起任何与解析相关的网络请求，也不会保存文件到本地存储或服务器。刷新或关闭页面后，预览与结果即清除。</p>
+
+                <h2>使用最佳实践与注意事项</h2>
+                <div class="warning-box">
+                    <p><strong>提示：</strong>本工具只读取文件中已有的文本元数据，不会通过图像识别反推提示词。经过压缩、截图或转码的图片元数据可能已丢失，请尽量使用原始导出文件。</p>
+                </div>
+                <ul>
+                    <li>ComfyUI 的多个文本编码节点会按顺序合并展示，可能同时包含正向与反向提示词，复现时请结合参数区与原始 prompt JSON 核对。</li>
+                    <li>仅识别 Stable Diffusion WebUI 的 parameters 文本、NovelAI 的 Comment JSON 与 ComfyUI 的 prompt JSON；其他工具写入的自定义字段会完整保留在“全部元数据”中。</li>
+                    <li>复现参数时注意模型版本与哈希对应关系，Seed、Steps、Sampler、CFG 需与原始设置一致。</li>
+                    <li>所有解析在浏览器本地完成，关闭页面即清除结果，请及时复制或导出需要保留的内容。</li>
+                </ul>
+
+                <h2>相关工具推荐</h2>
+                <ul>
+                    <li><a href="/tool/prompt-template/">Prompt 模板工具</a> —— 把提取出的提示词整理成可复用模板。</li>
+                    <li><a href="/tool/token-counter/">AI Token 计算器</a> —— 核对提示词的 Token 长度与上下文占用。</li>
+                    <li><a href="/tool/chatml-converter/">对话转 ChatML / Messages</a> —— 把整理好的提示词对话转成训练或接口格式。</li>
+                    <li><a href="/tool/dataset-converter/">微调数据集格式转换</a> —— 将提示词与回复整理为 Alpaca / ShareGPT / OpenAI messages 数据集。</li>
+                </ul>
+                <p style="text-indent:0; margin-top:20px; color: var(--text-secondary); font-size: 0.95rem;">
+                    <a href="index.html" style="color:#db2777; text-decoration:none;">← 返回 AI 图片元数据 / 提示词提取器工具主页</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
