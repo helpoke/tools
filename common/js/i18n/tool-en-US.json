@@ -4142,18 +4142,30 @@
   },
   "tokenCounter": {
     "title": "AI Token Counter",
-    "desc": "Count tokens for large language models right in your browser: GPT models use bundled official BPE tokenizers for exact counts, token-by-token visualization and custom-price cost estimation, while other models get a rough character-based estimate.",
+    "desc": "Count tokens for large language models right in your browser: GPT, DeepSeek, Qwen, MiniMax, Llama, Mistral and Phi-3 use bundled official tokenizers for exact counts, token-by-token visualization and custom-price cost estimation, while other models get a rough character-based estimate.",
     "showTokens": "Show token split",
     "exampleText": "Translate the following text into Chinese:\nArtificial intelligence is changing how we write code.\n\n请把下面这段文字翻译成中文：人工智能正在改变我们编写代码的方式。",
     "encoding": {
       "label": "Model / tokenizer:",
       "o200k": "GPT-4o / GPT-4.1 / o-series (o200k_base, exact)",
       "cl100k": "GPT-4 / GPT-3.5 / Embedding (cl100k_base, exact)",
-      "estimate": "Other models (Claude / Gemini etc., char estimate)",
+      "estimate": "Other models (Claude / Gemini / GLM etc., char estimate)",
       "estimateShort": "Char estimate",
       "hintO200k": "Exact count with OpenAI o200k_base, suitable for GPT-4o, GPT-4.1, GPT-5, o3, o4-mini and related models.",
       "hintCl100k": "Exact count with OpenAI cl100k_base, suitable for GPT-4, GPT-3.5-turbo, text-embedding-3 and related models.",
-      "hintEstimate": "Models without a bundled offline tokenizer are estimated: about 1 token per CJK character and 1 token per 4 other characters. Results may differ from official billing."
+      "hintEstimate": "Models without a public offline tokenizer are estimated: about 1 token per CJK character and 1 token per 4 other characters. Results may differ from official billing.",
+      "deepseek": "DeepSeek-V3 / R1 (official tokenizer, exact)",
+      "qwen25": "Qwen2.5 series (official tokenizer, exact)",
+      "minimax": "MiniMax-Text-01 (official tokenizer, exact)",
+      "llama31": "Llama 3.1 / 3.2 / 3 (official tokenizer, exact)",
+      "mistral7b": "Mistral 7B v0.3 (official tokenizer, exact)",
+      "phi3": "Phi-3 / 3.5 Mini (official tokenizer, exact)",
+      "hintDeepseek": "Exact count with the official DeepSeek tokenizer.json, suitable for DeepSeek-V3, DeepSeek-R1 and models using the same tokenizer.",
+      "hintQwen": "Exact count with the official Qwen tokenizer.json, suitable for the Qwen2.5 series (including Qwen2.5-Coder) and related models.",
+      "hintMinimax": "Exact count with the official MiniMax tokenizer.json, suitable for MiniMax-Text-01 and related open MiniMax models.",
+      "hintLlama": "Exact count with the official Meta Llama 3 tokenizer.json, suitable for Llama 3.1, Llama 3.2 and Llama 3 models.",
+      "hintMistral": "Exact count with the official Mistral tokenizer.json, suitable for Mistral 7B v0.3 and models using the same tokenizer.",
+      "hintPhi3": "Exact count with the official Microsoft tokenizer.json, suitable for Phi-3 Mini, Phi-3.5 Mini and related models."
     },
     "input": {
       "title": "Input text",
@@ -4204,25 +4216,25 @@
       "problemTitle": "Why a token counter matters",
       "problem1": "LLMs bill and budget context by tokens, not by character count. The same 1,000-character passage in Chinese and English can differ by more than 2× in token count, and a quick check before calling an API avoids context-window or billing surprises.",
       "problem2": "Most online token counters require pasting your text onto someone else's server, which is risky for prompts and business data. This tool bundles the tokenizers locally, so your text stays in the current browser tab.",
-      "problem3": "Different models use different tokenizers: GPT-4o / GPT-4.1 use o200k_base while GPT-4 / GPT-3.5 use cl100k_base. Picking the wrong tokenizer skews your count.",
+      "problem3": "Different models use different tokenizers: GPT-4o / GPT-4.1 use o200k_base while GPT-4 / GPT-3.5 use cl100k_base, and DeepSeek, Qwen, MiniMax, Llama, Mistral and Phi-3 each have their own vocabularies. Picking the wrong tokenizer skews your count.",
       "coreTitle": "Key features",
-      "core1": "Exact counting: bundles the OpenAI o200k_base and cl100k_base vocabularies locally (via gpt-tokenizer) to return exact token counts and IDs for GPT models.",
+      "core1": "Exact counting: bundles the OpenAI o200k_base and cl100k_base vocabularies locally (via gpt-tokenizer), plus official tokenizer.json files for DeepSeek-V3 / R1, Qwen2.5, MiniMax-Text-01, Llama 3.1 / 3.2, Mistral 7B v0.3 and Phi-3 / 3.5 Mini, tokenized locally with @huggingface/tokenizers to return exact counts and IDs.",
       "core2": "Token visualization: shows text split into colored token segments, marks whitespace with ·, ↵ and ⇥, and reveals each token ID on hover; previews up to the first 400 tokens.",
       "core3": "Cost and stats: reports characters, lines and UTF-8 bytes together; enter your own input/output prices and expected output tokens to estimate cost without a stale built-in price table."
     },
     "instructions": {
       "title": "How to use",
-      "step1": "Pick a model / tokenizer at the top: choose o200k_base for GPT-4o / GPT-4.1 / o-series, cl100k_base for GPT-4 / GPT-3.5 and similar, or the character estimate for other models.",
+      "step1": "Pick a model / tokenizer at the top: choose o200k_base for GPT-4o / GPT-4.1 / o-series, cl100k_base for GPT-4 / GPT-3.5 and similar, a dedicated official tokenizer for DeepSeek, Qwen2.5, MiniMax-Text-01, Llama 3, Mistral 7B v0.3 or Phi-3 / 3.5 Mini, or the character estimate for models without a public tokenizer.",
       "step2": "Paste your prompt or text into the input box on the left, upload a local .txt / .md / .json file with \"Upload text file\", or click \"Load example\" to try it quickly.",
       "step3": "The right panel updates automatically about 0.2 seconds after typing, showing token count, characters, lines, UTF-8 bytes and the token split preview.",
       "step4": "To estimate cost, fill in input price, output price and expected output tokens in the cost section below. It is a linear input/output calculation; your official invoice remains the source of truth."
     },
     "notes": {
       "title": "Notes",
-      "note1": "Exact counting applies only to the selected GPT tokenizer: o200k_base covers GPT-4o, GPT-4.1, GPT-5, o3, o4-mini and related models; cl100k_base covers GPT-4, GPT-3.5-turbo, text-embedding-3 and related models. Always confirm the encoding for a specific model in the official docs.",
-      "note2": "Claude, Gemini, Qwen and other models have no official offline tokenizer bundled here. The \"char estimate\" option only applies a rule of thumb (about 1 token per CJK character and 1 token per 4 other characters) and can deviate noticeably. Use the vendor's tokenizer or counting API for precise billing.",
+      "note1": "Exact counting applies to the selected tokenizer: o200k_base covers GPT-4o, GPT-4.1, GPT-5, o3, o4-mini and related models; cl100k_base covers GPT-4, GPT-3.5-turbo, text-embedding-3 and related models; the other options use each model's official tokenizer.json (DeepSeek-V3 / R1, Qwen2.5, MiniMax-Text-01, Llama 3.1 / 3.2 / 3, Mistral 7B v0.3, Phi-3 / 3.5 Mini). Always confirm the tokenizer for a specific model in the official docs.",
+      "note2": "Models without a public offline tokenizer, such as Claude, Gemini and GLM, are still estimated with the rule of thumb (about 1 token per CJK character and 1 token per 4 other characters) and can deviate noticeably. Use the vendor's tokenizer or counting API for precise billing.",
       "note3": "Structured requests such as chat, system prompts and tool calls add role markers and message separators beyond the message text. This tool counts only the text you paste and does not include those extra tokens.",
-      "note4": "Everything runs locally in your browser and no text is uploaded. Closing the page clears your input. The first load of a tokenizer reads about 1–2.4 MB of vocabulary files."
+      "note4": "Everything runs locally in your browser and no text is uploaded. Closing the page clears your input. Tokenizers load on demand: the first switch to a model reads its local vocabulary files (about 1–2.4 MB for gpt-tokenizer, or 0.4–2.7 MB of gzip-compressed data for the other models)."
     },
     "scenarios": {
       "title": "Typical use cases",
@@ -4232,8 +4244,8 @@
       "s4": "Diagnosing token overflows: compare the same prompt under different tokenizers to verify whether it still fits after switching models."
     },
     "guide": {
-      "scenarioTitle": "Scope: exact GPT counting, other-model estimates and cost math",
-      "scenarioIntro": "This page loads bundled gpt-tokenizer vocabularies in the browser to provide exact token counts and splits for GPT tokenizers. Choosing \"char estimate\" applies a rule of thumb only. Cost estimation is purely linear from the prices and output tokens you enter; no model pricing table is embedded.",
+      "scenarioTitle": "Scope: exact counting for GPT / DeepSeek / Qwen / Llama and more, other-model estimates and cost math",
+      "scenarioIntro": "This page loads bundled gpt-tokenizer vocabularies and @huggingface/tokenizers in the browser to provide exact token counts and splits for GPT, DeepSeek, Qwen2.5, MiniMax-Text-01, Llama 3, Mistral 7B v0.3, Phi-3 / 3.5 Mini and related official tokenizers. Choosing \"char estimate\" applies a rule of thumb only. Cost estimation is purely linear from the prices and output tokens you enter; no model pricing table is embedded.",
       "tableTitle": "Inputs, tokenizers and outputs at a glance",
       "thScene": "Item",
       "thEffect": "Actual behavior",
@@ -4244,9 +4256,9 @@
       "row2Scene": "cl100k_base",
       "row2Effect": "Loads about 1.1 MB of cl100k vocabulary for exact counts on GPT-4, GPT-3.5, Embedding and related models",
       "row2Tip": "Counts usually differ from o200k_base — confirm the selected encoding when comparing models",
-      "row3Scene": "Estimate for other models",
-      "row3Effect": "Uses roughly 1 token per CJK character and 1 token per 4 other characters, rounded up",
-      "row3Tip": "No vocabulary is loaded and no split preview is shown; treat the result as a rough guide, not official counting",
+      "row3Scene": "Open-model tokenizers",
+      "row3Effect": "Loads gzip-compressed official tokenizer.json files on demand (DeepSeek-V3 / R1, Qwen2.5, MiniMax-Text-01, Llama 3.1 / 3.2 / 3, Mistral 7B v0.3, Phi-3 / 3.5 Mini) and tokenizes exactly with @huggingface/tokenizers",
+      "row3Tip": "The first switch downloads and decompresses about 0.4–2.7 MB; Claude, Gemini, GLM and other models without a public tokenizer still use character estimation without a split preview",
       "row4Scene": "Token split preview",
       "row4Effect": "Shows colored token segments with IDs on hover, limited to the first 400 tokens",
       "row4Tip": "Whitespace appears as ·, ↵ and ⇥; bytes of split multi-byte characters are shown in hex",
@@ -4255,7 +4267,7 @@
       "row5Tip": "Cached-input discounts, batch discounts, tiered pricing and minimum fees are not included; enter official USD prices",
       "tipsTitle": "Getting closer to your real invoice",
       "tip1": "Leave headroom for message wrappers: chat history, system messages and tool definitions consume extra tokens. Cross-check once with the official counting API.",
-      "tip2": "Re-check the encoding after switching models: GLM, Qwen, Claude and Gemini tokenize differently, so this page can only estimate for them.",
+      "tip2": "Re-check the tokenizer after switching models: even between \"exact\" tokenizers, Qwen, DeepSeek, Llama, Mistral and GPT can count noticeably differently. Claude, Gemini and GLM have no public offline tokenizer here and are only estimated.",
       "tip3": "Use cost estimates only for order-of-magnitude planning; rely on vendor pricing pages and your actual invoice for budgeting.",
       "mistakesTitle": "Common misconceptions",
       "mistake1": "Treating character count as token count: Chinese, English, code and emoji have very different token densities — verify with a tokenizer or vendor counting API.",
@@ -4266,7 +4278,7 @@
       "rel1": "Line Processing Tool",
       "rel2": "Text Diff Tool",
       "rel3": "Data Statistics Tool",
-      "byline": "Written and maintained by the <a href=\"/about/\">Helpoke editorial team</a>. Last updated: 2026-12-16. Spotted an error or have a suggestion? <a href=\"/contact/\">Contact us</a>."
+      "byline": "Written and maintained by the <a href=\"/about/\">Helpoke editorial team</a>. Last updated: 2026-12-17. Spotted an error or have a suggestion? <a href=\"/contact/\">Contact us</a>."
     }
   },
   "promptTemplate": {

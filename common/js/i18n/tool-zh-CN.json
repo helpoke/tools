@@ -4142,18 +4142,30 @@
   },
   "tokenCounter": {
     "title": "AI Token 计算器",
-    "desc": "统计文本在大模型中的 Token 数量：GPT 系列使用本地打包的官方 BPE 分词器精确计算，支持切分可视化与自定义单价费用估算；其他模型提供粗略字符估算。",
+    "desc": "统计文本在大模型中的 Token 数量：GPT、DeepSeek、Qwen、MiniMax、Llama、Mistral、Phi-3 使用本地打包的官方分词器精确计算，支持切分可视化与自定义单价费用估算；其他模型提供粗略字符估算。",
     "showTokens": "显示 Token 切分",
     "exampleText": "请把下面这句话翻译成英文：\n人工智能正在改变我们编写代码的方式。\n\nTranslate the following sentence into English: Artificial intelligence is changing how we write code.",
     "encoding": {
       "label": "模型 / 分词器：",
       "o200k": "GPT-4o / GPT-4.1 / o 系列（o200k_base，精确）",
       "cl100k": "GPT-4 / GPT-3.5 / Embedding（cl100k_base，精确）",
-      "estimate": "其他模型（Claude / Gemini 等，按字符估算）",
+      "estimate": "其他模型（Claude / Gemini / GLM 等，按字符估算）",
       "estimateShort": "字符估算",
       "hintO200k": "使用 OpenAI o200k_base 分词器精确计算，适用于 GPT-4o、GPT-4.1、GPT-5、o3、o4-mini 等模型。",
       "hintCl100k": "使用 OpenAI cl100k_base 分词器精确计算，适用于 GPT-4、GPT-3.5-turbo、text-embedding-3 等模型。",
-      "hintEstimate": "无官方离线分词器的模型只能粗略估算：中日韩字符约 1 字 = 1 token，其他字符约 4 字符 = 1 token；与官方计费可能存在偏差。"
+      "hintEstimate": "无官方公开离线分词器的模型只能粗略估算：中日韩字符约 1 字 = 1 token，其他字符约 4 字符 = 1 token；与官方计费可能存在偏差。",
+      "deepseek": "DeepSeek-V3 / R1（官方分词器，精确）",
+      "qwen25": "Qwen2.5 系列（官方分词器，精确）",
+      "minimax": "MiniMax-Text-01（官方分词器，精确）",
+      "llama31": "Llama 3.1 / 3.2 / 3（官方分词器，精确）",
+      "mistral7b": "Mistral 7B v0.3（官方分词器，精确）",
+      "phi3": "Phi-3 / 3.5 Mini（官方分词器，精确）",
+      "hintDeepseek": "使用 DeepSeek 官方 tokenizer.json 精确计算，适用于 DeepSeek-V3、DeepSeek-R1 等使用同一分词器的模型。",
+      "hintQwen": "使用 Qwen 官方 tokenizer.json 精确计算，适用于 Qwen2.5 系列（含 Qwen2.5-Coder）等模型。",
+      "hintMinimax": "使用 MiniMax 官方 tokenizer.json 精确计算，适用于 MiniMax-Text-01 等 MiniMax 开源模型。",
+      "hintLlama": "使用 Meta Llama 3 官方 tokenizer.json 精确计算，适用于 Llama 3.1、Llama 3.2、Llama 3 等模型。",
+      "hintMistral": "使用 Mistral 官方 tokenizer.json 精确计算，适用于 Mistral 7B v0.3 等使用该分词器的模型。",
+      "hintPhi3": "使用 Microsoft 官方 tokenizer.json 精确计算，适用于 Phi-3 Mini、Phi-3.5 Mini 等模型。"
     },
     "input": {
       "title": "输入文本",
@@ -4204,25 +4216,25 @@
       "problemTitle": "为什么需要 Token 计数器",
       "problem1": "大模型按 Token 计费，而不是按字数计费。同一段 1000 字的中文和英文，在不同模型上的 Token 数可能相差一倍以上；发 API 请求前不算一算，很容易在上下文窗口或账单上踩坑。",
       "problem2": "在线 Token 计算站点大多需要把文本贴到别人的服务器，涉及提示词和业务数据时有泄露风险；本工具把分词器完整打包到本地，输入内容只在当前浏览器内计算。",
-      "problem3": "不同模型使用的分词器不同：GPT-4o / GPT-4.1 使用 o200k_base，GPT-4 / GPT-3.5 使用 cl100k_base，选错分词器会让计数偏离实际值。",
+      "problem3": "不同模型使用的分词器不同：GPT-4o / GPT-4.1 使用 o200k_base，GPT-4 / GPT-3.5 使用 cl100k_base，DeepSeek、Qwen、MiniMax、Llama、Mistral、Phi-3 也各有自己的词表，选错分词器会让计数偏离实际值。",
       "coreTitle": "核心功能",
-      "core1": "精确计数：内置 OpenAI o200k_base 与 cl100k_base 分词词表（通过 gpt-tokenizer 本地打包），对 GPT 系列模型给出精确 Token 数和 Token ID。",
+      "core1": "精确计数：内置 OpenAI o200k_base 与 cl100k_base 分词词表（通过 gpt-tokenizer 本地打包），并打包了 DeepSeek-V3 / R1、Qwen2.5、MiniMax-Text-01、Llama 3.1 / 3.2、Mistral 7B v0.3、Phi-3 / 3.5 Mini 的官方 tokenizer.json，通过 @huggingface/tokenizers 在本地精确分词并给出 Token ID。",
       "core2": "切分可视化：把文本按 Token 着色拆开显示，空白字符用 ·、↵、⇥ 标记，悬停可查看每个 Token 的编号；超过 400 个 Token 时只预览前 400 个。",
       "core3": "费用估算与字符统计：同时统计字符数、行数、UTF-8 字节数；填写输入/输出单价与预计输出 Token 数即可估算费用，单价由你自己填写，不内置可能过期的价格表。"
     },
     "instructions": {
       "title": "使用说明",
-      "step1": "在顶部选择模型/分词器：GPT-4o / GPT-4.1 / o 系列选 o200k_base，GPT-4 / GPT-3.5 等选 cl100k_base；其他模型只能选“按字符估算”。",
+      "step1": "在左上角选择模型/分词器：GPT-4o / GPT-4.1 / o 系列选 o200k_base，GPT-4 / GPT-3.5 等选 cl100k_base；DeepSeek、Qwen2.5、MiniMax-Text-01、Llama 3、Mistral 7B v0.3、Phi-3 / 3.5 Mini 选择对应官方分词器；没有公开分词器的模型选“按字符估算”。",
       "step2": "把提示词或文本粘贴到左侧输入框，也可以点击“上传文本文件”读取本地 .txt / .md / .json 等文本，或点击“载入示例”快速体验。",
       "step3": "右侧会实时显示 Token 数量、字符数、行数、UTF-8 字节数和切分预览；输入变化后约 0.2 秒自动刷新，无需点击计算按钮。",
       "step4": "如需估算费用，在下方“费用估算”中填写输入单价、输出单价和预计输出 Token 数；结果只做输入/输出线性计算，以官方账单为准。"
     },
     "notes": {
       "title": "注意事项",
-      "note1": "精确计数仅针对所选 GPT 分词器：o200k_base 覆盖 GPT-4o、GPT-4.1、GPT-5、o3、o4-mini 等；cl100k_base 覆盖 GPT-4、GPT-3.5-turbo、text-embedding-3 等。具体某个模型使用哪种编码，请以官方文档为准。",
-      "note2": "Claude、Gemini、Qwen 等其他模型没有随本站打包的官方离线分词器，“按字符估算”只使用经验公式（中日韩字符约 1 字 = 1 token，其他字符约 4 字符 = 1 token），可能偏差较大；精确计费请使用对应厂商的 tokenizer 或 API 计数接口。",
+      "note1": "精确计数针对所选分词器：o200k_base 覆盖 GPT-4o、GPT-4.1、GPT-5、o3、o4-mini 等；cl100k_base 覆盖 GPT-4、GPT-3.5-turbo、text-embedding-3 等；其余选项分别使用对应模型的官方 tokenizer.json（DeepSeek-V3 / R1、Qwen2.5、MiniMax-Text-01、Llama 3.1 / 3.2 / 3、Mistral 7B v0.3、Phi-3 / 3.5 Mini）。具体某个模型使用哪种分词器，请以官方文档为准。",
+      "note2": "Claude、Gemini、GLM 等没有公开离线分词器的模型仍只能按“按字符估算”粗略计算（中日韩字符约 1 字 = 1 token，其他字符约 4 字符 = 1 token），可能偏差较大；精确计费请使用对应厂商的分词器或 API 计数接口。",
       "note3": "对话、系统提示词、工具调用等结构化请求通常会在正文之外附加角色标记和消息分隔 Token，本工具只统计你输入的文本本身，不包含这些额外开销。",
-      "note4": "所有计算都在本地浏览器完成，文本不会上传；关闭页面即清除，分词器首次加载需要读取约 1–2.4 MB 的词表文件。"
+      "note4": "所有计算都在本地浏览器完成，文本不会上传；关闭页面即清除。分词器按需加载，首次切换到某个模型需要读取对应本地词表（gpt-tokenizer 约 1–2.4 MB，其他模型为 gzip 压缩词表约 0.4–2.7 MB）。"
     },
     "scenarios": {
       "title": "典型场景",
@@ -4232,8 +4244,8 @@
       "s4": "排查 Token 超限：对比同一条提示在不同分词器下的差异，确认换模型后上下文是否还能放得下。"
     },
     "guide": {
-      "scenarioTitle": "适用场景：GPT 精确计数、其他模型估算与费用计算",
-      "scenarioIntro": "本工具在浏览器内加载本地打包的 gpt-tokenizer 词表，对 GPT 分词器给出精确 Token 数与切分；选择“按字符估算”时只做经验公式计算。费用估算完全按你填写的单价和输出 Token 数线性计算，不内置任何模型价格表。",
+      "scenarioTitle": "适用场景：GPT / DeepSeek / Qwen / Llama 等模型精确计数、其他模型估算与费用计算",
+      "scenarioIntro": "本工具在浏览器内加载本地打包的 gpt-tokenizer 词表与 @huggingface/tokenizers，对 GPT、DeepSeek、Qwen2.5、MiniMax-Text-01、Llama 3、Mistral 7B v0.3、Phi-3 / 3.5 Mini 等官方分词器给出精确 Token 数与切分；选择“按字符估算”时只做经验公式计算。费用估算完全按你填写的单价和输出 Token 数线性计算，不内置任何模型价格表。",
       "tableTitle": "输入、分词器与输出速查",
       "thScene": "项目",
       "thEffect": "实际行为",
@@ -4244,9 +4256,9 @@
       "row2Scene": "cl100k_base",
       "row2Effect": "加载约 1.1 MB 的 cl100k 词表，精确统计 GPT-4、GPT-3.5、Embedding 等模型的 Token",
       "row2Tip": "与 o200k_base 结果通常不同，跨模型比较时请先确认所选编码",
-      "row3Scene": "其他模型估算",
-      "row3Effect": "按中日韩字符约 1 字 = 1 token、其他字符约 4 字符 = 1 token 向上取整估算",
-      "row3Tip": "不加载词表，不显示切分预览；结果仅作粗略参考，不能替代官方计数",
+      "row3Scene": "开源模型分词器",
+      "row3Effect": "按需加载本地 gzip 压缩的官方 tokenizer.json（DeepSeek-V3 / R1、Qwen2.5、MiniMax-Text-01、Llama 3.1 / 3.2 / 3、Mistral 7B v0.3、Phi-3 / 3.5 Mini），通过 @huggingface/tokenizers 精确分词",
+      "row3Tip": "首次切换需要下载并解压约 0.4–2.7 MB 词表；Claude、Gemini、GLM 等无公开分词器的模型仍用字符估算，不显示切分预览",
       "row4Scene": "Token 切分预览",
       "row4Effect": "按 Token 着色展示文本片段，悬停显示 Token ID，最多展示前 400 个",
       "row4Tip": "空白字符以 ·、↵、⇥ 显示；多字节字符被拆开时片段以十六进制字节显示",
@@ -4255,7 +4267,7 @@
       "row5Tip": "未计入缓存命中折扣、批量折扣、阶梯价或最低消费；单价请填写官方当前美元价",
       "tipsTitle": "让计数结果更接近实际账单",
       "tip1": "在提示词末尾留出冗余：对话历史、系统消息、函数调用定义都会额外消耗 Token，建议用官方计费接口核对一次差异。",
-      "tip2": "切换模型后重新确认编码：GLM、Qwen、Claude、Gemini 等模型的分词器与 GPT 不同，本页只能给出估算。",
+      "tip2": "切换模型后重新确认分词器：即使都是“精确”，Qwen、DeepSeek、Llama、Mistral 与 GPT 的计数也可能明显不同；Claude、Gemini、GLM 等暂无公开离线分词器，只能给出字符估算。",
       "tip3": "费用估算只作为下单前的量级判断；正式预算请以厂商官网价格页和实际账单为准。",
       "mistakesTitle": "常见误区",
       "mistake1": "把“字数”当成 Token 数：中文、英文、代码、emoji 的 Token 密度差异很大，必须用分词器或厂商计数接口确认。",
@@ -4266,7 +4278,7 @@
       "rel1": "行处理工具",
       "rel2": "文本内容对比器",
       "rel3": "数据统计器",
-      "byline": "内容由 <a href=\"/about/\">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-16。发现错误或有建议，欢迎 <a href=\"/contact/\">联系我们</a>。"
+      "byline": "内容由 <a href=\"/about/\">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-17。发现错误或有建议，欢迎 <a href=\"/contact/\">联系我们</a>。"
     }
   },
   "promptTemplate": {

@@ -4,14 +4,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="description"
-        content="免费的 AI Token 计算器，浏览器本地统计文本 Token 数量：支持 GPT-4o / GPT-4.1（o200k_base）、GPT-4 / GPT-3.5（cl100k_base）精确分词与切分可视化，提供 Claude / Gemini 等模型的粗略字符估算，并可按自定义单价估算输入输出费用。文本不上传，离线可用。">
-    <meta name="keywords" content="Token计算器,AI Token计数,GPT Token统计,tiktoken,o200k_base,cl100k_base,提示词Token,大模型计费估算,上下文长度,在线Token工具">
+        content="免费的 AI Token 计算器，浏览器本地统计文本 Token 数量：支持 GPT-4o / GPT-4.1（o200k_base）、GPT-4 / GPT-3.5（cl100k_base）以及 DeepSeek-V3 / R1、Qwen2.5、MiniMax-Text-01、Llama 3.1 / 3.2、Mistral 7B v0.3、Phi-3 / 3.5 Mini 等官方分词器精确分词与切分可视化，提供 Claude / Gemini / GLM 等模型的粗略字符估算，并可按自定义单价估算输入输出费用。文本不上传，离线可用。">
+    <meta name="keywords" content="Token计算器,AI Token计数,GPT Token统计,DeepSeek Token,Qwen Token,MiniMax Token,Llama Token,Mistral Token,Phi-3 Token,tiktoken,o200k_base,cl100k_base,提示词Token,大模型计费估算,上下文长度,在线Token工具">
     <meta name="author" content="余一叶知秋尽">
     <link rel="icon" href="/common/img/helpoke.webp" type="image/x-icon">
     <!-- 初始化主题 -->
-    <script src="/common/js/theme-init.js?v=202612162102"></script>
+    <script src="/common/js/theme-init.js?v=2c38121178"></script>
     <!-- i18n 初始化 -->
-    <script src="/common/js/i18n/i18n-init.js?v=202612162102"></script>
+    <script src="/common/js/i18n/i18n-init.js?v=5e535e69ab"></script>
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- CSP安全策略：限制脚本/样式/字体来源，防止XSS攻击 -->
@@ -26,10 +26,10 @@
     connect-src 'self' blob: https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.googleadservices.com https://*.adtrafficquality.google https://cloudflareinsights.com https://*.cloudflareinsights.com; 
     frame-src 'self' https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google https://*.googlesyndication.com https://googleads.g.doubleclick.net;">
     <meta name="robots" content="index, follow">
-    <title>AI Token 计算器 - GPT Token 计数/分词可视化/费用估算 | Helpoke 助点站</title>
-    <meta property="og:title" content="AI Token 计算器 - GPT Token 计数/分词可视化/费用估算 | Helpoke 助点站">
+    <title>AI Token 计算器 - GPT/DeepSeek/Qwen/Llama Token 计数/分词可视化/费用估算 | Helpoke 助点站</title>
+    <meta property="og:title" content="AI Token 计算器 - GPT/DeepSeek/Qwen/Llama Token 计数/分词可视化/费用估算 | Helpoke 助点站">
     <meta property="og:description"
-        content="免费的 AI Token 计算器，支持 GPT-4o / GPT-4.1 / GPT-4 等模型的精确 Token 计数与切分可视化，提供其他大模型的粗略字符估算与输入输出费用估算，本地处理不上传文本。">
+        content="免费的 AI Token 计算器，支持 GPT-4o / GPT-4.1 / GPT-4、DeepSeek-V3 / R1、Qwen2.5、MiniMax-Text-01、Llama 3.1 / 3.2、Mistral 7B v0.3、Phi-3 / 3.5 Mini 等模型的精确 Token 计数与切分可视化，提供其他大模型的粗略字符估算与输入输出费用估算，本地处理不上传文本。">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://helpoke.com/tool/token-counter/">
     <meta property="og:site_name" content="Helpoke">
@@ -37,37 +37,40 @@
     <meta property="og:locale:alternate" content="en_US">
     <meta property="og:image" content="https://helpoke.com/common/img/helpoke.webp">
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="AI Token 计算器 - 在线统计 GPT Token 数量与费用">
+    <meta name="twitter:title" content="AI Token 计算器 - 在线统计 GPT/DeepSeek/Qwen/Llama Token 数量与费用">
     <meta name="twitter:description"
-        content="支持 GPT-4o / GPT-4.1 / GPT-4 精确 Token 计数与切分可视化，提供其他模型粗略估算与自定义单价费用计算，本地处理不上传文本。">
+        content="支持 GPT-4o / GPT-4.1 / GPT-4、DeepSeek-V3 / R1、Qwen2.5、MiniMax-Text-01、Llama 3.1 / 3.2、Mistral 7B v0.3、Phi-3 / 3.5 Mini 精确 Token 计数与切分可视化，提供其他模型粗略估算与自定义单价费用计算，本地处理不上传文本。">
     <meta name="twitter:image" content="https://helpoke.com/common/img/helpoke.webp">
     <link rel="canonical" href="https://helpoke.com/tool/token-counter/">
     <link rel="alternate" hreflang="zh" href="https://helpoke.com/tool/token-counter/">
     <link rel="alternate" hreflang="x-default" href="https://helpoke.com/tool/token-counter/">
 
-    <link rel="stylesheet" href="/common/css/style.css?v=202612162102">
-    <link rel="stylesheet" href="/common/css/utils.css?v=202612162102">
-    <link rel="stylesheet" href="/common/css/i18n.css?v=202612162102">
-    <link rel="stylesheet" href="style.css?v=202612162102">
-    <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=202612162102">
+    <link rel="stylesheet" href="/common/css/style.css?v=80eed51a0c">
+    <link rel="stylesheet" href="/common/css/utils.css?v=31945d77ee">
+    <link rel="stylesheet" href="/common/css/i18n.css?v=11aac644e3">
+    <link rel="stylesheet" href="style.css?v=e9133a5978">
+    <link rel="stylesheet" href="/common/lib/font-awesome/css/all.min.css?v=ce6f72d6b4">
 
-    <script src="/common/js/ads.js?v=202612162102" async></script>
+    <script src="/common/js/ads.js?v=dfd522d58c" async></script>
 
-    <script src="/common/js/i18n/i18n.js?v=202612162102" defer></script>
+    <script src="/common/js/i18n/i18n.js?v=611ab8e20a" defer></script>
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
         "@type": "WebApplication",
         "name": "AI Token 计算器",
-        "description": "免费在线 AI Token 计算器，使用本地打包的 GPT 分词器精确统计文本 Token 数量，支持 o200k_base（GPT-4o / GPT-4.1）与 cl100k_base（GPT-4 / GPT-3.5），支持 Token 切分可视化、其他模型的粗略字符估算以及按自定义单价估算输入输出费用。Count GPT tokens locally in your browser with exact tokenization, token visualization and cost estimation.",
+        "description": "免费在线 AI Token 计算器，使用本地打包的官方分词器精确统计文本 Token 数量，支持 o200k_base（GPT-4o / GPT-4.1）、cl100k_base（GPT-4 / GPT-3.5）、DeepSeek-V3 / R1、Qwen2.5、MiniMax-Text-01、Llama 3.1 / 3.2、Mistral 7B v0.3、Phi-3 / 3.5 Mini，支持 Token 切分可视化、其他模型的粗略字符估算以及按自定义单价估算输入输出费用。Count tokens locally in your browser with exact tokenization, token visualization and cost estimation.",
         "url": "https://helpoke.com/tool/token-counter/",
         "applicationCategory": "https://schema.org/DeveloperTool",
         "inLanguage": ["zh-CN", "en-US"],
         "featureList": [
             "GPT-4o / GPT-4.1 / o 系列（o200k_base）精确 Token 计数",
             "GPT-4 / GPT-3.5 / Embedding（cl100k_base）精确 Token 计数",
+            "DeepSeek-V3 / R1 官方分词器精确 Token 计数",
+            "Qwen2.5、MiniMax-Text-01 官方分词器精确 Token 计数",
+            "Llama 3.1 / 3.2、Mistral 7B v0.3、Phi-3 / 3.5 Mini 官方分词器精确 Token 计数",
             "Token 切分可视化与 Token 编号查看",
-            "Claude / Gemini 等其他模型的粗略字符估算",
+            "Claude / Gemini / GLM 等其他模型的粗略字符估算",
             "字符数、行数、UTF-8 字节数统计",
             "按自定义输入/输出单价估算费用",
             "支持粘贴与上传文本文件",
@@ -99,7 +102,7 @@
             <a href="note.html" class="doc-link"><span data-i18n="common.buttons.viewDoc">查看详细使用文档与 FAQ</span></a>
             <a href="javascript:void(0)" id="back-home-link" title="to home"><span
                     data-i18n="common.buttons.backHome">返回首页</span></a>
-            <p data-i18n="tool.tokenCounter.desc">统计文本在大模型中的 Token 数量：GPT 系列使用本地打包的官方 BPE 分词器精确计算，支持切分可视化与自定义单价费用估算；其他模型提供粗略字符估算。
+            <p data-i18n="tool.tokenCounter.desc">统计文本在大模型中的 Token 数量：GPT、DeepSeek、Qwen、MiniMax、Llama、Mistral、Phi-3 使用本地打包的官方分词器精确计算，支持切分可视化与自定义单价费用估算；其他模型提供粗略字符估算。
             </p>
             <p class="description" data-i18n="common.privacyNote">
                 *（<b><em>所有处理完全在您本地浏览器中完成，本站绝不收集、不存储、不传播、不上传您的任何数据文件</em></b>）</p>
@@ -113,7 +116,19 @@
                         </option>
                         <option value="cl100k_base" data-i18n="tool.tokenCounter.encoding.cl100k">GPT-4 / GPT-3.5 / Embedding（cl100k_base，精确）
                         </option>
-                        <option value="estimate" data-i18n="tool.tokenCounter.encoding.estimate">其他模型（Claude / Gemini 等，按字符估算）
+                        <option value="deepseek_v3" data-i18n="tool.tokenCounter.encoding.deepseek">DeepSeek-V3 / R1（官方分词器，精确）
+                        </option>
+                        <option value="qwen25" data-i18n="tool.tokenCounter.encoding.qwen25">Qwen2.5 系列（官方分词器，精确）
+                        </option>
+                        <option value="minimax_text01" data-i18n="tool.tokenCounter.encoding.minimax">MiniMax-Text-01（官方分词器，精确）
+                        </option>
+                        <option value="llama31" data-i18n="tool.tokenCounter.encoding.llama31">Llama 3.1 / 3.2 / 3（官方分词器，精确）
+                        </option>
+                        <option value="mistral7b" data-i18n="tool.tokenCounter.encoding.mistral7b">Mistral 7B v0.3（官方分词器，精确）
+                        </option>
+                        <option value="phi3" data-i18n="tool.tokenCounter.encoding.phi3">Phi-3 / 3.5 Mini（官方分词器，精确）
+                        </option>
+                        <option value="estimate" data-i18n="tool.tokenCounter.encoding.estimate">其他模型（Claude / Gemini / GLM 等，按字符估算）
                         </option>
                     </select>
                 </div>
@@ -242,11 +257,11 @@
                     <ul>
                         <li data-i18n="tool.tokenCounter.intro.problem1">大模型按 Token 计费，而不是按字数计费。同一段 1000 字的中文和英文，在不同模型上的 Token 数可能相差一倍以上；发 API 请求前不算一算，很容易在上下文窗口或账单上踩坑。</li>
                         <li data-i18n="tool.tokenCounter.intro.problem2">在线 Token 计算站点大多需要把文本贴到别人的服务器，涉及提示词和业务数据时有泄露风险；本工具把分词器完整打包到本地，输入内容只在当前浏览器内计算。</li>
-                        <li data-i18n="tool.tokenCounter.intro.problem3">不同模型使用的分词器不同：GPT-4o / GPT-4.1 使用 o200k_base，GPT-4 / GPT-3.5 使用 cl100k_base，选错分词器会让计数偏离实际值。</li>
+                        <li data-i18n="tool.tokenCounter.intro.problem3">不同模型使用的分词器不同：GPT-4o / GPT-4.1 使用 o200k_base，GPT-4 / GPT-3.5 使用 cl100k_base，DeepSeek、Qwen、MiniMax、Llama、Mistral、Phi-3 也各有自己的词表，选错分词器会让计数偏离实际值。</li>
                     </ul>
                     <h4 data-i18n="tool.tokenCounter.intro.coreTitle">核心功能</h4>
                     <ul>
-                        <li data-i18n="tool.tokenCounter.intro.core1">精确计数：内置 OpenAI o200k_base 与 cl100k_base 分词词表（通过 gpt-tokenizer 本地打包），对 GPT 系列模型给出精确 Token 数和 Token ID。</li>
+                        <li data-i18n="tool.tokenCounter.intro.core1">精确计数：内置 OpenAI o200k_base 与 cl100k_base 分词词表（通过 gpt-tokenizer 本地打包），并打包了 DeepSeek-V3 / R1、Qwen2.5、MiniMax-Text-01、Llama 3.1 / 3.2、Mistral 7B v0.3、Phi-3 / 3.5 Mini 的官方 tokenizer.json，通过 @huggingface/tokenizers 在本地精确分词并给出 Token ID。</li>
                         <li data-i18n="tool.tokenCounter.intro.core2">切分可视化：把文本按 Token 着色拆开显示，空白字符用 ·、↵、⇥ 标记，悬停可查看每个 Token 的编号；超过 400 个 Token 时只预览前 400 个。</li>
                         <li data-i18n="tool.tokenCounter.intro.core3">费用估算与字符统计：同时统计字符数、行数、UTF-8 字节数；填写输入/输出单价与预计输出 Token 数即可估算费用，单价由你自己填写，不内置可能过期的价格表。</li>
                     </ul>
@@ -259,7 +274,7 @@
                 </header>
                 <div class="info-content">
                     <ol>
-                        <li data-i18n="tool.tokenCounter.instructions.step1">在左上角选择模型/分词器：GPT-4o / GPT-4.1 / o 系列选 o200k_base，GPT-4 / GPT-3.5 等选 cl100k_base；其他模型只能选“按字符估算”。</li>
+                        <li data-i18n="tool.tokenCounter.instructions.step1">在左上角选择模型/分词器：GPT-4o / GPT-4.1 / o 系列选 o200k_base，GPT-4 / GPT-3.5 等选 cl100k_base；DeepSeek、Qwen2.5、MiniMax-Text-01、Llama 3、Mistral 7B v0.3、Phi-3 / 3.5 Mini 选择对应官方分词器；没有公开分词器的模型选“按字符估算”。</li>
                         <li data-i18n="tool.tokenCounter.instructions.step2">把提示词或文本粘贴到左侧输入框，也可以点击“上传文本文件”读取本地 .txt / .md / .json 等文本，或点击“载入示例”快速体验。</li>
                         <li data-i18n="tool.tokenCounter.instructions.step3">右侧会实时显示 Token 数量、字符数、行数、UTF-8 字节数和切分预览；输入变化后约 0.2 秒自动刷新，无需点击计算按钮。</li>
                         <li data-i18n="tool.tokenCounter.instructions.step4">如需估算费用，在下方“费用估算”中填写输入单价、输出单价和预计输出 Token 数；结果只做输入/输出线性计算，以官方账单为准。</li>
@@ -273,10 +288,10 @@
                 </header>
                 <div class="info-content">
                     <ul>
-                        <li data-i18n="tool.tokenCounter.notes.note1">精确计数仅针对所选 GPT 分词器：o200k_base 覆盖 GPT-4o、GPT-4.1、GPT-5、o3、o4-mini 等；cl100k_base 覆盖 GPT-4、GPT-3.5-turbo、text-embedding-3 等。具体某个模型使用哪种编码，请以官方文档为准。</li>
-                        <li data-i18n="tool.tokenCounter.notes.note2">Claude、Gemini、Qwen 等其他模型没有随本站打包的官方离线分词器，“按字符估算”只使用经验公式（中日韩字符约 1 字 = 1 token，其他字符约 4 字符 = 1 token），可能偏差较大；精确计费请使用对应厂商的 tokenizer 或 API 计数接口。</li>
+                        <li data-i18n="tool.tokenCounter.notes.note1">精确计数针对所选分词器：o200k_base 覆盖 GPT-4o、GPT-4.1、GPT-5、o3、o4-mini 等；cl100k_base 覆盖 GPT-4、GPT-3.5-turbo、text-embedding-3 等；其余选项分别使用对应模型的官方 tokenizer.json（DeepSeek-V3 / R1、Qwen2.5、MiniMax-Text-01、Llama 3.1 / 3.2 / 3、Mistral 7B v0.3、Phi-3 / 3.5 Mini）。具体某个模型使用哪种分词器，请以官方文档为准。</li>
+                        <li data-i18n="tool.tokenCounter.notes.note2">Claude、Gemini、GLM 等没有公开离线分词器的模型仍只能按“按字符估算”粗略计算（中日韩字符约 1 字 = 1 token，其他字符约 4 字符 = 1 token），可能偏差较大；精确计费请使用对应厂商的分词器或 API 计数接口。</li>
                         <li data-i18n="tool.tokenCounter.notes.note3">对话、系统提示词、工具调用等结构化请求通常会在正文之外附加角色标记和消息分隔 Token，本工具只统计你输入的文本本身，不包含这些额外开销。</li>
-                        <li data-i18n="tool.tokenCounter.notes.note4">所有计算都在本地浏览器完成，文本不会上传；关闭页面即清除，分词器首次加载需要读取约 1–2.4 MB 的词表文件。</li>
+                        <li data-i18n="tool.tokenCounter.notes.note4">所有计算都在本地浏览器完成，文本不会上传；关闭页面即清除。分词器按需加载，首次切换到某个模型需要读取对应本地词表（gpt-tokenizer 约 1–2.4 MB，其他模型为 gzip 压缩词表约 0.4–2.7 MB）。</li>
                     </ul>
                 </div>
             </article>
@@ -297,10 +312,10 @@
 
             <article class="info-details">
                 <header>
-                    <h3 data-i18n="tool.tokenCounter.guide.scenarioTitle">适用场景：GPT 精确计数、其他模型估算与费用计算</h3>
+                    <h3 data-i18n="tool.tokenCounter.guide.scenarioTitle">适用场景：GPT / DeepSeek / Qwen / Llama 等模型精确计数、其他模型估算与费用计算</h3>
                 </header>
                 <div class="info-content">
-                    <p data-i18n="tool.tokenCounter.guide.scenarioIntro">本工具在浏览器内加载本地打包的 gpt-tokenizer 词表，对 GPT 分词器给出精确 Token 数与切分；选择“按字符估算”时只做经验公式计算。费用估算完全按你填写的单价和输出 Token 数线性计算，不内置任何模型价格表。</p>
+                    <p data-i18n="tool.tokenCounter.guide.scenarioIntro">本工具在浏览器内加载本地打包的 gpt-tokenizer 词表与 @huggingface/tokenizers，对 GPT、DeepSeek、Qwen2.5、MiniMax-Text-01、Llama 3、Mistral 7B v0.3、Phi-3 / 3.5 Mini 等官方分词器给出精确 Token 数与切分；选择“按字符估算”时只做经验公式计算。费用估算完全按你填写的单价和输出 Token 数线性计算，不内置任何模型价格表。</p>
                     <h4 data-i18n="tool.tokenCounter.guide.tableTitle">输入、分词器与输出速查</h4>
                     <table class="info-table">
                         <thead>
@@ -322,9 +337,9 @@
                                 <td data-i18n="tool.tokenCounter.guide.row2Tip">与 o200k_base 结果通常不同，跨模型比较时请先确认所选编码</td>
                             </tr>
                             <tr>
-                                <td data-i18n="tool.tokenCounter.guide.row3Scene">其他模型估算</td>
-                                <td data-i18n="tool.tokenCounter.guide.row3Effect">按中日韩字符约 1 字 = 1 token、其他字符约 4 字符 = 1 token 向上取整估算</td>
-                                <td data-i18n="tool.tokenCounter.guide.row3Tip">不加载词表，不显示切分预览；结果仅作粗略参考，不能替代官方计数</td>
+                                <td data-i18n="tool.tokenCounter.guide.row3Scene">开源模型分词器</td>
+                                <td data-i18n="tool.tokenCounter.guide.row3Effect">按需加载本地 gzip 压缩的官方 tokenizer.json（DeepSeek-V3 / R1、Qwen2.5、MiniMax-Text-01、Llama 3.1 / 3.2 / 3、Mistral 7B v0.3、Phi-3 / 3.5 Mini），通过 @huggingface/tokenizers 精确分词</td>
+                                <td data-i18n="tool.tokenCounter.guide.row3Tip">首次切换需要下载并解压约 0.4–2.7 MB 词表；Claude、Gemini、GLM 等无公开分词器的模型仍用字符估算，不显示切分预览</td>
                             </tr>
                             <tr>
                                 <td data-i18n="tool.tokenCounter.guide.row4Scene">Token 切分预览</td>
@@ -341,7 +356,7 @@
                     <h4 data-i18n="tool.tokenCounter.guide.tipsTitle">让计数结果更接近实际账单</h4>
                     <ul>
                         <li data-i18n="tool.tokenCounter.guide.tip1">在提示词末尾留出冗余：对话历史、系统消息、函数调用定义都会额外消耗 Token，建议用官方计费接口核对一次差异。</li>
-                        <li data-i18n="tool.tokenCounter.guide.tip2">切换模型后重新确认编码：GLM、Qwen、Claude、Gemini 等模型的分词器与 GPT 不同，本页只能给出估算。</li>
+                        <li data-i18n="tool.tokenCounter.guide.tip2">切换模型后重新确认分词器：即使都是“精确”，Qwen、DeepSeek、Llama、Mistral 与 GPT 的计数也可能明显不同；Claude、Gemini、GLM 等暂无公开离线分词器，只能给出字符估算。</li>
                         <li data-i18n="tool.tokenCounter.guide.tip3">费用估算只作为下单前的量级判断；正式预算请以厂商官网价格页和实际账单为准。</li>
                     </ul>
                     <h4 data-i18n="tool.tokenCounter.guide.mistakesTitle">常见误区</h4>
@@ -364,7 +379,7 @@
                         <li><a href="/tool/diff/" data-i18n="tool.tokenCounter.guide.rel2">文本内容对比器</a></li>
                         <li><a href="/tool/stats/" data-i18n="tool.tokenCounter.guide.rel3">数据统计器</a></li>
                     </ul>
-                    <p class="content-meta" data-i18n="tool.tokenCounter.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-16。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
+                    <p class="content-meta" data-i18n="tool.tokenCounter.guide.byline">内容由 <a href="/about/">Helpoke 编辑团队</a> 撰写与维护，最后更新：2026-12-17。发现错误或有建议，欢迎 <a href="/contact/">联系我们</a>。</p>
                 </div>
             </article>
         </div>
@@ -385,11 +400,11 @@
             </footer>
         </div>
     </main>
-    <script src="/common/js/utils.js?v=202612162102" defer></script>
-    <script src="/common/js/theme.js?v=202612162102" defer></script>
-    <script src="/common/js/tools-data.js?v=202612162102" defer></script>
-    <script src="/common/js/nav.js?v=202612162102" defer></script>
-    <script src="script.js?v=202612162102" defer></script>
+    <script src="/common/js/utils.js?v=47b6c6e03c" defer></script>
+    <script src="/common/js/theme.js?v=7f2ee888b8" defer></script>
+    <script src="/common/js/tools-data.js?v=1d948fbfa0" defer></script>
+    <script src="/common/js/nav.js?v=d215d68f34" defer></script>
+    <script src="script.js?v=f66d7dc546" defer></script>
 
 </body>
 
